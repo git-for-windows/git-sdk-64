@@ -32,3 +32,17 @@ if [[ -n "$MSYSTEM" ]]; then
     }'
   done
 fi
+
+for wrapper in find xargs
+do
+	eval "$wrapper"'() (
+	export -n _ $(env | sed -nE \
+		-e "/^(PATH|LANG|LANGUAGE|LC_[^=]*)=/d" \
+		-e "/^(MSYSTEM|MSYS|SYSTEMROOT|WINDIR)=/d" \
+		-e "/^(srcdir|pkgdir)=/d" \
+		-e "/^(TEXTDOMAIN|TEXTDOMAINDIR)=/d" \
+		-e "/^(BOLD|YELLOW|ALL_OFF)=/d" \
+		-e "s/^([A-Za-z_][A-Za-z0-9_]*)=.*/\1/p")
+	"/usr/bin/${FUNCNAME[0]}" "$@"
+)'
+done

@@ -27,14 +27,7 @@ source "$MAKEPKG_LIBRARY/util/message.sh"
 
 lint_package_functions+=('warn_build_references')
 
-warn_build_references() (
-	export -n _ $(env | sed -nE \
-		-e "/^(PATH|LANG|LANGUAGE|LC_[^=]*)=/d" \
-		-e "/^(MSYSTEM|MSYS|SYSTEMROOT|WINDIR)=/d" \
-		-e "/^(srcdir|pkgdir)=/d" \
-		-e "/^(TEXTDOMAIN|TEXTDOMAINDIR)=/d" \
-		-e "/^(BOLD|YELLOW|ALL_OFF)=/d" \
-		-e "s/^([A-Za-z_][A-Za-z0-9_]*)=.*/\1/p")
+warn_build_references() {
 	local refs
 
 	for var in srcdir pkgdir; do
@@ -53,4 +46,4 @@ warn_build_references() (
 		warning "$(gettext "Package contains reference to %s")" "\$(cygpath -w /)"
 	fi
 	return 0
-)
+}
