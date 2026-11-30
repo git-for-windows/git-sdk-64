@@ -101,11 +101,7 @@ extern "C" {
 #endif
 
 #ifdef __RPC_WIN32__
-#if defined(_ARM_)
-#define __RPC_CALLEE
-#else
 #define __RPC_CALLEE __stdcall
-#endif
 #endif
 
 #ifndef __MIDL_USER_DEFINED
@@ -122,7 +118,7 @@ extern "C" {
 
 #define RPC_VAR_ENTRY __cdecl
 
-#if (defined(_X86_) && !defined(__x86_64)) || defined(__x86_64) || defined(__ia64__)
+#if defined(_X86_) || defined(__x86_64)
 #define __MIDL_DECLSPEC_DLLIMPORT __declspec(dllimport)
 #define __MIDL_DECLSPEC_DLLEXPORT __declspec(dllexport)
 #else
@@ -314,11 +310,7 @@ typedef unsigned __LONG32 error_status_t;
     CS_STUB_INFO *pCSInfo;
     unsigned char *ConformanceMark;
     unsigned char *VarianceMark;
-#if defined(IA64)
-    void *BackingStoreLowMark;
-#else
     INT_PTR Unused;
-#endif
     struct _NDR_PROC_CONTEXT *pContext;
     void *ContextHandleHash;
     void *pUserMarshalList;

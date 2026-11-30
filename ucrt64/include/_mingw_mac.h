@@ -35,10 +35,7 @@
 
 #define __MINGW64_VERSION_STATE "alpha"
 
-/* mingw.org's version macros: these make gcc to define
-   MINGW32_SUPPORTS_MT_EH and to use the _CRT_MT global
-   and the __mingwthr_key_dtor() function from the MinGW
-   CRT in its private gthr-win32.h header. */
+/* MinGW.org's version macros. */
 #define __MINGW32_MAJOR_VERSION 3
 #define __MINGW32_MINOR_VERSION 11
 
@@ -47,8 +44,7 @@
 #  undef _X86_  /* _X86_ is not for __x86_64 */
 #endif
 
-#if defined(_X86_) && !defined(_M_IX86) && !defined(_M_IA64) \
-   && !defined(_M_AMD64) && !defined(__x86_64)
+#if defined(_X86_) && !defined(_M_IX86) && !defined(_M_AMD64) && !defined(__x86_64)
 #  if defined(__i486__)
 #    define _M_IX86 400
 #  elif defined(__i586__)
@@ -58,17 +54,11 @@
 #  else
 #    define _M_IX86 300
 #  endif
-#endif /* if defined(_X86_) && !defined(_M_IX86) && !defined(_M_IA64) ... */
+#endif /* if defined(_X86_) && !defined(_M_IX86) ... */
 
-#if defined(__x86_64) && !defined(_M_IX86) && !defined(_M_IA64) \
-   && !defined(_M_AMD64)
+#if defined(__x86_64) && !defined(_M_IX86) && !defined(_M_AMD64)
 #  define _M_AMD64 100
 #  define _M_X64 100
-#endif
-
-#if defined(__ia64__) && !defined(_M_IX86) && !defined(_M_IA64) \
-   && !defined(_M_AMD64) && !defined(_X86_) && !defined(__x86_64)
-#  define _M_IA64 100
 #endif
 
 #if defined(__arm__) && !defined(_M_ARM) && !defined(_M_ARMT) \
@@ -169,7 +159,7 @@
 #ifdef __WIDL__
 #  define __MINGW_EXTENSION
 #else
-#  if defined(__GNUC__) || defined(__GNUG__)
+#  if defined(__GNUC__)
 #    define __MINGW_EXTENSION __extension__
 #  else
 #    define __MINGW_EXTENSION
@@ -321,11 +311,23 @@
 #  define __mingw_attribute_artificial
 #endif
 
+/* The const-correct C++ overloads of strchr, memchr, etc. are not the
+   compiler's builtins, so calls to them are not folded.  When optimizing,
+   define them inline in terms of the builtins, as glibc does; the
+   out-of-line symbol stays the CRT function.  */
+#if defined(__cplusplus) && defined(__OPTIMIZE__) \
+    && (__MINGW_GNUC_PREREQ(4, 3) || defined(__clang__))
+#  define __mingw_builtin_ovr extern __inline__ __cdecl \
+     __attribute__((__always_inline__, __gnu_inline__)) \
+     __mingw_attribute_artificial
+#endif
+
 #define __MINGW_SELECTANY  __attribute__((__selectany__))
 
-#pragma push_macro("__has_builtin")
-#ifndef __has_builtin
-#  define __has_builtin(x) 0
+#ifdef __has_builtin
+#  define __MINGW_HAS_BUILTIN(x) __has_builtin(x)
+#else
+#  define __MINGW_HAS_BUILTIN(x) 0
 #endif
 
 #if defined(__MINGW32__) && _FORTIFY_SOURCE > 0 && __OPTIMIZE__ > 0 \
@@ -334,7 +336,7 @@
 #    warning Using _FORTIFY_SOURCE=3 (levels > 3 are not supported)
 #  endif
 #  if _FORTIFY_SOURCE > 2
-#    if __has_builtin(__builtin_dynamic_object_size)
+#    if __MINGW_HAS_BUILTIN(__builtin_dynamic_object_size)
 #      define __MINGW_FORTIFY_LEVEL 3
 #    else
 #      warning Using _FORTIFY_SOURCE=2 (level 3 requires __builtin_dynamic_object_size support)
@@ -395,14 +397,12 @@
    Clang doesn't, as of version 15, yet implement __builtin_va_arg_pack().  */
 #if __MINGW_FORTIFY_LEVEL > 0 \
     && ((__MINGW_GNUC_PREREQ(4, 3) && !defined(__clang__)) \
-    || __has_builtin(__builtin_va_arg_pack)) \
+    || __MINGW_HAS_BUILTIN(__builtin_va_arg_pack)) \
     && (!defined(_FORTIFY_VA_ARG) || _FORTIFY_VA_ARG > 0)
 #  define __MINGW_FORTIFY_VA_ARG 1
 #else
 #  define __MINGW_FORTIFY_VA_ARG 0
 #endif
-
-#pragma pop_macro("__has_builtin")
 
 /* Enable workaround for ABI incompatibility on affected platforms */
 #ifndef WIDL_EXPLICIT_AGGREGATE_RETURNS
