@@ -3628,6 +3628,15 @@ default in a bare repository.</p>
 <p>Internal variable identifying the repository format and layout
 version. See <a href="gitrepository-layout.html">gitrepository-layout(5)</a>.</p>
 </dd>
+<dt class="hdlist1">core.sha1dcBackend</dt>
+<dd>
+<p>Select the collision-detecting SHA-1 implementation: <code>c</code> keeps the
+original C code and is the default, <code>accel</code> selects accelerated C,
+and <code>rust</code> selects the Rust implementation. Rust is available only
+in builds with <code>DC_SHA1_RS</code>, and accelerated C can be omitted at build
+time. Selecting an unavailable implementation is an error.
+This setting has no effect with other SHA-1 backends.</p>
+</dd>
 <dt class="hdlist1">core.sharedRepository</dt>
 <dd>
 <p>When <em>group</em> (or <em>true</em>), the repository is made shareable between
@@ -11084,7 +11093,7 @@ looks like</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-11-12 12:58:11 UTC
+Last updated 2026-11-30 16:54:08 UTC
 </div>
 </div>
 </body>
