@@ -50,7 +50,7 @@ void OPENSSL_INIT_free(OPENSSL_INIT_SETTINGS *init);</code></pre>
 
 <p>As of version 1.1.0 OpenSSL will automatically allocate all resources that it needs so no explicit initialisation is required.</p>
 
-<p>However, there may be situations when explicit initialisation is desirable or needed, for example when some nondefault initialisation is required. The function OPENSSL_init_crypto() can be used for this purpose for libcrypto (see also <a href="../man3/OPENSSL_init_ssl.html">OPENSSL_init_ssl(3)</a> for the libssl equivalent).</p>
+<p>However, there may be situations when explicit initialisation is desirable or needed, for example when some nondefault initialisation is required. The function OPENSSL_init_crypto() can be used for this purpose for libcrypto (see also <a href="https://man7.org/linux/man-pages/man3/OPENSSL_init_ssl.3.html">OPENSSL_init_ssl(3)</a> for the libssl equivalent).</p>
 
 <p>Numerous internal OpenSSL functions call OPENSSL_init_crypto(). Therefore, in order to perform nondefault initialisation, OPENSSL_init_crypto() MUST be called by application code prior to any other OpenSSL function calls.</p>
 
@@ -97,7 +97,7 @@ void OPENSSL_INIT_free(OPENSSL_INIT_SETTINGS *init);</code></pre>
 <dt id="OPENSSL_INIT_LOAD_CONFIG">OPENSSL_INIT_LOAD_CONFIG</dt>
 <dd>
 
-<p>With this option an OpenSSL configuration file will be automatically loaded and used by calling OPENSSL_config(). This is a default option. Note that in OpenSSL 1.1.1 this was the default for libssl but not for libcrypto (see <a href="../man3/OPENSSL_init_ssl.html">OPENSSL_init_ssl(3)</a> for further details about libssl initialisation). In OpenSSL 1.1.0 this was a nondefault option for both libssl and libcrypto. See the description of OPENSSL_INIT_new(), below.</p>
+<p>With this option an OpenSSL configuration file will be automatically loaded and used by calling OPENSSL_config(). This is a default option. Note that in OpenSSL 1.1.1 this was the default for libssl but not for libcrypto (see <a href="https://man7.org/linux/man-pages/man3/OPENSSL_init_ssl.3.html">OPENSSL_init_ssl(3)</a> for further details about libssl initialisation). In OpenSSL 1.1.0 this was a nondefault option for both libssl and libcrypto. See the description of OPENSSL_INIT_new(), below.</p>
 
 </dd>
 <dt id="OPENSSL_INIT_NO_LOAD_CONFIG">OPENSSL_INIT_NO_LOAD_CONFIG</dt>
@@ -109,7 +109,7 @@ void OPENSSL_INIT_free(OPENSSL_INIT_SETTINGS *init);</code></pre>
 <dt id="OPENSSL_INIT_ASYNC">OPENSSL_INIT_ASYNC</dt>
 <dd>
 
-<p>With this option the library with automatically initialise the libcrypto async sub-library (see <a href="../man3/ASYNC_start_job.html">ASYNC_start_job(3)</a>). This is a default option.</p>
+<p>With this option the library with automatically initialise the libcrypto async sub-library (see <a href="https://man7.org/linux/man-pages/man3/ASYNC_start_job.3.html">ASYNC_start_job(3)</a>). This is a default option.</p>
 
 </dd>
 <dt id="OPENSSL_INIT_ATFORK">OPENSSL_INIT_ATFORK</dt>
@@ -137,7 +137,7 @@ void OPENSSL_INIT_free(OPENSSL_INIT_SETTINGS *init);</code></pre>
 
 <p>If OpenSSL is compiled with the compile time option of DO_NOT_SKIP_OPENSSL_CLEANUP OPENSSL_cleanup() will deinitialize the library immediately when called. This is not normally recommended unless you are certain that the global resources will not be used by something after the point at which OPENSSL_cleanup() is called.</p>
 
-<p>Once OPENSSL_cleanup() has been called the library cannot be reinitialised. Attempts to call OPENSSL_init_crypto() will fail and an ERR_R_INIT_FAIL error will be added to the error stack. Note that because initialisation has failed OpenSSL error strings will not be available, only an error code. This code can be put through the openssl errstr command line application to produce a human readable error (see <a href="../man1/openssl-errstr.html">openssl-errstr(1)</a>).</p>
+<p>Once OPENSSL_cleanup() has been called the library cannot be reinitialised. Attempts to call OPENSSL_init_crypto() will fail and an ERR_R_INIT_FAIL error will be added to the error stack. Note that because initialisation has failed OpenSSL error strings will not be available, only an error code. This code can be put through the openssl errstr command line application to produce a human readable error (see <a href="https://man7.org/linux/man-pages/man1/openssl-errstr.1.html">openssl-errstr(1)</a>).</p>
 
 <p>The OPENSSL_thread_stop_ex() function deallocates resources associated with the current thread for the given OSSL_LIB_CTX <b>ctx</b>. The <b>ctx</b> parameter can be NULL in which case the default OSSL_LIB_CTX is used.</p>
 
@@ -147,7 +147,7 @@ void OPENSSL_INIT_free(OPENSSL_INIT_SETTINGS *init);</code></pre>
 
 <p>OPENSSL_thread_stop() is the same as OPENSSL_thread_stop_ex() except that the default OSSL_LIB_CTX is always used.</p>
 
-<p>The <b>OPENSSL_INIT_LOAD_CONFIG</b> flag will load a configuration file, as with <a href="../man3/CONF_modules_load_file.html">CONF_modules_load_file(3)</a> with, by default, NULL filename and application name and the <b>CONF_MFLAGS_IGNORE_MISSING_FILE</b>, <b>CONF_MFLAGS_IGNORE_RETURN_CODES</b> and <b>CONF_MFLAGS_DEFAULT_SECTION</b> flags. The filename, application name, and flags can be customized by providing a non-null <b>OPENSSL_INIT_SETTINGS</b> object. The object can be allocated via <b>OPENSSL_INIT_new()</b>. The <b>OPENSSL_INIT_set_config_filename()</b> function can be used to specify a nondefault filename, which is copied and need not refer to persistent storage. Similarly, OPENSSL_INIT_set_config_appname() can be used to specify a nondefault application name. Finally, OPENSSL_INIT_set_file_flags can be used to specify nondefault flags. If the <b>CONF_MFLAGS_IGNORE_RETURN_CODES</b> flag is not included, any errors in the configuration file will cause an error return from <b>OPENSSL_init_crypto</b> or indirectly <a href="../man3/OPENSSL_init_ssl.html">OPENSSL_init_ssl(3)</a>. The object can be released with OPENSSL_INIT_free() when done. If the argument to OPENSSL_INIT_free() is NULL, nothing is done.</p>
+<p>The <b>OPENSSL_INIT_LOAD_CONFIG</b> flag will load a configuration file, as with <a href="https://man7.org/linux/man-pages/man3/CONF_modules_load_file.3.html">CONF_modules_load_file(3)</a> with, by default, NULL filename and application name and the <b>CONF_MFLAGS_IGNORE_MISSING_FILE</b>, <b>CONF_MFLAGS_IGNORE_RETURN_CODES</b> and <b>CONF_MFLAGS_DEFAULT_SECTION</b> flags. The filename, application name, and flags can be customized by providing a non-null <b>OPENSSL_INIT_SETTINGS</b> object. The object can be allocated via <b>OPENSSL_INIT_new()</b>. The <b>OPENSSL_INIT_set_config_filename()</b> function can be used to specify a nondefault filename, which is copied and need not refer to persistent storage. Similarly, OPENSSL_INIT_set_config_appname() can be used to specify a nondefault application name. Finally, OPENSSL_INIT_set_file_flags can be used to specify nondefault flags. If the <b>CONF_MFLAGS_IGNORE_RETURN_CODES</b> flag is not included, any errors in the configuration file will cause an error return from <b>OPENSSL_init_crypto</b> or indirectly <a href="https://man7.org/linux/man-pages/man3/OPENSSL_init_ssl.3.html">OPENSSL_init_ssl(3)</a>. The object can be released with OPENSSL_INIT_free() when done. If the argument to OPENSSL_INIT_free() is NULL, nothing is done.</p>
 
 <h1 id="NOTES">NOTES</h1>
 
@@ -155,7 +155,7 @@ void OPENSSL_INIT_free(OPENSSL_INIT_SETTINGS *init);</code></pre>
 
 <p>On Linux/Unix where OpenSSL has been loaded via dlopen() and the application is multi-threaded and if dlclose() is subsequently called prior to the threads being destroyed then OpenSSL will not be able to deallocate resources associated with those threads. The application should either call OPENSSL_thread_stop() on each thread prior to the dlclose() call, or alternatively the original dlopen() call should use the RTLD_NODELETE flag (where available on the platform).</p>
 
-<p>Thread cleanup does not unwind an OpenSSL function interrupted by cancellation or thread exit; see <a href="../man7/openssl-threads.html">openssl-threads(7)</a>.</p>
+<p>Thread cleanup does not unwind an OpenSSL function interrupted by cancellation or thread exit; see <a href="https://man7.org/linux/man-pages/man7/openssl-threads.7.html">openssl-threads(7)</a>.</p>
 
 <h1 id="RETURN-VALUES">RETURN VALUES</h1>
 
@@ -163,7 +163,7 @@ void OPENSSL_INIT_free(OPENSSL_INIT_SETTINGS *init);</code></pre>
 
 <h1 id="SEE-ALSO">SEE ALSO</h1>
 
-<p><a href="../man3/OPENSSL_init_ssl.html">OPENSSL_init_ssl(3)</a>, <a href="../man7/openssl-threads.html">openssl-threads(7)</a></p>
+<p><a href="https://man7.org/linux/man-pages/man3/OPENSSL_init_ssl.3.html">OPENSSL_init_ssl(3)</a>, <a href="https://man7.org/linux/man-pages/man7/openssl-threads.7.html">openssl-threads(7)</a></p>
 
 <h1 id="HISTORY">HISTORY</h1>
 

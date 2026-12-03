@@ -44,7 +44,7 @@ void OSSL_ERR_STATE_free(ERR_STATE *es);</code></pre>
 
 <p>OSSL_ERR_STATE_save() saves the thread error state to <i>es</i>. It subsequently clears the thread error state. Any previously saved state in <i>es</i> is cleared prior to saving the new state.</p>
 
-<p>OSSL_ERR_STATE_save_to_mark() is similar to OSSL_ERR_STATE_save() but only saves ERR entries up to the most recent mark on the ERR stack. These entries are moved to <i>es</i> and removed from the thread error state. However, the most recent marked ERR and any ERR state before it remains part of the thread error state and is not moved to the ERR_STATE. The mark is not cleared and must be cleared explicitly after a call to this function using <a href="../man3/ERR_pop_to_mark.html">ERR_pop_to_mark(3)</a> or <a href="../man3/ERR_clear_last_mark.html">ERR_clear_last_mark(3)</a>. (Since a call to OSSL_ERR_STATE_save_to_mark() leaves the marked ERR as the top error, either of these functions will have the same effect.) If there is no marked ERR in the thread local error state, all ERR entries are copied and the effect is the same as for a call to OSSL_ERR_STATE_save().</p>
+<p>OSSL_ERR_STATE_save_to_mark() is similar to OSSL_ERR_STATE_save() but only saves ERR entries up to the most recent mark on the ERR stack. These entries are moved to <i>es</i> and removed from the thread error state. However, the most recent marked ERR and any ERR state before it remains part of the thread error state and is not moved to the ERR_STATE. The mark is not cleared and must be cleared explicitly after a call to this function using <a href="https://man7.org/linux/man-pages/man3/ERR_pop_to_mark.3.html">ERR_pop_to_mark(3)</a> or <a href="https://man7.org/linux/man-pages/man3/ERR_clear_last_mark.3.html">ERR_clear_last_mark(3)</a>. (Since a call to OSSL_ERR_STATE_save_to_mark() leaves the marked ERR as the top error, either of these functions will have the same effect.) If there is no marked ERR in the thread local error state, all ERR entries are copied and the effect is the same as for a call to OSSL_ERR_STATE_save().</p>
 
 <p>OSSL_ERR_STATE_restore() adds all the error entries from the saved state <i>es</i> to the thread error state. Existing entries in the thread error state are not affected if there is enough space for all the added entries. Any allocated data in the saved error entries is duplicated on adding to the thread state.</p>
 
@@ -64,7 +64,7 @@ void OSSL_ERR_STATE_free(ERR_STATE *es);</code></pre>
 
 <h1 id="SEE-ALSO">SEE ALSO</h1>
 
-<p><a href="../man3/ERR_raise.html">ERR_raise(3)</a>, <a href="../man3/ERR_get_error.html">ERR_get_error(3)</a>, <a href="../man3/ERR_clear_error.html">ERR_clear_error(3)</a></p>
+<p><a href="https://man7.org/linux/man-pages/man3/ERR_raise.3.html">ERR_raise(3)</a>, <a href="https://man7.org/linux/man-pages/man3/ERR_get_error.3.html">ERR_get_error(3)</a>, <a href="https://man7.org/linux/man-pages/man3/ERR_clear_error.3.html">ERR_clear_error(3)</a></p>
 
 <h1 id="HISTORY">HISTORY</h1>
 

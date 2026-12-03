@@ -122,15 +122,15 @@ struct {
 
 <h1 id="HELLO-RETRY-REQUEST">HELLO RETRY REQUEST</h1>
 
-<p>For DTLSv1.3 server applications, use <a href="../man3/SSL_new_listener.html">SSL_new_listener(3)</a>: HelloRetryRequest cookie validation is enabled by default. This provides connection demultiplexing for multiple clients on a single UDP socket.</p>
+<p>For DTLSv1.3 server applications, use <a href="https://man7.org/linux/man-pages/man3/SSL_new_listener.3.html">SSL_new_listener(3)</a>: HelloRetryRequest cookie validation is enabled by default. This provides connection demultiplexing for multiple clients on a single UDP socket.</p>
 
-<p>Note that <a href="../man3/DTLSv1_listen.html">DTLSv1_listen(3)</a> only supports DTLS 1.0/1.2 with HelloVerifyRequest and cannot be used with DTLSv1.3.</p>
+<p>Note that <a href="https://man7.org/linux/man-pages/man3/DTLSv1_listen.3.html">DTLSv1_listen(3)</a> only supports DTLS 1.0/1.2 with HelloVerifyRequest and cannot be used with DTLSv1.3.</p>
 
 <h1 id="DTLS-LISTENER-API">DTLS LISTENER API</h1>
 
-<p>For DTLSv1.3 server applications that need to handle multiple clients on a single UDP socket, the SSL Listener API provides connection demultiplexing and address validation. Unlike <a href="../man3/DTLSv1_listen.html">DTLSv1_listen(3)</a> which only supports DTLS 1.0/1.2 with HelloVerifyRequest, the listener API fully supports DTLSv1.3 with HelloRetryRequest cookie validation.</p>
+<p>For DTLSv1.3 server applications that need to handle multiple clients on a single UDP socket, the SSL Listener API provides connection demultiplexing and address validation. Unlike <a href="https://man7.org/linux/man-pages/man3/DTLSv1_listen.3.html">DTLSv1_listen(3)</a> which only supports DTLS 1.0/1.2 with HelloVerifyRequest, the listener API fully supports DTLSv1.3 with HelloRetryRequest cookie validation.</p>
 
-<p>Create a DTLS listener using <a href="../man3/SSL_new_listener.html">SSL_new_listener(3)</a> with an SSL_CTX configured for DTLS. Address validation is enabled by default. The following flags adjust listener behavior:</p>
+<p>Create a DTLS listener using <a href="https://man7.org/linux/man-pages/man3/SSL_new_listener.3.html">SSL_new_listener(3)</a> with an SSL_CTX configured for DTLS. Address validation is enabled by default. The following flags adjust listener behavior:</p>
 
 <dl>
 
@@ -156,19 +156,19 @@ struct {
 
 <p>By default (when <b>SSL_LISTENER_FLAG_SINGLE_THREAD</b> is not set), the listener initializes internal synchronization mechanisms that allow connections accepted from the listener to be safely used from multiple threads concurrently. This includes a notifier mechanism that enables efficient polling across threads.</p>
 
-<p>After attaching a UDP socket BIO with <a href="../man3/SSL_set0_rbio.html">SSL_set0_rbio(3)</a> and <a href="../man3/SSL_set0_wbio.html">SSL_set0_wbio(3)</a> and calling <a href="../man3/SSL_listen.html">SSL_listen(3)</a>, use <a href="../man3/SSL_accept_connection.html">SSL_accept_connection(3)</a> to accept incoming connections. Each accepted connection has completed cookie validation (if required) but still requires <a href="../man3/SSL_do_handshake.html">SSL_do_handshake(3)</a> or <a href="../man3/SSL_accept.html">SSL_accept(3)</a> to complete the TLS handshake before application data can be exchanged.</p>
+<p>After attaching a UDP socket BIO with <a href="https://man7.org/linux/man-pages/man3/SSL_set0_rbio.3.html">SSL_set0_rbio(3)</a> and <a href="https://man7.org/linux/man-pages/man3/SSL_set0_wbio.3.html">SSL_set0_wbio(3)</a> and calling <a href="https://man7.org/linux/man-pages/man3/SSL_listen.3.html">SSL_listen(3)</a>, use <a href="https://man7.org/linux/man-pages/man3/SSL_accept_connection.3.html">SSL_accept_connection(3)</a> to accept incoming connections. Each accepted connection has completed cookie validation (if required) but still requires <a href="https://man7.org/linux/man-pages/man3/SSL_do_handshake.3.html">SSL_do_handshake(3)</a> or <a href="https://man7.org/linux/man-pages/man3/SSL_accept.3.html">SSL_accept(3)</a> to complete the TLS handshake before application data can be exchanged.</p>
 
-<p>By default a DTLS listener created with <a href="../man3/SSL_new_listener.html">SSL_new_listener(3)</a> operates in blocking mode. Because a listener demultiplexes a single UDP socket across many connections, it cannot allow a read for one connection to block and thereby stall the others. Its network BIO is therefore configured for nonblocking operation, and blocking is instead provided by waiting for readiness of the underlying socket. This applies to <a href="../man3/SSL_accept_connection.html">SSL_accept_connection(3)</a> on the listener as well as to <a href="../man3/SSL_read.html">SSL_read(3)</a> and <a href="../man3/SSL_write.html">SSL_write(3)</a> on the connections it returns.</p>
+<p>By default a DTLS listener created with <a href="https://man7.org/linux/man-pages/man3/SSL_new_listener.3.html">SSL_new_listener(3)</a> operates in blocking mode. Because a listener demultiplexes a single UDP socket across many connections, it cannot allow a read for one connection to block and thereby stall the others. Its network BIO is therefore configured for nonblocking operation, and blocking is instead provided by waiting for readiness of the underlying socket. This applies to <a href="https://man7.org/linux/man-pages/man3/SSL_accept_connection.3.html">SSL_accept_connection(3)</a> on the listener as well as to <a href="https://man7.org/linux/man-pages/man3/SSL_read.3.html">SSL_read(3)</a> and <a href="https://man7.org/linux/man-pages/man3/SSL_write.3.html">SSL_write(3)</a> on the connections it returns.</p>
 
-<p>Use <a href="../man3/SSL_set_blocking_mode.html">SSL_set_blocking_mode(3)</a> to enable or disable blocking mode, and <a href="../man3/SSL_get_blocking_mode.html">SSL_get_blocking_mode(3)</a> to query it. The blocking mode of a listener is normally configured once, before it is used.</p>
+<p>Use <a href="https://man7.org/linux/man-pages/man3/SSL_set_blocking_mode.3.html">SSL_set_blocking_mode(3)</a> to enable or disable blocking mode, and <a href="https://man7.org/linux/man-pages/man3/SSL_get_blocking_mode.3.html">SSL_get_blocking_mode(3)</a> to query it. The blocking mode of a listener is normally configured once, before it is used.</p>
 
-<p>A connection SSL object returned by <a href="../man3/SSL_accept_connection.html">SSL_accept_connection(3)</a> inherits the blocking mode of the listener it came from. Calling <a href="../man3/SSL_set_blocking_mode.html">SSL_set_blocking_mode(3)</a> on such a connection overrides that inheritance for that connection only. To perform a single nonblocking accept on an otherwise blocking listener, pass the <b>SSL_ACCEPT_CONNECTION_NO_BLOCK</b> flag to <a href="../man3/SSL_accept_connection.html">SSL_accept_connection(3)</a>.</p>
+<p>A connection SSL object returned by <a href="https://man7.org/linux/man-pages/man3/SSL_accept_connection.3.html">SSL_accept_connection(3)</a> inherits the blocking mode of the listener it came from. Calling <a href="https://man7.org/linux/man-pages/man3/SSL_set_blocking_mode.3.html">SSL_set_blocking_mode(3)</a> on such a connection overrides that inheritance for that connection only. To perform a single nonblocking accept on an otherwise blocking listener, pass the <b>SSL_ACCEPT_CONNECTION_NO_BLOCK</b> flag to <a href="https://man7.org/linux/man-pages/man3/SSL_accept_connection.3.html">SSL_accept_connection(3)</a>.</p>
 
-<p>See <a href="../man3/SSL_set_blocking_mode.html">SSL_set_blocking_mode(3)</a> for full details.</p>
+<p>See <a href="https://man7.org/linux/man-pages/man3/SSL_set_blocking_mode.3.html">SSL_set_blocking_mode(3)</a> for full details.</p>
 
-<p>The following tunables are available via <a href="../man3/SSL_get_value_uint.html">SSL_get_value_uint(3)</a> / <a href="../man3/SSL_set_value_uint.html">SSL_set_value_uint(3)</a>: <b>SSL_VALUE_DTLS_LISTENER_MAX_PENDING_CONNS</b> (cap on listener-owned connections, default 256), <b>SSL_VALUE_DTLS_LISTENER_PENDING_TIMEOUT</b> (pending connection timeout in milliseconds, default 30000; pending connections that do not complete their handshake within this period are automatically cleaned up), and <b>SSL_VALUE_DTLS_LISTENER_MAX_DGRAM_SIZE</b> (maximum received datagram size in bytes, default 2000).</p>
+<p>The following tunables are available via <a href="https://man7.org/linux/man-pages/man3/SSL_get_value_uint.3.html">SSL_get_value_uint(3)</a> / <a href="https://man7.org/linux/man-pages/man3/SSL_set_value_uint.3.html">SSL_set_value_uint(3)</a>: <b>SSL_VALUE_DTLS_LISTENER_MAX_PENDING_CONNS</b> (cap on listener-owned connections, default 256), <b>SSL_VALUE_DTLS_LISTENER_PENDING_TIMEOUT</b> (pending connection timeout in milliseconds, default 30000; pending connections that do not complete their handshake within this period are automatically cleaned up), and <b>SSL_VALUE_DTLS_LISTENER_MAX_DGRAM_SIZE</b> (maximum received datagram size in bytes, default 2000).</p>
 
-<p>See <a href="../man3/SSL_new_listener.html">SSL_new_listener(3)</a> for complete API documentation.</p>
+<p>See <a href="https://man7.org/linux/man-pages/man3/SSL_new_listener.3.html">SSL_new_listener(3)</a> for complete API documentation.</p>
 
 <p>The complete source code for an example DTLS listener server (and a matching client) is available in the <b>demos/dtlslistenerecho</b> directory of the OpenSSL source distribution in the file <b>main.c</b>. It is also available online at <a href="https://github.com/openssl/openssl/blob/master/demos/dtlslistenerecho/main.c">https://github.com/openssl/openssl/blob/master/demos/dtlslistenerecho/main.c</a>.</p>
 
@@ -194,11 +194,11 @@ struct {
 
 <h2 id="SSL_set_min_proto_version-and-SSL_set_max_proto_version">SSL_set_min_proto_version and SSL_set_max_proto_version</h2>
 
-<p>Use <a href="../man3/SSL_set_min_proto_version.html">SSL_set_min_proto_version(3)</a> and <a href="../man3/SSL_set_max_proto_version.html">SSL_set_max_proto_version(3)</a> with the DTLS1_3_VERSION macro to set the minimum and maximum protocol version to DTLSv1.3.</p>
+<p>Use <a href="https://man7.org/linux/man-pages/man3/SSL_set_min_proto_version.3.html">SSL_set_min_proto_version(3)</a> and <a href="https://man7.org/linux/man-pages/man3/SSL_set_max_proto_version.3.html">SSL_set_max_proto_version(3)</a> with the DTLS1_3_VERSION macro to set the minimum and maximum protocol version to DTLSv1.3.</p>
 
 <h2 id="SSL_CTX_set_min_proto_version-and-SSL_CTX_set_max_proto_version">SSL_CTX_set_min_proto_version and SSL_CTX_set_max_proto_version</h2>
 
-<p>Use <a href="../man3/SSL_CTX_set_min_proto_version.html">SSL_CTX_set_min_proto_version(3)</a> and <a href="../man3/SSL_CTX_set_max_proto_version.html">SSL_CTX_set_max_proto_version(3)</a> with the DTLS1_3_VERSION macro to set the minimum and maximum protocol version to DTLSv1.3.</p>
+<p>Use <a href="https://man7.org/linux/man-pages/man3/SSL_CTX_set_min_proto_version.3.html">SSL_CTX_set_min_proto_version(3)</a> and <a href="https://man7.org/linux/man-pages/man3/SSL_CTX_set_max_proto_version.3.html">SSL_CTX_set_max_proto_version(3)</a> with the DTLS1_3_VERSION macro to set the minimum and maximum protocol version to DTLSv1.3.</p>
 
 <h2 id="s_client">s_client</h2>
 
@@ -223,14 +223,14 @@ struct {
 <dt id="demos-dtlslistenerecho"><b>demos/dtlslistenerecho</b></dt>
 <dd>
 
-<p>A DTLS echo server that uses the DTLS listener API (<a href="../man3/SSL_new_listener.html">SSL_new_listener(3)</a>, <a href="../man3/SSL_listen.html">SSL_listen(3)</a> and <a href="../man3/SSL_accept_connection.html">SSL_accept_connection(3)</a>) to demultiplex and handle multiple client connections on a single UDP socket, together with a matching client. The complete source code is available in the <b>demos/dtlslistenerecho</b> directory of the OpenSSL source distribution in the file <b>main.c</b>. It is also available online at <a href="https://github.com/openssl/openssl/blob/master/demos/dtlslistenerecho/main.c">https://github.com/openssl/openssl/blob/master/demos/dtlslistenerecho/main.c</a>.</p>
+<p>A DTLS echo server that uses the DTLS listener API (<a href="https://man7.org/linux/man-pages/man3/SSL_new_listener.3.html">SSL_new_listener(3)</a>, <a href="https://man7.org/linux/man-pages/man3/SSL_listen.3.html">SSL_listen(3)</a> and <a href="https://man7.org/linux/man-pages/man3/SSL_accept_connection.3.html">SSL_accept_connection(3)</a>) to demultiplex and handle multiple client connections on a single UDP socket, together with a matching client. The complete source code is available in the <b>demos/dtlslistenerecho</b> directory of the OpenSSL source distribution in the file <b>main.c</b>. It is also available online at <a href="https://github.com/openssl/openssl/blob/master/demos/dtlslistenerecho/main.c">https://github.com/openssl/openssl/blob/master/demos/dtlslistenerecho/main.c</a>.</p>
 
 </dd>
 </dl>
 
 <h1 id="SEE-ALSO">SEE ALSO</h1>
 
-<p><a href="../man7/ossl-guide-introduction.html">ossl-guide-introduction(7)</a>, <a href="../man7/ossl-guide-libraries-introduction.html">ossl-guide-libraries-introduction(7)</a>, <a href="../man7/ossl-guide-libssl-introduction.html">ossl-guide-libssl-introduction(7)</a>, <a href="../man7/ossl-guide-tls-introduction.html">ossl-guide-tls-introduction(7)</a>, <a href="../man3/SSL_set_blocking_mode.html">SSL_set_blocking_mode(3)</a>, <a href="../man3/SSL_new_listener.html">SSL_new_listener(3)</a>, <a href="../man3/SSL_accept_connection.html">SSL_accept_connection(3)</a></p>
+<p><a href="https://man7.org/linux/man-pages/man7/ossl-guide-introduction.7.html">ossl-guide-introduction(7)</a>, <a href="https://man7.org/linux/man-pages/man7/ossl-guide-libraries-introduction.7.html">ossl-guide-libraries-introduction(7)</a>, <a href="https://man7.org/linux/man-pages/man7/ossl-guide-libssl-introduction.7.html">ossl-guide-libssl-introduction(7)</a>, <a href="https://man7.org/linux/man-pages/man7/ossl-guide-tls-introduction.7.html">ossl-guide-tls-introduction(7)</a>, <a href="https://man7.org/linux/man-pages/man3/SSL_set_blocking_mode.3.html">SSL_set_blocking_mode(3)</a>, <a href="https://man7.org/linux/man-pages/man3/SSL_new_listener.3.html">SSL_new_listener(3)</a>, <a href="https://man7.org/linux/man-pages/man3/SSL_accept_connection.3.html">SSL_accept_connection(3)</a></p>
 
 <h1 id="COPYRIGHT">COPYRIGHT</h1>
 

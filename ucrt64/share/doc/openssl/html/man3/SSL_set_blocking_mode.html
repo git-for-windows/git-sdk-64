@@ -39,27 +39,27 @@ int SSL_get_blocking_mode(SSL *s);</code></pre>
 
 <h1 id="DESCRIPTION">DESCRIPTION</h1>
 
-<p>SSL_set_blocking_mode() can be used to enable or disable blocking mode on an SSL object which has a blocking mode of its own. For QUIC that means a connection, stream or listener SSL object. For DTLS it means a listener SSL object created with <a href="../man3/SSL_new_listener.html">SSL_new_listener(3)</a>, or a connection SSL object returned from one by <a href="../man3/SSL_accept_connection.html">SSL_accept_connection(3)</a>. By default, blocking is enabled, unless the SSL object is configured to use an underlying read or write BIO which cannot provide a poll descriptor (see <a href="../man3/BIO_get_rpoll_descriptor.html">BIO_get_rpoll_descriptor(3)</a>), as blocking mode cannot be supported in this case.</p>
+<p>SSL_set_blocking_mode() can be used to enable or disable blocking mode on an SSL object which has a blocking mode of its own. For QUIC that means a connection, stream or listener SSL object. For DTLS it means a listener SSL object created with <a href="https://man7.org/linux/man-pages/man3/SSL_new_listener.3.html">SSL_new_listener(3)</a>, or a connection SSL object returned from one by <a href="https://man7.org/linux/man-pages/man3/SSL_accept_connection.3.html">SSL_accept_connection(3)</a>. By default, blocking is enabled, unless the SSL object is configured to use an underlying read or write BIO which cannot provide a poll descriptor (see <a href="https://man7.org/linux/man-pages/man3/BIO_get_rpoll_descriptor.3.html">BIO_get_rpoll_descriptor(3)</a>), as blocking mode cannot be supported in this case.</p>
 
 <p>To enable blocking mode, call SSL_set_blocking_mode() with <i>blocking</i> set to 1; to disable it, call SSL_set_blocking_mode() with <i>blocking</i> set to 0.</p>
 
 <p>To retrieve the current blocking mode, call SSL_get_blocking_mode().</p>
 
-<p>Blocking mode means that calls such as SSL_read() and SSL_write() will block until the requested operation can be performed. In nonblocking mode, these calls will fail if the requested operation cannot be performed immediately; see <a href="../man3/SSL_get_error.html">SSL_get_error(3)</a>.</p>
+<p>Blocking mode means that calls such as SSL_read() and SSL_write() will block until the requested operation can be performed. In nonblocking mode, these calls will fail if the requested operation cannot be performed immediately; see <a href="https://man7.org/linux/man-pages/man3/SSL_get_error.3.html">SSL_get_error(3)</a>.</p>
 
 <p>Other kinds of SSL object, such as those for TLS or a DTLS object which did not come from a listener, automatically function in blocking or nonblocking mode based on whether the underlying network read and write BIOs provided to the SSL object are themselves configured in nonblocking mode, and so have no separate blocking mode to configure.</p>
 
 <h2 id="QUIC-connections">QUIC connections</h2>
 
-<p>Where a QUIC connection SSL object is used in nonblocking mode, an application is responsible for ensuring that the SSL object is ticked regularly; see <a href="../man3/SSL_handle_events.html">SSL_handle_events(3)</a>.</p>
+<p>Where a QUIC connection SSL object is used in nonblocking mode, an application is responsible for ensuring that the SSL object is ticked regularly; see <a href="https://man7.org/linux/man-pages/man3/SSL_handle_events.3.html">SSL_handle_events(3)</a>.</p>
 
 <p>Blocking mode is disabled automatically if the application provides a QUIC connection SSL object with a network BIO which cannot support blocking mode. To re-enable blocking mode in this case, an application must set a network BIO which can support blocking mode and explicitly call SSL_set_blocking_mode().</p>
 
 <h2 id="DTLS-listeners">DTLS listeners</h2>
 
-<p>A DTLS listener demultiplexes a single network socket to many connections, so it cannot allow a read for one connection to block and thereby stall the others. Its network BIO is therefore configured for nonblocking operation when it is set, and blocking mode is provided by waiting for readiness of that socket instead, as it is for QUIC. This applies to <a href="../man3/SSL_accept_connection.html">SSL_accept_connection(3)</a> on the listener as well as to reads and writes on the connections it returns. A write which the socket cannot accept is retried once it can be sent, where a nonblocking connection discards the datagram and reports that the write should be retried.</p>
+<p>A DTLS listener demultiplexes a single network socket to many connections, so it cannot allow a read for one connection to block and thereby stall the others. Its network BIO is therefore configured for nonblocking operation when it is set, and blocking mode is provided by waiting for readiness of that socket instead, as it is for QUIC. This applies to <a href="https://man7.org/linux/man-pages/man3/SSL_accept_connection.3.html">SSL_accept_connection(3)</a> on the listener as well as to reads and writes on the connections it returns. A write which the socket cannot accept is retried once it can be sent, where a nonblocking connection discards the datagram and reports that the write should be retried.</p>
 
-<p>A connection SSL object returned by <a href="../man3/SSL_accept_connection.html">SSL_accept_connection(3)</a> inherits the blocking mode of the listener it came from. Calling SSL_set_blocking_mode() on such a connection overrides that inheritance for that connection only, and there is no way to return it to inheriting afterwards. The blocking mode of a listener is normally configured once, before it is used.</p>
+<p>A connection SSL object returned by <a href="https://man7.org/linux/man-pages/man3/SSL_accept_connection.3.html">SSL_accept_connection(3)</a> inherits the blocking mode of the listener it came from. Calling SSL_set_blocking_mode() on such a connection overrides that inheritance for that connection only, and there is no way to return it to inheriting afterwards. The blocking mode of a listener is normally configured once, before it is used.</p>
 
 <p>A DTLS listener whose network BIO cannot provide a poll descriptor, such as one using a memory BIO, has nothing to wait on and is therefore nonblocking whatever has been requested.</p>
 
@@ -71,7 +71,7 @@ int SSL_get_blocking_mode(SSL *s);</code></pre>
 
 <h1 id="SEE-ALSO">SEE ALSO</h1>
 
-<p><a href="../man3/SSL_handle_events.html">SSL_handle_events(3)</a>, <a href="../man3/SSL_poll.html">SSL_poll(3)</a>, <a href="../man3/SSL_new_listener.html">SSL_new_listener(3)</a>, <a href="../man7/openssl-quic.html">openssl-quic(7)</a>, <a href="../man7/openssl-quic-concurrency.html">openssl-quic-concurrency(7)</a>, <a href="../man7/ssl.html">ssl(7)</a></p>
+<p><a href="https://man7.org/linux/man-pages/man3/SSL_handle_events.3.html">SSL_handle_events(3)</a>, <a href="https://man7.org/linux/man-pages/man3/SSL_poll.3.html">SSL_poll(3)</a>, <a href="https://man7.org/linux/man-pages/man3/SSL_new_listener.3.html">SSL_new_listener(3)</a>, <a href="https://man7.org/linux/man-pages/man7/openssl-quic.7.html">openssl-quic(7)</a>, <a href="https://man7.org/linux/man-pages/man7/openssl-quic-concurrency.7.html">openssl-quic-concurrency(7)</a>, <a href="https://man7.org/linux/man-pages/man7/ssl.7.html">ssl(7)</a></p>
 
 <h1 id="HISTORY">HISTORY</h1>
 

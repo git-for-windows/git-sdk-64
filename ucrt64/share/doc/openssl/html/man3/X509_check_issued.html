@@ -36,7 +36,7 @@ int X509_check_akid(const X509 *issuer, const AUTHORITY_KEYID *akid);</code></pr
 
 <p>X509_check_issued() checks if certificate <i>subject</i> was apparently issued using (CA) certificate <i>issuer</i>. It checks if the issuer field of <i>subject</i> equals the subject field of <i>issuer</i>. Moreover, it compares using X509_check_akid() all sub-fields of the <b>authorityKeyIdentifier</b> extension of <i>subject</i>, as far as present, with the respective <b>subjectKeyIdentifier</b>, serial number, and issuer fields of <i>issuer</i>, as far as present. It also checks if the <i>subject</i> signature algorithm matches the <i>issuer</i> public key algorithm and if any <b>keyUsage</b> field given in <i>issuer</i> allows certificate signing. It does not actually check the certificate signature. An error is returned if the <i>issuer</i> or the <i>subject</i> are incomplete certificates.</p>
 
-<p>X509_check_akid() is a more low-level function. It assumes that various internal fields of <i>issuer</i> have already been filled in, for instance by calling <a href="../man3/X509_check_purpose.html">X509_check_purpose(3)</a> with its <i>id</i> parameter being -1. It checks whether the fields of the subject certificate&#39;s authority key identifier <i>akid</i>, match the corresponding fields of the <i>issuer</i> certificate. In more detail: It returns <b>X509_V_OK</b> if <i>akid</i> is NULL (because this means no restriction) or all the following conditions are met:</p>
+<p>X509_check_akid() is a more low-level function. It assumes that various internal fields of <i>issuer</i> have already been filled in, for instance by calling <a href="https://man7.org/linux/man-pages/man3/X509_check_purpose.3.html">X509_check_purpose(3)</a> with its <i>id</i> parameter being -1. It checks whether the fields of the subject certificate&#39;s authority key identifier <i>akid</i>, match the corresponding fields of the <i>issuer</i> certificate. In more detail: It returns <b>X509_V_OK</b> if <i>akid</i> is NULL (because this means no restriction) or all the following conditions are met:</p>
 
 <ul>
 
@@ -57,7 +57,7 @@ int X509_check_akid(const X509 *issuer, const AUTHORITY_KEYID *akid);</code></pr
 
 <h1 id="SEE-ALSO">SEE ALSO</h1>
 
-<p><a href="../man3/X509_verify_cert.html">X509_verify_cert(3)</a>, <a href="../man3/X509_verify.html">X509_verify(3)</a>, <a href="../man3/X509_check_ca.html">X509_check_ca(3)</a>, <a href="../man1/openssl-verify.html">openssl-verify(1)</a>, <a href="../man3/X509_self_signed.html">X509_self_signed(3)</a>, <a href="../man3/X509_check_purpose.html">X509_check_purpose(3)</a></p>
+<p><a href="https://man7.org/linux/man-pages/man3/X509_verify_cert.3.html">X509_verify_cert(3)</a>, <a href="https://man7.org/linux/man-pages/man3/X509_verify.3.html">X509_verify(3)</a>, <a href="https://man7.org/linux/man-pages/man3/X509_check_ca.3.html">X509_check_ca(3)</a>, <a href="https://man7.org/linux/man-pages/man1/openssl-verify.1.html">openssl-verify(1)</a>, <a href="https://man7.org/linux/man-pages/man3/X509_self_signed.3.html">X509_self_signed(3)</a>, <a href="https://man7.org/linux/man-pages/man3/X509_check_purpose.3.html">X509_check_purpose(3)</a></p>
 
 <h1 id="HISTORY">HISTORY</h1>
 

@@ -40,7 +40,7 @@ TYPE *TYPE_dup(const TYPE *a);
 void TYPE_free(TYPE *a);
 int TYPE_print_ctx(BIO *out, TYPE *a, int indent, const ASN1_PCTX *pctx);</code></pre>
 
-<p>The following functions have been deprecated since OpenSSL 3.0, and can be hidden entirely by defining <b>OPENSSL_API_COMPAT</b> with a suitable version value, see <a href="../man7/openssl_user_macros.html">openssl_user_macros(7)</a>:</p>
+<p>The following functions have been deprecated since OpenSSL 3.0, and can be hidden entirely by defining <b>OPENSSL_API_COMPAT</b> with a suitable version value, see <a href="https://man7.org/linux/man-pages/man7/openssl_user_macros.7.html">openssl_user_macros(7)</a>:</p>
 
 <pre><code>DSA *DSAparams_dup(const DSA *dsa);
 RSA *RSAPrivateKey_dup(const RSA *rsa);
@@ -60,7 +60,7 @@ RSA *RSAPublicKey_dup(const RSA *rsa);</code></pre>
 
 <p><b><i>TYPE</i>_new_ex</b>() is similar to <b><i>TYPE</i>_new</b>() but also passes the library context <i>libctx</i> and the property query <i>propq</i> to use when retrieving algorithms from providers. This created object can then be used when loading binary data using <b>d2i_<i>TYPE</i></b>().</p>
 
-<p><b><i>TYPE</i>_dup</b>() copies an existing object, leaving it untouched. Note, however, that the internal representation of the object may contain (besides the ASN.1 structure) further data, which is not copied. For instance, an <b>X509</b> object usually is augmented by cached information on X.509v3 extensions, etc., and losing it can lead to wrong validation results. To avoid such situations, better use <b><i>TYPE</i>_up_ref</b>() if available. For the case of <b>X509</b> objects, an alternative to using <a href="../man3/X509_up_ref.html">X509_up_ref(3)</a> may be to still call <b><i>TYPE</i>_dup</b>(), e.g., <i>copied_cert = X509_dup(cert)</i>, followed by <i>X509_check_purpose(copied_cert, -1, 0)</i>, which re-builds the cached data.</p>
+<p><b><i>TYPE</i>_dup</b>() copies an existing object, leaving it untouched. Note, however, that the internal representation of the object may contain (besides the ASN.1 structure) further data, which is not copied. For instance, an <b>X509</b> object usually is augmented by cached information on X.509v3 extensions, etc., and losing it can lead to wrong validation results. To avoid such situations, better use <b><i>TYPE</i>_up_ref</b>() if available. For the case of <b>X509</b> objects, an alternative to using <a href="https://man7.org/linux/man-pages/man3/X509_up_ref.3.html">X509_up_ref(3)</a> may be to still call <b><i>TYPE</i>_dup</b>(), e.g., <i>copied_cert = X509_dup(cert)</i>, followed by <i>X509_check_purpose(copied_cert, -1, 0)</i>, which re-builds the cached data.</p>
 
 <p><b><i>TYPE</i>_free</b>() releases the object and all pointers and sub-objects within it. If the argument is NULL, nothing is done.</p>
 
@@ -74,7 +74,7 @@ RSA *RSAPublicKey_dup(const RSA *rsa);</code></pre>
 
 <h1 id="SEE-ALSO">SEE ALSO</h1>
 
-<p><a href="../man3/X509_up_ref.html">X509_up_ref(3)</a></p>
+<p><a href="https://man7.org/linux/man-pages/man3/X509_up_ref.3.html">X509_up_ref(3)</a></p>
 
 <h1 id="HISTORY">HISTORY</h1>
 

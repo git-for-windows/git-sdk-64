@@ -69,19 +69,19 @@ const OSSL_PARAM *OSSL_FUNC_keyexch_gettable_ctx_params(void *ctx,
 
 <h1 id="DESCRIPTION">DESCRIPTION</h1>
 
-<p>This documentation is primarily aimed at provider authors. See <a href="../man7/provider.html">provider(7)</a> for further information.</p>
+<p>This documentation is primarily aimed at provider authors. See <a href="https://man7.org/linux/man-pages/man7/provider.7.html">provider(7)</a> for further information.</p>
 
-<p>The key exchange (OSSL_OP_KEYEXCH) operation enables providers to implement key exchange algorithms and make them available to applications via <a href="../man3/EVP_PKEY_derive.html">EVP_PKEY_derive(3)</a> and other related functions).</p>
+<p>The key exchange (OSSL_OP_KEYEXCH) operation enables providers to implement key exchange algorithms and make them available to applications via <a href="https://man7.org/linux/man-pages/man3/EVP_PKEY_derive.3.html">EVP_PKEY_derive(3)</a> and other related functions).</p>
 
-<p>All &quot;functions&quot; mentioned here are passed as function pointers between <i>libcrypto</i> and the provider in <a href="../man3/OSSL_DISPATCH.html">OSSL_DISPATCH(3)</a> arrays via <a href="../man3/OSSL_ALGORITHM.html">OSSL_ALGORITHM(3)</a> arrays that are returned by the provider&#39;s provider_query_operation() function (see <a href="../man7/provider-base.html">&quot;Provider Functions&quot; in provider-base(7)</a>).</p>
+<p>All &quot;functions&quot; mentioned here are passed as function pointers between <i>libcrypto</i> and the provider in <a href="https://man7.org/linux/man-pages/man3/OSSL_DISPATCH.3.html">OSSL_DISPATCH(3)</a> arrays via <a href="https://man7.org/linux/man-pages/man3/OSSL_ALGORITHM.3.html">OSSL_ALGORITHM(3)</a> arrays that are returned by the provider&#39;s provider_query_operation() function (see <a href="https://man7.org/linux/man-pages/man7/provider-base.7.html#Provider_Functions">&quot;Provider Functions&quot; in provider-base(7)</a>).</p>
 
-<p>All these &quot;functions&quot; have a corresponding function type definition named <b>OSSL_FUNC_{name}_fn</b>, and a helper function to retrieve the function pointer from an <a href="../man3/OSSL_DISPATCH.html">OSSL_DISPATCH(3)</a> element named <b>OSSL_FUNC_{name}</b>. For example, the &quot;function&quot; OSSL_FUNC_keyexch_newctx() has these:</p>
+<p>All these &quot;functions&quot; have a corresponding function type definition named <b>OSSL_FUNC_{name}_fn</b>, and a helper function to retrieve the function pointer from an <a href="https://man7.org/linux/man-pages/man3/OSSL_DISPATCH.3.html">OSSL_DISPATCH(3)</a> element named <b>OSSL_FUNC_{name}</b>. For example, the &quot;function&quot; OSSL_FUNC_keyexch_newctx() has these:</p>
 
 <pre><code>typedef void *(OSSL_FUNC_keyexch_newctx_fn)(void *provctx);
 static ossl_inline OSSL_FUNC_keyexch_newctx_fn
     OSSL_FUNC_keyexch_newctx(const OSSL_DISPATCH *opf);</code></pre>
 
-<p><a href="../man3/OSSL_DISPATCH.html">OSSL_DISPATCH(3)</a> arrays are indexed by numbers that are provided as macros in <a href="../man7/openssl-core_dispatch.h.html">openssl-core_dispatch.h(7)</a>, as follows:</p>
+<p><a href="https://man7.org/linux/man-pages/man3/OSSL_DISPATCH.3.html">OSSL_DISPATCH(3)</a> arrays are indexed by numbers that are provided as macros in <a href="https://man7.org/linux/man-pages/man7/openssl-core_dispatch.h.7.html">openssl-core_dispatch.h(7)</a>, as follows:</p>
 
 <pre><code>OSSL_FUNC_keyexch_newctx                OSSL_FUNC_KEYEXCH_NEWCTX
 OSSL_FUNC_keyexch_freectx               OSSL_FUNC_KEYEXCH_FREECTX
@@ -99,11 +99,11 @@ OSSL_FUNC_keyexch_gettable_ctx_params   OSSL_FUNC_KEYEXCH_GETTABLE_CTX_PARAMS</c
 
 <p>A key exchange algorithm implementation may not implement all of these functions. In order to be a consistent set of functions a provider must implement OSSL_FUNC_keyexch_newctx, OSSL_FUNC_keyexch_freectx, OSSL_FUNC_keyexch_init and at least one of OSSL_FUNC_keyexch_derive and OSSL_FUNC_keyexch_derive_skey. All other functions are optional.</p>
 
-<p>A key exchange algorithm must also implement some mechanism for generating, loading or importing keys via the key management (OSSL_OP_KEYMGMT) operation. See <a href="../man7/provider-keymgmt.html">provider-keymgmt(7)</a> for further details.</p>
+<p>A key exchange algorithm must also implement some mechanism for generating, loading or importing keys via the key management (OSSL_OP_KEYMGMT) operation. See <a href="https://man7.org/linux/man-pages/man7/provider-keymgmt.7.html">provider-keymgmt(7)</a> for further details.</p>
 
 <h2 id="Context-Management-Functions">Context Management Functions</h2>
 
-<p>OSSL_FUNC_keyexch_newctx() should create and return a pointer to a provider side structure for holding context information during a key exchange operation. A pointer to this context will be passed back in a number of the other key exchange operation function calls. The parameter <i>provctx</i> is the provider context generated during provider initialisation (see <a href="../man7/provider.html">provider(7)</a>).</p>
+<p>OSSL_FUNC_keyexch_newctx() should create and return a pointer to a provider side structure for holding context information during a key exchange operation. A pointer to this context will be passed back in a number of the other key exchange operation function calls. The parameter <i>provctx</i> is the provider context generated during provider initialisation (see <a href="https://man7.org/linux/man-pages/man7/provider.7.html">provider(7)</a>).</p>
 
 <p>OSSL_FUNC_keyexch_freectx() is passed a pointer to the provider side key exchange context in the <i>ctx</i> parameter. This function should free any resources associated with that context.</p>
 
@@ -111,9 +111,9 @@ OSSL_FUNC_keyexch_gettable_ctx_params   OSSL_FUNC_KEYEXCH_GETTABLE_CTX_PARAMS</c
 
 <h2 id="Shared-Secret-Derivation-Functions">Shared Secret Derivation Functions</h2>
 
-<p>OSSL_FUNC_keyexch_init() initialises a key exchange operation given a provider side key exchange context in the <i>ctx</i> parameter, and a pointer to a provider key object in the <i>provkey</i> parameter. The <i>params</i>, if not NULL, should be set on the context in a manner similar to using OSSL_FUNC_keyexch_set_ctx_params(). The key object should have been previously generated, loaded or imported into the provider using the key management (OSSL_OP_KEYMGMT) operation (see <a href="../man7/provider-keymgmt.html">provider-keymgmt(7)</a>.</p>
+<p>OSSL_FUNC_keyexch_init() initialises a key exchange operation given a provider side key exchange context in the <i>ctx</i> parameter, and a pointer to a provider key object in the <i>provkey</i> parameter. The <i>params</i>, if not NULL, should be set on the context in a manner similar to using OSSL_FUNC_keyexch_set_ctx_params(). The key object should have been previously generated, loaded or imported into the provider using the key management (OSSL_OP_KEYMGMT) operation (see <a href="https://man7.org/linux/man-pages/man7/provider-keymgmt.7.html">provider-keymgmt(7)</a>.</p>
 
-<p>OSSL_FUNC_keyexch_set_peer() is called to supply the peer&#39;s public key (in the <i>provkey</i> parameter) to be used when deriving the shared secret. It is also passed a previously initialised key exchange context in the <i>ctx</i> parameter. The key object should have been previously generated, loaded or imported into the provider using the key management (OSSL_OP_KEYMGMT) operation (see <a href="../man7/provider-keymgmt.html">provider-keymgmt(7)</a>.</p>
+<p>OSSL_FUNC_keyexch_set_peer() is called to supply the peer&#39;s public key (in the <i>provkey</i> parameter) to be used when deriving the shared secret. It is also passed a previously initialised key exchange context in the <i>ctx</i> parameter. The key object should have been previously generated, loaded or imported into the provider using the key management (OSSL_OP_KEYMGMT) operation (see <a href="https://man7.org/linux/man-pages/man7/provider-keymgmt.7.html">provider-keymgmt(7)</a>.</p>
 
 <p>OSSL_FUNC_keyexch_derive() performs the actual key exchange itself by deriving a shared secret. A previously initialised key exchange context is passed in the <i>ctx</i> parameter. The derived secret should be written to the location <i>secret</i> which should not exceed <i>outlen</i> bytes. The length of the shared secret should be written to <i>*secretlen</i>. If <i>secret</i> is NULL then the maximum length of the shared secret should be written to <i>*secretlen</i>.</p>
 
@@ -125,13 +125,13 @@ OSSL_FUNC_keyexch_gettable_ctx_params   OSSL_FUNC_KEYEXCH_GETTABLE_CTX_PARAMS</c
 
 <p>OSSL_FUNC_keyexch_get_ctx_params() gets key exchange parameters associated with the given provider side key exchange context <i>ctx</i> into <i>params</i>, see <a href="#Common-Key-Exchange-parameters">&quot;Common Key Exchange parameters&quot;</a>. Passing NULL for <i>params</i> should return true.</p>
 
-<p>OSSL_FUNC_keyexch_settable_ctx_params() yields a constant <a href="../man3/OSSL_PARAM.html">OSSL_PARAM(3)</a> array that describes the settable parameters, i.e. parameters that can be used with OP_signature_set_ctx_params(). If OSSL_FUNC_keyexch_settable_ctx_params() is present, OSSL_FUNC_keyexch_set_ctx_params() must also be present, and vice versa. Similarly, OSSL_FUNC_keyexch_gettable_ctx_params() yields a constant <a href="../man3/OSSL_PARAM.html">OSSL_PARAM(3)</a> array that describes the gettable parameters, i.e. parameters that can be handled by OP_signature_get_ctx_params(). If OSSL_FUNC_keyexch_gettable_ctx_params() is present, OSSL_FUNC_keyexch_get_ctx_params() must also be present, and vice versa.</p>
+<p>OSSL_FUNC_keyexch_settable_ctx_params() yields a constant <a href="https://man7.org/linux/man-pages/man3/OSSL_PARAM.3.html">OSSL_PARAM(3)</a> array that describes the settable parameters, i.e. parameters that can be used with OP_signature_set_ctx_params(). If OSSL_FUNC_keyexch_settable_ctx_params() is present, OSSL_FUNC_keyexch_set_ctx_params() must also be present, and vice versa. Similarly, OSSL_FUNC_keyexch_gettable_ctx_params() yields a constant <a href="https://man7.org/linux/man-pages/man3/OSSL_PARAM.3.html">OSSL_PARAM(3)</a> array that describes the gettable parameters, i.e. parameters that can be handled by OP_signature_get_ctx_params(). If OSSL_FUNC_keyexch_gettable_ctx_params() is present, OSSL_FUNC_keyexch_get_ctx_params() must also be present, and vice versa.</p>
 
 <p>Notice that not all settable parameters are also gettable, and vice versa.</p>
 
 <h2 id="Common-Key-Exchange-parameters">Common Key Exchange parameters</h2>
 
-<p>See <a href="../man3/OSSL_PARAM.html">OSSL_PARAM(3)</a> for further details on the parameters structure used by the OSSL_FUNC_keyexch_set_ctx_params() and OSSL_FUNC_keyexch_get_ctx_params() functions.</p>
+<p>See <a href="https://man7.org/linux/man-pages/man3/OSSL_PARAM.3.html">OSSL_PARAM(3)</a> for further details on the parameters structure used by the OSSL_FUNC_keyexch_set_ctx_params() and OSSL_FUNC_keyexch_get_ctx_params() functions.</p>
 
 <p>Common parameters currently recognised by built-in key exchange algorithms are as follows.</p>
 
@@ -207,11 +207,11 @@ OSSL_FUNC_keyexch_gettable_ctx_params   OSSL_FUNC_KEYEXCH_GETTABLE_CTX_PARAMS</c
 
 <p>OSSL_FUNC_keyexch_init(), OSSL_FUNC_keyexch_set_peer(), OSSL_FUNC_keyexch_derive(), OSSL_FUNC_keyexch_set_ctx_params(), and OSSL_FUNC_keyexch_get_ctx_params() should return 1 for success or 0 on error.</p>
 
-<p>OSSL_FUNC_keyexch_settable_ctx_params() and OSSL_FUNC_keyexch_gettable_ctx_params() should always return a constant <a href="../man3/OSSL_PARAM.html">OSSL_PARAM(3)</a> array.</p>
+<p>OSSL_FUNC_keyexch_settable_ctx_params() and OSSL_FUNC_keyexch_gettable_ctx_params() should always return a constant <a href="https://man7.org/linux/man-pages/man3/OSSL_PARAM.3.html">OSSL_PARAM(3)</a> array.</p>
 
 <h1 id="SEE-ALSO">SEE ALSO</h1>
 
-<p><a href="../man7/provider.html">provider(7)</a></p>
+<p><a href="https://man7.org/linux/man-pages/man7/provider.7.html">provider(7)</a></p>
 
 <h1 id="HISTORY">HISTORY</h1>
 

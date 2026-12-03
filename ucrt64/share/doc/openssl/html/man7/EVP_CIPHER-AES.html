@@ -105,19 +105,19 @@
 
 <h2 id="Parameters">Parameters</h2>
 
-<p>This implementation supports the parameters described in <a href="../man3/EVP_EncryptInit.html">&quot;PARAMETERS&quot; in EVP_EncryptInit(3)</a>. For implementations in the OpenSSL FIPS provider, these include the gettable &quot;fips-indicator&quot; (<b>OSSL_CIPHER_PARAM_FIPS_APPROVED_INDICATOR</b>), which returns 1 if the operation is FIPS approved, or 0 otherwise. See <a href="../man7/fips_module.html">&quot;FIPS indicators&quot; in fips_module(7)</a> for more information. For AES-GCM encryption, an externally supplied IV makes the operation non-approved, so this indicator returns 0. See <a href="../man3/EVP_EncryptInit.html">&quot;PARAMETERS&quot; in EVP_EncryptInit(3)</a> for the related &quot;iv-generated&quot; parameter. AES-GCM tag lengths are approved only when they are 4, 8, or 12 through 16 bytes.</p>
+<p>This implementation supports the parameters described in <a href="https://man7.org/linux/man-pages/man3/EVP_EncryptInit.3.html#PARAMETERS">&quot;PARAMETERS&quot; in EVP_EncryptInit(3)</a>. For implementations in the OpenSSL FIPS provider, these include the gettable &quot;fips-indicator&quot; (<b>OSSL_CIPHER_PARAM_FIPS_APPROVED_INDICATOR</b>), which returns 1 if the operation is FIPS approved, or 0 otherwise. See <a href="https://man7.org/linux/man-pages/man7/fips_module.7.html#FIPS_indicators">&quot;FIPS indicators&quot; in fips_module(7)</a> for more information. For AES-GCM encryption, an externally supplied IV makes the operation non-approved, so this indicator returns 0. See <a href="https://man7.org/linux/man-pages/man3/EVP_EncryptInit.3.html#PARAMETERS">&quot;PARAMETERS&quot; in EVP_EncryptInit(3)</a> for the related &quot;iv-generated&quot; parameter. AES-GCM tag lengths are approved only when they are 4, 8, or 12 through 16 bytes.</p>
 
 <h1 id="NOTES">NOTES</h1>
 
-<p>The AES-SIV, AES-WRAP, and GCM-SIV mode implementations do not support streaming. That means to obtain correct results there can be only one <a href="../man3/EVP_EncryptUpdate.html">EVP_EncryptUpdate(3)</a> or <a href="../man3/EVP_DecryptUpdate.html">EVP_DecryptUpdate(3)</a> call on the payload after the initialization of the context.</p>
+<p>The AES-SIV, AES-WRAP, and GCM-SIV mode implementations do not support streaming. That means to obtain correct results there can be only one <a href="https://man7.org/linux/man-pages/man3/EVP_EncryptUpdate.3.html">EVP_EncryptUpdate(3)</a> or <a href="https://man7.org/linux/man-pages/man3/EVP_DecryptUpdate.3.html">EVP_DecryptUpdate(3)</a> call on the payload after the initialization of the context.</p>
 
 <p>When wrapping with AES-WRAP-PAD ciphers, the output buffer must be at least <i>inl</i> rounded up to the cipher block size (8 bytes) plus the block size. That is, the minimum output buffer size is <code>((inl + 7) / 8) * 8 + 8</code> bytes.</p>
 
-<p>The AES-XTS implementations allow streaming to be performed, but each <a href="../man3/EVP_EncryptUpdate.html">EVP_EncryptUpdate(3)</a> or <a href="../man3/EVP_DecryptUpdate.html">EVP_DecryptUpdate(3)</a> call requires each input to be a multiple of the blocksize. Only the final EVP_EncryptUpdate() or EVP_DecryptUpdate() call can optionally have an input that is not a multiple of the blocksize but is larger than one block. In that case ciphertext stealing (CTS) is used to fill the block.</p>
+<p>The AES-XTS implementations allow streaming to be performed, but each <a href="https://man7.org/linux/man-pages/man3/EVP_EncryptUpdate.3.html">EVP_EncryptUpdate(3)</a> or <a href="https://man7.org/linux/man-pages/man3/EVP_DecryptUpdate.3.html">EVP_DecryptUpdate(3)</a> call requires each input to be a multiple of the blocksize. Only the final EVP_EncryptUpdate() or EVP_DecryptUpdate() call can optionally have an input that is not a multiple of the blocksize but is larger than one block. In that case ciphertext stealing (CTS) is used to fill the block.</p>
 
 <h1 id="SEE-ALSO">SEE ALSO</h1>
 
-<p><a href="../man7/provider-cipher.html">provider-cipher(7)</a>, <a href="../man7/OSSL_PROVIDER-FIPS.html">OSSL_PROVIDER-FIPS(7)</a>, <a href="../man7/OSSL_PROVIDER-default.html">OSSL_PROVIDER-default(7)</a></p>
+<p><a href="https://man7.org/linux/man-pages/man7/provider-cipher.7.html">provider-cipher(7)</a>, <a href="https://man7.org/linux/man-pages/man7/OSSL_PROVIDER-FIPS.7.html">OSSL_PROVIDER-FIPS(7)</a>, <a href="https://man7.org/linux/man-pages/man7/OSSL_PROVIDER-default.7.html">OSSL_PROVIDER-default(7)</a></p>
 
 <h1 id="HISTORY">HISTORY</h1>
 

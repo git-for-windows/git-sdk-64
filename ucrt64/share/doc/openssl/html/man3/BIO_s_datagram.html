@@ -47,36 +47,36 @@ int BIO_dgram_detect_peer_addr(BIO *bio, BIO_ADDR *peer);</code></pre>
 
 <p>Because BIO_s_datagram() has datagram semantics, a single BIO_write() call sends a single datagram and a single BIO_read() call receives a single datagram. If the size of the buffer passed to BIO_read() is inadequate, the datagram is silently truncated.</p>
 
-<p>For a memory-based BIO which provides datagram semantics identical to those of BIO_s_datagram(), see <a href="../man3/BIO_s_dgram_pair.html">BIO_s_dgram_pair(3)</a>.</p>
+<p>For a memory-based BIO which provides datagram semantics identical to those of BIO_s_datagram(), see <a href="https://man7.org/linux/man-pages/man3/BIO_s_dgram_pair.3.html">BIO_s_dgram_pair(3)</a>.</p>
 
-<p>This BIO supports the <a href="../man3/BIO_sendmmsg.html">BIO_sendmmsg(3)</a> and <a href="../man3/BIO_recvmmsg.html">BIO_recvmmsg(3)</a> functions.</p>
+<p>This BIO supports the <a href="https://man7.org/linux/man-pages/man3/BIO_sendmmsg.3.html">BIO_sendmmsg(3)</a> and <a href="https://man7.org/linux/man-pages/man3/BIO_recvmmsg.3.html">BIO_recvmmsg(3)</a> functions.</p>
 
 <p>When using BIO_s_datagram(), it is important to note that:</p>
 
 <ul>
 
-<li><p>This BIO can be used with either a connected or unconnected network socket. A connected socket is a network socket which has had <a href="../man3/BIO_connect.html">BIO_connect(3)</a> or a similar OS-specific function called on it. Such a socket can only receive datagrams from the specified peer. Any other socket is an unconnected socket and can receive datagrams from any host.</p>
+<li><p>This BIO can be used with either a connected or unconnected network socket. A connected socket is a network socket which has had <a href="https://man7.org/linux/man-pages/man3/BIO_connect.3.html">BIO_connect(3)</a> or a similar OS-specific function called on it. Such a socket can only receive datagrams from the specified peer. Any other socket is an unconnected socket and can receive datagrams from any host.</p>
 
 </li>
 <li><p>Despite their naming, neither BIO_ctrl_dgram_connect() nor BIO_ctrl_set_connected() cause a socket to become connected. These controls are provided to indicate to the BIO how the underlying socket is configured and how it is to be used; see below.</p>
 
 </li>
-<li><p>Use of BIO_s_datagram() with an unconnected network socket is hazardous because any successful call to BIO_read() results in the peer address used for any subsequent call to BIO_write() being set to the source address of the datagram received by that call to BIO_read(). Thus, unless the caller calls BIO_dgram_set_peer() immediately prior to every call to BIO_write(), or never calls BIO_read(), any host on the network may cause future datagrams written to be redirected to that host. Therefore, it is recommended that users either use BIO_s_dgram() only with a connected socket, or, if using BIO_s_dgram() with an unconnected socket, to use the <a href="../man3/BIO_sendmmsg.html">BIO_sendmmsg(3)</a> and <a href="../man3/BIO_recvmmsg.html">BIO_recvmmsg(3)</a> methods only and forego use of <a href="../man3/BIO_read.html">BIO_read(3)</a> and <a href="../man3/BIO_write.html">BIO_write(3)</a>. An exception is where <a href="../man3/DTLSv1_listen.html">DTLSv1_listen(3)</a> must be used; see <a href="../man3/DTLSv1_listen.html">DTLSv1_listen(3)</a> for further discussion.</p>
+<li><p>Use of BIO_s_datagram() with an unconnected network socket is hazardous because any successful call to BIO_read() results in the peer address used for any subsequent call to BIO_write() being set to the source address of the datagram received by that call to BIO_read(). Thus, unless the caller calls BIO_dgram_set_peer() immediately prior to every call to BIO_write(), or never calls BIO_read(), any host on the network may cause future datagrams written to be redirected to that host. Therefore, it is recommended that users either use BIO_s_dgram() only with a connected socket, or, if using BIO_s_dgram() with an unconnected socket, to use the <a href="https://man7.org/linux/man-pages/man3/BIO_sendmmsg.3.html">BIO_sendmmsg(3)</a> and <a href="https://man7.org/linux/man-pages/man3/BIO_recvmmsg.3.html">BIO_recvmmsg(3)</a> methods only and forego use of <a href="https://man7.org/linux/man-pages/man3/BIO_read.3.html">BIO_read(3)</a> and <a href="https://man7.org/linux/man-pages/man3/BIO_write.3.html">BIO_write(3)</a>. An exception is where <a href="https://man7.org/linux/man-pages/man3/DTLSv1_listen.3.html">DTLSv1_listen(3)</a> must be used; see <a href="https://man7.org/linux/man-pages/man3/DTLSv1_listen.3.html">DTLSv1_listen(3)</a> for further discussion.</p>
 
 </li>
-<li><p>Unlike <a href="../man3/BIO_read.html">BIO_read(3)</a> and <a href="../man3/BIO_write.html">BIO_write(3)</a>, the <a href="../man3/BIO_sendmmsg.html">BIO_sendmmsg(3)</a> and <a href="../man3/BIO_recvmmsg.html">BIO_recvmmsg(3)</a> methods are stateless and do not cause the internal state of the BIO_s_datagram() to change.</p>
+<li><p>Unlike <a href="https://man7.org/linux/man-pages/man3/BIO_read.3.html">BIO_read(3)</a> and <a href="https://man7.org/linux/man-pages/man3/BIO_write.3.html">BIO_write(3)</a>, the <a href="https://man7.org/linux/man-pages/man3/BIO_sendmmsg.3.html">BIO_sendmmsg(3)</a> and <a href="https://man7.org/linux/man-pages/man3/BIO_recvmmsg.3.html">BIO_recvmmsg(3)</a> methods are stateless and do not cause the internal state of the BIO_s_datagram() to change.</p>
 
 </li>
 </ul>
 
-<p>Various controls are available for configuring the BIO_s_datagram() using <a href="../man3/BIO_ctrl.html">BIO_ctrl(3)</a>:</p>
+<p>Various controls are available for configuring the BIO_s_datagram() using <a href="https://man7.org/linux/man-pages/man3/BIO_ctrl.3.html">BIO_ctrl(3)</a>:</p>
 
 <dl>
 
 <dt id="BIO_ctrl_dgram_connect-BIO_CTRL_DGRAM_CONNECT">BIO_ctrl_dgram_connect (BIO_CTRL_DGRAM_CONNECT)</dt>
 <dd>
 
-<p>This is equivalent to calling <a href="../man3/BIO_dgram_set_peer.html">BIO_dgram_set_peer(3)</a>.</p>
+<p>This is equivalent to calling <a href="https://man7.org/linux/man-pages/man3/BIO_dgram_set_peer.3.html">BIO_dgram_set_peer(3)</a>.</p>
 
 <p>Despite its name, this function does not cause the underlying socket to become connected.</p>
 
@@ -90,7 +90,7 @@ int BIO_dgram_detect_peer_addr(BIO *bio, BIO_ADDR *peer);</code></pre>
 
 <p>If the <i>peer</i> argument is NULL, BIO_s_datagram() assumes that the underlying socket is not connected and will attempt to use the socket using an OS APIs which specify peer addresses (for example, sendto(3) and recvfrom(3)).</p>
 
-<p>This control does not affect the operation of <a href="../man3/BIO_sendmmsg.html">BIO_sendmmsg(3)</a> or <a href="../man3/BIO_recvmmsg.html">BIO_recvmmsg(3)</a>.</p>
+<p>This control does not affect the operation of <a href="https://man7.org/linux/man-pages/man3/BIO_sendmmsg.3.html">BIO_sendmmsg(3)</a> or <a href="https://man7.org/linux/man-pages/man3/BIO_recvmmsg.3.html">BIO_recvmmsg(3)</a>.</p>
 
 </dd>
 <dt id="BIO_dgram_get_peer-BIO_CTRL_DGRAM_GET_PEER">BIO_dgram_get_peer (BIO_CTRL_DGRAM_GET_PEER)</dt>
@@ -114,9 +114,9 @@ int BIO_dgram_detect_peer_addr(BIO *bio, BIO_ADDR *peer);</code></pre>
 
 <p>Sets the peer address to be used for subsequent writes to this BIO.</p>
 
-<p>Warning: When used with an unconnected network socket, the value set may be modified by future calls to <a href="../man3/BIO_read.html">BIO_read(3)</a>, making use of BIO_s_datagram() hazardous when used with unconnected network sockets; see above.</p>
+<p>Warning: When used with an unconnected network socket, the value set may be modified by future calls to <a href="https://man7.org/linux/man-pages/man3/BIO_read.3.html">BIO_read(3)</a>, making use of BIO_s_datagram() hazardous when used with unconnected network sockets; see above.</p>
 
-<p>This does not affect the operation of <a href="../man3/BIO_sendmmsg.html">BIO_sendmmsg(3)</a>. <a href="../man3/BIO_recvmmsg.html">BIO_recvmmsg(3)</a> does not affect the value set by BIO_dgram_set_peer().</p>
+<p>This does not affect the operation of <a href="https://man7.org/linux/man-pages/man3/BIO_sendmmsg.3.html">BIO_sendmmsg(3)</a>. <a href="https://man7.org/linux/man-pages/man3/BIO_recvmmsg.3.html">BIO_recvmmsg(3)</a> does not affect the value set by BIO_dgram_set_peer().</p>
 
 </dd>
 <dt id="BIO_dgram_detect_peer_addr-BIO_CTRL_DGRAM_DETECT_PEER_ADDR">BIO_dgram_detect_peer_addr (BIO_CTRL_DGRAM_DETECT_PEER_ADDR)</dt>
@@ -128,13 +128,13 @@ int BIO_dgram_detect_peer_addr(BIO *bio, BIO_ADDR *peer);</code></pre>
 <dt id="BIO_dgram_recv_timeout-BIO_CTRL_DGRAM_GET_RECV_TIMER_EXP">BIO_dgram_recv_timeout (BIO_CTRL_DGRAM_GET_RECV_TIMER_EXP)</dt>
 <dd>
 
-<p>Returns 1 if the last I/O operation performed on the BIO (for example, via a call to <a href="../man3/BIO_read.html">BIO_read(3)</a>) may have been caused by a receive timeout.</p>
+<p>Returns 1 if the last I/O operation performed on the BIO (for example, via a call to <a href="https://man7.org/linux/man-pages/man3/BIO_read.3.html">BIO_read(3)</a>) may have been caused by a receive timeout.</p>
 
 </dd>
 <dt id="BIO_dgram_send_timedout-BIO_CTRL_DGRAM_GET_SEND_TIMER_EXP">BIO_dgram_send_timedout (BIO_CTRL_DGRAM_GET_SEND_TIMER_EXP)</dt>
 <dd>
 
-<p>Returns 1 if the last I/O operation performed on the BIO (for example, via a call to <a href="../man3/BIO_write.html">BIO_write(3)</a>) may have been caused by a send timeout.</p>
+<p>Returns 1 if the last I/O operation performed on the BIO (for example, via a call to <a href="https://man7.org/linux/man-pages/man3/BIO_write.3.html">BIO_write(3)</a>) may have been caused by a send timeout.</p>
 
 </dd>
 <dt id="BIO_dgram_get_mtu_overhead-BIO_CTRL_DGRAM_GET_MTU_OVERHEAD">BIO_dgram_get_mtu_overhead (BIO_CTRL_DGRAM_GET_MTU_OVERHEAD)</dt>
@@ -182,15 +182,15 @@ int BIO_dgram_detect_peer_addr(BIO *bio, BIO_ADDR *peer);</code></pre>
 <dt id="BIO_CTRL_DGRAM_SET_NEXT_TIMEOUT">BIO_CTRL_DGRAM_SET_NEXT_TIMEOUT</dt>
 <dd>
 
-<p>Accepts a pointer to a <b>struct timeval</b>. If the time specified is zero, disables receive timeouts. Otherwise, configures the specified time interval as the receive timeout for the socket for the purposes of future <a href="../man3/BIO_read.html">BIO_read(3)</a> calls.</p>
+<p>Accepts a pointer to a <b>struct timeval</b>. If the time specified is zero, disables receive timeouts. Otherwise, configures the specified time interval as the receive timeout for the socket for the purposes of future <a href="https://man7.org/linux/man-pages/man3/BIO_read.3.html">BIO_read(3)</a> calls.</p>
 
 </dd>
 <dt id="BIO_CTRL_DGRAM_SET_PEEK_MODE">BIO_CTRL_DGRAM_SET_PEEK_MODE</dt>
 <dd>
 
-<p>If <b>num</b> is nonzero, enables peek mode; otherwise, disables peek mode. Where peek mode is enabled, calls to <a href="../man3/BIO_read.html">BIO_read(3)</a> read datagrams from the underlying network socket in peek mode, meaning that a future call to <a href="../man3/BIO_read.html">BIO_read(3)</a> will yield the same datagram until peek mode is disabled.</p>
+<p>If <b>num</b> is nonzero, enables peek mode; otherwise, disables peek mode. Where peek mode is enabled, calls to <a href="https://man7.org/linux/man-pages/man3/BIO_read.3.html">BIO_read(3)</a> read datagrams from the underlying network socket in peek mode, meaning that a future call to <a href="https://man7.org/linux/man-pages/man3/BIO_read.3.html">BIO_read(3)</a> will yield the same datagram until peek mode is disabled.</p>
 
-<p><a href="../man3/BIO_recvmmsg.html">BIO_recvmmsg(3)</a> is not affected by this control.</p>
+<p><a href="https://man7.org/linux/man-pages/man3/BIO_recvmmsg.3.html">BIO_recvmmsg(3)</a> is not affected by this control.</p>
 
 </dd>
 </dl>
@@ -213,7 +213,7 @@ int BIO_dgram_detect_peer_addr(BIO *bio, BIO_ADDR *peer);</code></pre>
 
 <h1 id="SEE-ALSO">SEE ALSO</h1>
 
-<p><a href="../man3/BIO_sendmmsg.html">BIO_sendmmsg(3)</a>, <a href="../man3/BIO_s_dgram_pair.html">BIO_s_dgram_pair(3)</a>, <a href="../man3/DTLSv1_listen.html">DTLSv1_listen(3)</a>, <a href="../man7/bio.html">bio(7)</a></p>
+<p><a href="https://man7.org/linux/man-pages/man3/BIO_sendmmsg.3.html">BIO_sendmmsg(3)</a>, <a href="https://man7.org/linux/man-pages/man3/BIO_s_dgram_pair.3.html">BIO_s_dgram_pair(3)</a>, <a href="https://man7.org/linux/man-pages/man3/DTLSv1_listen.3.html">DTLSv1_listen(3)</a>, <a href="https://man7.org/linux/man-pages/man7/bio.7.html">bio(7)</a></p>
 
 <h1 id="HISTORY">HISTORY</h1>
 

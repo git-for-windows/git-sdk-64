@@ -63,22 +63,22 @@ int OSSL_FUNC_store_delete(void *provctx, const char *uri,
 
 <h1 id="DESCRIPTION">DESCRIPTION</h1>
 
-<p>The STORE operation is the provider side of the <a href="../man7/ossl_store.html">ossl_store(7)</a> API.</p>
+<p>The STORE operation is the provider side of the <a href="https://man7.org/linux/man-pages/man7/ossl_store.7.html">ossl_store(7)</a> API.</p>
 
-<p>The primary responsibility of the STORE operation is to load all sorts of objects from a container indicated by URI. These objects are given to the OpenSSL library in provider-native object abstraction form (see <a href="../man7/provider-object.html">provider-object(7)</a>). The OpenSSL library is then responsible for passing on that abstraction to suitable provided functions.</p>
+<p>The primary responsibility of the STORE operation is to load all sorts of objects from a container indicated by URI. These objects are given to the OpenSSL library in provider-native object abstraction form (see <a href="https://man7.org/linux/man-pages/man7/provider-object.7.html">provider-object(7)</a>). The OpenSSL library is then responsible for passing on that abstraction to suitable provided functions.</p>
 
-<p>Examples of functions that the OpenSSL library can pass the abstraction to include OSSL_FUNC_keymgmt_load() (<a href="../man7/provider-keymgmt.html">provider-keymgmt(7)</a>), OSSL_FUNC_store_export_object() (which exports the object in parameterized form).</p>
+<p>Examples of functions that the OpenSSL library can pass the abstraction to include OSSL_FUNC_keymgmt_load() (<a href="https://man7.org/linux/man-pages/man7/provider-keymgmt.7.html">provider-keymgmt(7)</a>), OSSL_FUNC_store_export_object() (which exports the object in parameterized form).</p>
 
-<p>All &quot;functions&quot; mentioned here are passed as function pointers between <i>libcrypto</i> and the provider in <a href="../man3/OSSL_DISPATCH.html">OSSL_DISPATCH(3)</a> arrays via <a href="../man3/OSSL_ALGORITHM.html">OSSL_ALGORITHM(3)</a> arrays that are returned by the provider&#39;s provider_query_operation() function (see <a href="../man7/provider-base.html">&quot;Provider Functions&quot; in provider-base(7)</a>).</p>
+<p>All &quot;functions&quot; mentioned here are passed as function pointers between <i>libcrypto</i> and the provider in <a href="https://man7.org/linux/man-pages/man3/OSSL_DISPATCH.3.html">OSSL_DISPATCH(3)</a> arrays via <a href="https://man7.org/linux/man-pages/man3/OSSL_ALGORITHM.3.html">OSSL_ALGORITHM(3)</a> arrays that are returned by the provider&#39;s provider_query_operation() function (see <a href="https://man7.org/linux/man-pages/man7/provider-base.7.html#Provider_Functions">&quot;Provider Functions&quot; in provider-base(7)</a>).</p>
 
-<p>All these &quot;functions&quot; have a corresponding function type definition named <b>OSSL_FUNC_{name}_fn</b>, and a helper function to retrieve the function pointer from a <a href="../man3/OSSL_DISPATCH.html">OSSL_DISPATCH(3)</a> element named <b>OSSL_get_{name}</b>. For example, the &quot;function&quot; OSSL_FUNC_store_attach() has these:</p>
+<p>All these &quot;functions&quot; have a corresponding function type definition named <b>OSSL_FUNC_{name}_fn</b>, and a helper function to retrieve the function pointer from a <a href="https://man7.org/linux/man-pages/man3/OSSL_DISPATCH.3.html">OSSL_DISPATCH(3)</a> element named <b>OSSL_get_{name}</b>. For example, the &quot;function&quot; OSSL_FUNC_store_attach() has these:</p>
 
 <pre><code>typedef void *(OSSL_FUNC_store_attach_fn)(void *provctx,
                                           OSSL_CORE_BIO * bio);
 static ossl_inline OSSL_FUNC_store_attach_fn
     OSSL_FUNC_store_attach(const OSSL_DISPATCH *opf);</code></pre>
 
-<p><a href="../man3/OSSL_DISPATCH.html">OSSL_DISPATCH(3)</a> arrays are indexed by numbers that are provided as macros in <a href="../man7/openssl-core_dispatch.h.html">openssl-core_dispatch.h(7)</a>, as follows:</p>
+<p><a href="https://man7.org/linux/man-pages/man3/OSSL_DISPATCH.3.html">OSSL_DISPATCH(3)</a> arrays are indexed by numbers that are provided as macros in <a href="https://man7.org/linux/man-pages/man7/openssl-core_dispatch.h.7.html">openssl-core_dispatch.h(7)</a>, as follows:</p>
 
 <pre><code>OSSL_FUNC_store_open                 OSSL_FUNC_STORE_OPEN
 OSSL_FUNC_store_attach               OSSL_FUNC_STORE_ATTACH
@@ -95,13 +95,13 @@ OSSL_FUNC_store_open_ex              OSSL_FUNC_STORE_OPEN_EX</code></pre>
 
 <p>OSSL_FUNC_store_open() should create a provider side context with data based on the input <i>uri</i>. The implementation is entirely responsible for the interpretation of the URI.</p>
 
-<p>OSSL_FUNC_store_attach() should create a provider side context with the core <b>BIO</b> <i>bio</i> attached. This is an alternative to using a URI to find storage, supporting <a href="../man3/OSSL_STORE_attach.html">OSSL_STORE_attach(3)</a>.</p>
+<p>OSSL_FUNC_store_attach() should create a provider side context with the core <b>BIO</b> <i>bio</i> attached. This is an alternative to using a URI to find storage, supporting <a href="https://man7.org/linux/man-pages/man3/OSSL_STORE_attach.3.html">OSSL_STORE_attach(3)</a>.</p>
 
-<p>OSSL_FUNC_store_settable_ctx_params() should return a constant array of descriptor <a href="../man3/OSSL_PARAM.html">OSSL_PARAM(3)</a>, for parameters that OSSL_FUNC_store_set_ctx_params() can handle.</p>
+<p>OSSL_FUNC_store_settable_ctx_params() should return a constant array of descriptor <a href="https://man7.org/linux/man-pages/man3/OSSL_PARAM.3.html">OSSL_PARAM(3)</a>, for parameters that OSSL_FUNC_store_set_ctx_params() can handle.</p>
 
 <p>OSSL_FUNC_store_set_ctx_params() should set additional parameters, such as what kind of data to expect, search criteria, and so on. More on those below, in <a href="#Load-Parameters">&quot;Load Parameters&quot;</a>. Whether unrecognised parameters are an error or simply ignored is at the implementation&#39;s discretion. Passing NULL for <i>params</i> should return true.</p>
 
-<p>OSSL_FUNC_store_load() loads the next object from the URI opened by OSSL_FUNC_store_open(), creates an object abstraction for it (see <a href="../man7/provider-object.html">provider-object(7)</a>), and calls <i>object_cb</i> with it as well as <i>object_cbarg</i>. <i>object_cb</i> will then interpret the object abstraction and do what it can to wrap it or decode it into an OpenSSL structure. In case a passphrase needs to be prompted to unlock an object, <i>pw_cb</i> should be called.</p>
+<p>OSSL_FUNC_store_load() loads the next object from the URI opened by OSSL_FUNC_store_open(), creates an object abstraction for it (see <a href="https://man7.org/linux/man-pages/man7/provider-object.7.html">provider-object(7)</a>), and calls <i>object_cb</i> with it as well as <i>object_cbarg</i>. <i>object_cb</i> will then interpret the object abstraction and do what it can to wrap it or decode it into an OpenSSL structure. In case a passphrase needs to be prompted to unlock an object, <i>pw_cb</i> should be called.</p>
 
 <p>OSSL_FUNC_store_eof() indicates if the end of the set of objects from the URI has been reached. When that happens, there&#39;s no point trying to do any further loading.</p>
 
@@ -109,11 +109,11 @@ OSSL_FUNC_store_open_ex              OSSL_FUNC_STORE_OPEN_EX</code></pre>
 
 <p>When a provider-native object is created by a store manager it would be unsuitable for direct use with a foreign provider. The export function allows for exporting the object to that foreign provider if the foreign provider supports the type of the object and provides an import function.</p>
 
-<p>OSSL_FUNC_store_export_object() should export the object of size <i>objref_sz</i> referenced by <i>objref</i> as an <a href="../man3/OSSL_PARAM.html">OSSL_PARAM(3)</a> array and pass that to the <i>export_cb</i> as well as the given <i>export_cbarg</i>.</p>
+<p>OSSL_FUNC_store_export_object() should export the object of size <i>objref_sz</i> referenced by <i>objref</i> as an <a href="https://man7.org/linux/man-pages/man3/OSSL_PARAM.3.html">OSSL_PARAM(3)</a> array and pass that to the <i>export_cb</i> as well as the given <i>export_cbarg</i>.</p>
 
 <p>OSSL_FUNC_store_delete() deletes the object identified by the <i>uri</i>. The implementation is entirely responsible for the interpretation of the URI. In case a passphrase needs to be prompted to remove an object, <i>pw_cb</i> should be called.</p>
 
-<p>OSSL_FUNC_store_open_ex() is an extended variant of OSSL_FUNC_store_open(). If the provider does not implement this function the code internally falls back to use the original OSSL_FUNC_store_open(). This variant additionally accepts an <a href="../man3/OSSL_PARAM.html">OSSL_PARAM(3)</a> object and a <i>pw_cb</i> callback that can be used to request a passphrase in cases where the whole store needs to be unlocked before performing any load operation.</p>
+<p>OSSL_FUNC_store_open_ex() is an extended variant of OSSL_FUNC_store_open(). If the provider does not implement this function the code internally falls back to use the original OSSL_FUNC_store_open(). This variant additionally accepts an <a href="https://man7.org/linux/man-pages/man3/OSSL_PARAM.3.html">OSSL_PARAM(3)</a> object and a <i>pw_cb</i> callback that can be used to request a passphrase in cases where the whole store needs to be unlocked before performing any load operation.</p>
 
 <h2 id="Load-Parameters">Load Parameters</h2>
 
@@ -124,7 +124,7 @@ OSSL_FUNC_store_open_ex              OSSL_FUNC_STORE_OPEN_EX</code></pre>
 
 <p>Is a hint of what type of data the OpenSSL library expects to get. This is only useful for optimization, as the library will check that the object types match the expectation too.</p>
 
-<p>The number that can be given through this parameter is found in <i>&lt;openssl/store.h&gt;</i>, with the macros having names starting with <code>OSSL_STORE_INFO_</code>. These are further described in <a href="../man3/OSSL_STORE_INFO.html">&quot;SUPPORTED OBJECTS&quot; in OSSL_STORE_INFO(3)</a>.</p>
+<p>The number that can be given through this parameter is found in <i>&lt;openssl/store.h&gt;</i>, with the macros having names starting with <code>OSSL_STORE_INFO_</code>. These are further described in <a href="https://man7.org/linux/man-pages/man3/OSSL_STORE_INFO.3.html#SUPPORTED_OBJECTS">&quot;SUPPORTED OBJECTS&quot; in OSSL_STORE_INFO(3)</a>.</p>
 
 </dd>
 <dt id="subject-OSSL_STORE_PARAM_SUBJECT-octet-string">&quot;subject&quot; (<b>OSSL_STORE_PARAM_SUBJECT</b>) &lt;octet string&gt;</dt>
@@ -174,7 +174,7 @@ OSSL_FUNC_store_open_ex              OSSL_FUNC_STORE_OPEN_EX</code></pre>
 <dt id="input-type-OSSL_STORE_PARAM_INPUT_TYPE-utf8-string">&quot;input-type&quot; (<b>OSSL_STORE_PARAM_INPUT_TYPE</b>) &lt;utf8 string&gt;</dt>
 <dd>
 
-<p>Type of the input format as a hint to use when decoding the objects in the store, such as <code>DER</code> and <code>PEM</code>. See <a href="../man1/openssl-format-options.html">openssl-format-options(1)</a> for details on their use for OpenSSL commands.</p>
+<p>Type of the input format as a hint to use when decoding the objects in the store, such as <code>DER</code> and <code>PEM</code>. See <a href="https://man7.org/linux/man-pages/man1/openssl-format-options.1.html">openssl-format-options(1)</a> for details on their use for OpenSSL commands.</p>
 
 </dd>
 </dl>
@@ -183,7 +183,7 @@ OSSL_FUNC_store_open_ex              OSSL_FUNC_STORE_OPEN_EX</code></pre>
 
 <h1 id="SEE-ALSO">SEE ALSO</h1>
 
-<p><a href="../man7/provider.html">provider(7)</a></p>
+<p><a href="https://man7.org/linux/man-pages/man7/provider.7.html">provider(7)</a></p>
 
 <h1 id="HISTORY">HISTORY</h1>
 

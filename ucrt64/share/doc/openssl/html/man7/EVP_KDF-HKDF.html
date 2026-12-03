@@ -48,7 +48,7 @@
 
 <p>The following algorithms are available for this implementation; they can be used with the EVP_KDF_fetch() function.</p>
 
-<p>In this list, names are grouped together to signify that they are the same algorithm having multiple names. This also includes the OID in canonical decimal form (which means that they are possible to fetch if the caller has a mere OID which came out in this form after a call to <a href="../man3/OBJ_obj2txt.html">OBJ_obj2txt(3)</a>).</p>
+<p>In this list, names are grouped together to signify that they are the same algorithm having multiple names. This also includes the OID in canonical decimal form (which means that they are possible to fetch if the caller has a mere OID which came out in this form after a call to <a href="https://man7.org/linux/man-pages/man3/OBJ_obj2txt.3.html">OBJ_obj2txt(3)</a>).</p>
 
 <dl>
 
@@ -69,7 +69,7 @@
 <dt id="HKDF-SHA512-id-alg-hkdf-with-sha512-1.2.840.113549.1.9.16.3.30">&quot;HKDF-SHA512&quot;, &quot;id-alg-hkdf-with-sha512&quot;, &quot;1.2.840.113549.1.9.16.3.30&quot;</dt>
 <dd>
 
-<p><b>HKDF-SHA256</b>, <b>HKDF-SHA384</b> and <b>HKDF-SHA512</b> are fixed-digest versions of <b>HKDF</b> with the appropriate digest already configured. <a href="../man3/EVP_KDF_CTX_reset.html">EVP_KDF_CTX_reset(3)</a> will not reset the context&#39;s digest for fixed-digest versions.</p>
+<p><b>HKDF-SHA256</b>, <b>HKDF-SHA384</b> and <b>HKDF-SHA512</b> are fixed-digest versions of <b>HKDF</b> with the appropriate digest already configured. <a href="https://man7.org/linux/man-pages/man3/EVP_KDF_CTX_reset.3.html">EVP_KDF_CTX_reset(3)</a> will not reset the context&#39;s digest for fixed-digest versions.</p>
 
 </dd>
 </dl>
@@ -97,7 +97,7 @@
 <dt id="salt-OSSL_KDF_PARAM_SALT-octet-string">&quot;salt&quot; (<b>OSSL_KDF_PARAM_SALT</b>) &lt;octet string&gt;</dt>
 <dd>
 
-<p>These parameters work as described in <a href="../man3/EVP_KDF.html">&quot;PARAMETERS&quot; in EVP_KDF(3)</a>.</p>
+<p>These parameters work as described in <a href="https://man7.org/linux/man-pages/man3/EVP_KDF.3.html#PARAMETERS">&quot;PARAMETERS&quot; in EVP_KDF(3)</a>.</p>
 
 </dd>
 <dt id="info-OSSL_KDF_PARAM_INFO-octet-string">&quot;info&quot; (<b>OSSL_KDF_PARAM_INFO</b>) &lt;octet string&gt;</dt>
@@ -116,7 +116,7 @@
 <dt id="EXTRACT_AND_EXPAND-or-EVP_KDF_HKDF_MODE_EXTRACT_AND_EXPAND">&quot;EXTRACT_AND_EXPAND&quot; or <b>EVP_KDF_HKDF_MODE_EXTRACT_AND_EXPAND</b></dt>
 <dd>
 
-<p>This is the default mode. Calling <a href="../man3/EVP_KDF_derive.html">EVP_KDF_derive(3)</a> on an EVP_KDF_CTX set up for HKDF will perform an extract followed by an expand operation in one go. The derived key returned will be the result after the expand operation. The intermediate fixed-length pseudorandom key K is not returned.</p>
+<p>This is the default mode. Calling <a href="https://man7.org/linux/man-pages/man3/EVP_KDF_derive.3.html">EVP_KDF_derive(3)</a> on an EVP_KDF_CTX set up for HKDF will perform an extract followed by an expand operation in one go. The derived key returned will be the result after the expand operation. The intermediate fixed-length pseudorandom key K is not returned.</p>
 
 <p>In this mode the key, salt and info values must be set before a key is derived otherwise an error will occur. For non-fixed mode (<b>HKDF</b>) the digest must also be set.</p>
 
@@ -124,7 +124,7 @@
 <dt id="EXTRACT_ONLY-or-EVP_KDF_HKDF_MODE_EXTRACT_ONLY">&quot;EXTRACT_ONLY&quot; or <b>EVP_KDF_HKDF_MODE_EXTRACT_ONLY</b></dt>
 <dd>
 
-<p>In this mode calling <a href="../man3/EVP_KDF_derive.html">EVP_KDF_derive(3)</a> will just perform the extract operation. The value returned will be the intermediate fixed-length pseudorandom key K. The <i>keylen</i> parameter must match the size of K, which can be looked up by calling EVP_KDF_CTX_get_kdf_size() after setting the mode and digest.</p>
+<p>In this mode calling <a href="https://man7.org/linux/man-pages/man3/EVP_KDF_derive.3.html">EVP_KDF_derive(3)</a> will just perform the extract operation. The value returned will be the intermediate fixed-length pseudorandom key K. The <i>keylen</i> parameter must match the size of K, which can be looked up by calling EVP_KDF_CTX_get_kdf_size() after setting the mode and digest.</p>
 
 <p>The key and salt values must be set before a key is derived otherwise an error will occur. For non-fixed mode (<b>HKDF</b>) the digest must also be set.</p>
 
@@ -132,7 +132,7 @@
 <dt id="EXPAND_ONLY-or-EVP_KDF_HKDF_MODE_EXPAND_ONLY">&quot;EXPAND_ONLY&quot; or <b>EVP_KDF_HKDF_MODE_EXPAND_ONLY</b></dt>
 <dd>
 
-<p>In this mode calling <a href="../man3/EVP_KDF_derive.html">EVP_KDF_derive(3)</a> will just perform the expand operation. The input key should be set to the intermediate fixed-length pseudorandom key K returned from a previous extract operation.</p>
+<p>In this mode calling <a href="https://man7.org/linux/man-pages/man3/EVP_KDF_derive.3.html">EVP_KDF_derive(3)</a> will just perform the expand operation. The input key should be set to the intermediate fixed-length pseudorandom key K returned from a previous extract operation.</p>
 
 <p>The key and info values must be set before a key is derived otherwise an error will occur. For non-fixed mode (<b>HKDF</b>) the digest must also be set.</p>
 
@@ -167,7 +167,7 @@
 <pre><code>EVP_KDF *kdf = EVP_KDF_fetch(NULL, &quot;HKDF&quot;, NULL);
 EVP_KDF_CTX *kctx = EVP_KDF_CTX_new(kdf);</code></pre>
 
-<p>The output length of an HKDF expand operation is specified via the <i>keylen</i> parameter to the <a href="../man3/EVP_KDF_derive.html">EVP_KDF_derive(3)</a> function. When using EVP_KDF_HKDF_MODE_EXTRACT_ONLY the <i>keylen</i> parameter must equal the size of the intermediate fixed-length pseudorandom key otherwise an error will occur. For that mode, the fixed output size can be looked up by calling EVP_KDF_CTX_get_kdf_size() after setting the mode and digest on the <b>EVP_KDF_CTX</b>.</p>
+<p>The output length of an HKDF expand operation is specified via the <i>keylen</i> parameter to the <a href="https://man7.org/linux/man-pages/man3/EVP_KDF_derive.3.html">EVP_KDF_derive(3)</a> function. When using EVP_KDF_HKDF_MODE_EXTRACT_ONLY the <i>keylen</i> parameter must equal the size of the intermediate fixed-length pseudorandom key otherwise an error will occur. For that mode, the fixed output size can be looked up by calling EVP_KDF_CTX_get_kdf_size() after setting the mode and digest on the <b>EVP_KDF_CTX</b>.</p>
 
 <h1 id="EXAMPLES">EXAMPLES</h1>
 
@@ -231,7 +231,7 @@ EVP_KDF_CTX_free(kctx);</code></pre>
 
 <h1 id="SEE-ALSO">SEE ALSO</h1>
 
-<p><a href="../man3/EVP_KDF.html">EVP_KDF(3)</a>, <a href="../man3/EVP_KDF_CTX_new.html">EVP_KDF_CTX_new(3)</a>, <a href="../man3/EVP_KDF_CTX_free.html">EVP_KDF_CTX_free(3)</a>, <a href="../man3/EVP_KDF_CTX_get_kdf_size.html">EVP_KDF_CTX_get_kdf_size(3)</a>, <a href="../man3/EVP_KDF_CTX_set_params.html">EVP_KDF_CTX_set_params(3)</a>, <a href="../man3/EVP_KDF_derive.html">EVP_KDF_derive(3)</a>, <a href="../man3/EVP_KDF.html">&quot;PARAMETERS&quot; in EVP_KDF(3)</a>, <a href="../man7/EVP_KDF-TLS13_KDF.html">EVP_KDF-TLS13_KDF(7)</a></p>
+<p><a href="https://man7.org/linux/man-pages/man3/EVP_KDF.3.html">EVP_KDF(3)</a>, <a href="https://man7.org/linux/man-pages/man3/EVP_KDF_CTX_new.3.html">EVP_KDF_CTX_new(3)</a>, <a href="https://man7.org/linux/man-pages/man3/EVP_KDF_CTX_free.3.html">EVP_KDF_CTX_free(3)</a>, <a href="https://man7.org/linux/man-pages/man3/EVP_KDF_CTX_get_kdf_size.3.html">EVP_KDF_CTX_get_kdf_size(3)</a>, <a href="https://man7.org/linux/man-pages/man3/EVP_KDF_CTX_set_params.3.html">EVP_KDF_CTX_set_params(3)</a>, <a href="https://man7.org/linux/man-pages/man3/EVP_KDF_derive.3.html">EVP_KDF_derive(3)</a>, <a href="https://man7.org/linux/man-pages/man3/EVP_KDF.3.html#PARAMETERS">&quot;PARAMETERS&quot; in EVP_KDF(3)</a>, <a href="https://man7.org/linux/man-pages/man7/EVP_KDF-TLS13_KDF.7.html">EVP_KDF-TLS13_KDF(7)</a></p>
 
 <h1 id="HISTORY">HISTORY</h1>
 

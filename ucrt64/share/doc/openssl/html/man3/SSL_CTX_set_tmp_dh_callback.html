@@ -33,7 +33,7 @@ long SSL_set_dh_auto(SSL *s, int onoff);
 int SSL_CTX_set0_tmp_dh_pkey(SSL_CTX *ctx, EVP_PKEY *dhpkey);
 int SSL_set0_tmp_dh_pkey(SSL *s, EVP_PKEY *dhpkey);</code></pre>
 
-<p>The following functions have been deprecated since OpenSSL 3.0, and can be hidden entirely by defining <b>OPENSSL_API_COMPAT</b> with a suitable version value, see <a href="../man7/openssl_user_macros.html">openssl_user_macros(7)</a>:</p>
+<p>The following functions have been deprecated since OpenSSL 3.0, and can be hidden entirely by defining <b>OPENSSL_API_COMPAT</b> with a suitable version value, see <a href="https://man7.org/linux/man-pages/man7/openssl_user_macros.7.html">openssl_user_macros(7)</a>:</p>
 
 <pre><code>void SSL_CTX_set_tmp_dh_callback(SSL_CTX *ctx,
                                  DH *(*tmp_dh_callback)(SSL *ssl, int is_export,
@@ -57,7 +57,7 @@ long SSL_set_tmp_dh(SSL *ssl, DH *dh);</code></pre>
 
 <p>As generating DH parameters is extremely time consuming, an application should not generate the parameters on the fly. DH parameters can be reused, as the actual key is newly generated during the negotiation.</p>
 
-<p>Typically applications should use well known DH parameters that have built-in support in OpenSSL. The macros SSL_CTX_set_dh_auto() and SSL_set_dh_auto() configure OpenSSL to use the default built-in DH parameters for the <b>SSL_CTX</b> and <b>SSL</b> objects respectively. Passing a value of 2 or 1 in the <i>onoff</i> parameter switches it on. If the <i>onoff</i> parameter is set to 2, it will force the DH key size to 1024 if the <b>SSL_CTX</b> or <b>SSL</b> security level <a href="../man3/SSL_CTX_set_security_level.html">SSL_CTX_set_security_level(3)</a> is 0 or 1. Passing a value of 0 switches it off. The default setting is off.</p>
+<p>Typically applications should use well known DH parameters that have built-in support in OpenSSL. The macros SSL_CTX_set_dh_auto() and SSL_set_dh_auto() configure OpenSSL to use the default built-in DH parameters for the <b>SSL_CTX</b> and <b>SSL</b> objects respectively. Passing a value of 2 or 1 in the <i>onoff</i> parameter switches it on. If the <i>onoff</i> parameter is set to 2, it will force the DH key size to 1024 if the <b>SSL_CTX</b> or <b>SSL</b> security level <a href="https://man7.org/linux/man-pages/man3/SSL_CTX_set_security_level.3.html">SSL_CTX_set_security_level(3)</a> is 0 or 1. Passing a value of 0 switches it off. The default setting is off.</p>
 
 <p>If &quot;auto&quot; DH parameters are switched on then the parameters will be selected to be consistent with the size of the key associated with the server&#39;s certificate. If there is no certificate (e.g. for PSK ciphersuites), then it will be consistent with the size of the negotiated symmetric cipher key.</p>
 
@@ -75,7 +75,7 @@ long SSL_set_tmp_dh(SSL *ssl, DH *dh);</code></pre>
 
 <h1 id="SEE-ALSO">SEE ALSO</h1>
 
-<p><a href="../man7/ssl.html">ssl(7)</a>, <a href="../man3/SSL_CTX_set_cipher_list.html">SSL_CTX_set_cipher_list(3)</a>, <a href="../man3/SSL_CTX_set_options.html">SSL_CTX_set_options(3)</a>, <a href="../man1/openssl-ciphers.html">openssl-ciphers(1)</a>, <a href="../man1/openssl-dhparam.html">openssl-dhparam(1)</a></p>
+<p><a href="https://man7.org/linux/man-pages/man7/ssl.7.html">ssl(7)</a>, <a href="https://man7.org/linux/man-pages/man3/SSL_CTX_set_cipher_list.3.html">SSL_CTX_set_cipher_list(3)</a>, <a href="https://man7.org/linux/man-pages/man3/SSL_CTX_set_options.3.html">SSL_CTX_set_options(3)</a>, <a href="https://man7.org/linux/man-pages/man1/openssl-ciphers.1.html">openssl-ciphers(1)</a>, <a href="https://man7.org/linux/man-pages/man1/openssl-dhparam.1.html">openssl-dhparam(1)</a></p>
 
 <h1 id="COPYRIGHT">COPYRIGHT</h1>
 

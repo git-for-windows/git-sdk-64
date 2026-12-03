@@ -49,9 +49,9 @@ int SSL_want_client_hello_cb(const SSL *ssl);</code></pre>
 
 <h1 id="NOTES">NOTES</h1>
 
-<p>SSL_want() examines the internal state information of the SSL object. Its return values are similar to that of <a href="../man3/SSL_get_error.html">SSL_get_error(3)</a>. Unlike <a href="../man3/SSL_get_error.html">SSL_get_error(3)</a>, which also evaluates (indirectly) the error queue, the results are obtained by examining an internal state flag only. The information must therefore only be used for normal operation under nonblocking I/O. Error conditions are not handled and must be treated using <a href="../man3/SSL_get_error.html">SSL_get_error(3)</a>.</p>
+<p>SSL_want() examines the internal state information of the SSL object. Its return values are similar to that of <a href="https://man7.org/linux/man-pages/man3/SSL_get_error.3.html">SSL_get_error(3)</a>. Unlike <a href="https://man7.org/linux/man-pages/man3/SSL_get_error.3.html">SSL_get_error(3)</a>, which also evaluates (indirectly) the error queue, the results are obtained by examining an internal state flag only. The information must therefore only be used for normal operation under nonblocking I/O. Error conditions are not handled and must be treated using <a href="https://man7.org/linux/man-pages/man3/SSL_get_error.3.html">SSL_get_error(3)</a>.</p>
 
-<p>The result returned by SSL_want() should always be consistent with the result of <a href="../man3/SSL_get_error.html">SSL_get_error(3)</a>.</p>
+<p>The result returned by SSL_want() should always be consistent with the result of <a href="https://man7.org/linux/man-pages/man3/SSL_get_error.3.html">SSL_get_error(3)</a>.</p>
 
 <h1 id="RETURN-VALUES">RETURN VALUES</h1>
 
@@ -68,43 +68,43 @@ int SSL_want_client_hello_cb(const SSL *ssl);</code></pre>
 <dt id="SSL_WRITING">SSL_WRITING</dt>
 <dd>
 
-<p>There are data in the SSL buffer that must be written to the underlying <b>BIO</b> layer in order to complete the actual SSL_*() operation. A call to <a href="../man3/SSL_get_error.html">SSL_get_error(3)</a> should return <b>SSL_ERROR_WANT_WRITE</b>.</p>
+<p>There are data in the SSL buffer that must be written to the underlying <b>BIO</b> layer in order to complete the actual SSL_*() operation. A call to <a href="https://man7.org/linux/man-pages/man3/SSL_get_error.3.html">SSL_get_error(3)</a> should return <b>SSL_ERROR_WANT_WRITE</b>.</p>
 
 </dd>
 <dt id="SSL_READING">SSL_READING</dt>
 <dd>
 
-<p>More data must be read from the underlying <b>BIO</b> layer in order to complete the actual SSL_*() operation. A call to <a href="../man3/SSL_get_error.html">SSL_get_error(3)</a> should return <b>SSL_ERROR_WANT_READ</b>.</p>
+<p>More data must be read from the underlying <b>BIO</b> layer in order to complete the actual SSL_*() operation. A call to <a href="https://man7.org/linux/man-pages/man3/SSL_get_error.3.html">SSL_get_error(3)</a> should return <b>SSL_ERROR_WANT_READ</b>.</p>
 
 </dd>
 <dt id="SSL_X509_LOOKUP">SSL_X509_LOOKUP</dt>
 <dd>
 
-<p>The operation did not complete because an application callback set by SSL_CTX_set_client_cert_cb() has asked to be called again. A call to <a href="../man3/SSL_get_error.html">SSL_get_error(3)</a> should return <b>SSL_ERROR_WANT_X509_LOOKUP</b>.</p>
+<p>The operation did not complete because an application callback set by SSL_CTX_set_client_cert_cb() has asked to be called again. A call to <a href="https://man7.org/linux/man-pages/man3/SSL_get_error.3.html">SSL_get_error(3)</a> should return <b>SSL_ERROR_WANT_X509_LOOKUP</b>.</p>
 
 </dd>
 <dt id="SSL_RETRY_VERIFY">SSL_RETRY_VERIFY</dt>
 <dd>
 
-<p>The operation did not complete because a certificate verification callback has asked to be called again via <a href="../man3/SSL_set_retry_verify.html">SSL_set_retry_verify(3)</a>. A call to <a href="../man3/SSL_get_error.html">SSL_get_error(3)</a> should return <b>SSL_ERROR_WANT_RETRY_VERIFY</b>.</p>
+<p>The operation did not complete because a certificate verification callback has asked to be called again via <a href="https://man7.org/linux/man-pages/man3/SSL_set_retry_verify.3.html">SSL_set_retry_verify(3)</a>. A call to <a href="https://man7.org/linux/man-pages/man3/SSL_get_error.3.html">SSL_get_error(3)</a> should return <b>SSL_ERROR_WANT_RETRY_VERIFY</b>.</p>
 
 </dd>
 <dt id="SSL_ASYNC_PAUSED">SSL_ASYNC_PAUSED</dt>
 <dd>
 
-<p>An asynchronous operation partially completed and was then paused. See <a href="../man3/SSL_get_all_async_fds.html">SSL_get_all_async_fds(3)</a>. A call to <a href="../man3/SSL_get_error.html">SSL_get_error(3)</a> should return <b>SSL_ERROR_WANT_ASYNC</b>.</p>
+<p>An asynchronous operation partially completed and was then paused. See <a href="https://man7.org/linux/man-pages/man3/SSL_get_all_async_fds.3.html">SSL_get_all_async_fds(3)</a>. A call to <a href="https://man7.org/linux/man-pages/man3/SSL_get_error.3.html">SSL_get_error(3)</a> should return <b>SSL_ERROR_WANT_ASYNC</b>.</p>
 
 </dd>
 <dt id="SSL_ASYNC_NO_JOBS">SSL_ASYNC_NO_JOBS</dt>
 <dd>
 
-<p>The asynchronous job could not be started because there were no async jobs available in the pool (see ASYNC_init_thread(3)). A call to <a href="../man3/SSL_get_error.html">SSL_get_error(3)</a> should return <b>SSL_ERROR_WANT_ASYNC_JOB</b>.</p>
+<p>The asynchronous job could not be started because there were no async jobs available in the pool (see ASYNC_init_thread(3)). A call to <a href="https://man7.org/linux/man-pages/man3/SSL_get_error.3.html">SSL_get_error(3)</a> should return <b>SSL_ERROR_WANT_ASYNC_JOB</b>.</p>
 
 </dd>
 <dt id="SSL_CLIENT_HELLO_CB">SSL_CLIENT_HELLO_CB</dt>
 <dd>
 
-<p>The operation did not complete because an application callback set by SSL_CTX_set_client_hello_cb() has asked to be called again. A call to <a href="../man3/SSL_get_error.html">SSL_get_error(3)</a> should return <b>SSL_ERROR_WANT_CLIENT_HELLO_CB</b>.</p>
+<p>The operation did not complete because an application callback set by SSL_CTX_set_client_hello_cb() has asked to be called again. A call to <a href="https://man7.org/linux/man-pages/man3/SSL_get_error.3.html">SSL_get_error(3)</a> should return <b>SSL_ERROR_WANT_CLIENT_HELLO_CB</b>.</p>
 
 </dd>
 </dl>
@@ -117,7 +117,7 @@ int SSL_want_client_hello_cb(const SSL *ssl);</code></pre>
 
 <h1 id="SEE-ALSO">SEE ALSO</h1>
 
-<p><a href="../man7/ssl.html">ssl(7)</a>, <a href="../man3/SSL_get_error.html">SSL_get_error(3)</a></p>
+<p><a href="https://man7.org/linux/man-pages/man7/ssl.7.html">ssl(7)</a>, <a href="https://man7.org/linux/man-pages/man3/SSL_get_error.3.html">SSL_get_error(3)</a></p>
 
 <h1 id="HISTORY">HISTORY</h1>
 

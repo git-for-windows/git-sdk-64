@@ -56,7 +56,7 @@ int X509_STORE_up_ref(X509_STORE *xs);</code></pre>
 
 <p>When an <b>X509_STORE</b> is shared across multiple threads, each thread or component that holds a pointer to it should call X509_STORE_up_ref() to acquire a reference, and release the reference with X509_STORE_free() when done.</p>
 
-<p>Adding certificates or CRLs, for example <a href="../man3/X509_STORE_add_cert.html">X509_STORE_add_cert(3)</a> or <a href="../man3/X509_STORE_add_crl.html">X509_STORE_add_crl(3)</a>, as well as looking up objects from the cache with <a href="../man3/X509_STORE_CTX_get_by_subject.html">X509_STORE_CTX_get_by_subject(3)</a> are safe to call concurrently from multiple threads on the same store without external synchronization, provided the ownership to the X509_STORE is obtained by acquiring a reference in advance.</p>
+<p>Adding certificates or CRLs, for example <a href="https://man7.org/linux/man-pages/man3/X509_STORE_add_cert.3.html">X509_STORE_add_cert(3)</a> or <a href="https://man7.org/linux/man-pages/man3/X509_STORE_add_crl.3.html">X509_STORE_add_crl(3)</a>, as well as looking up objects from the cache with <a href="https://man7.org/linux/man-pages/man3/X509_STORE_CTX_get_by_subject.3.html">X509_STORE_CTX_get_by_subject(3)</a> are safe to call concurrently from multiple threads on the same store without external synchronization, provided the ownership to the X509_STORE is obtained by acquiring a reference in advance.</p>
 
 <p>Store <i>configuration</i> functions (X509_STORE_set_flags(), X509_STORE_set_depth(), X509_STORE_set_purpose(), X509_STORE_set_trust(), and similar) are <b>not</b> safe to call concurrently with any other operation on the same store; the store must be fully configured before being shared with other threads.</p>
 
@@ -72,7 +72,7 @@ int X509_STORE_up_ref(X509_STORE *xs);</code></pre>
 
 <h1 id="SEE-ALSO">SEE ALSO</h1>
 
-<p><a href="../man3/X509_STORE_set_verify_cb_func.html">X509_STORE_set_verify_cb_func(3)</a> <a href="../man3/X509_STORE_get0_param.html">X509_STORE_get0_param(3)</a></p>
+<p><a href="https://man7.org/linux/man-pages/man3/X509_STORE_set_verify_cb_func.3.html">X509_STORE_set_verify_cb_func(3)</a> <a href="https://man7.org/linux/man-pages/man3/X509_STORE_get0_param.3.html">X509_STORE_get0_param(3)</a></p>
 
 <h1 id="HISTORY">HISTORY</h1>
 

@@ -25,13 +25,15 @@
 
 <h1 id="NAME">NAME</h1>
 
-<p>ASN1_STRING_set1_data, ASN1_STRING_set1_string, ASN1_STRING_get_length, ASN1_STRING_dup, ASN1_STRING_cmp, ASN1_STRING_set, ASN1_STRING_length, ASN1_STRING_type, ASN1_STRING_get0_data, ASN1_STRING_to_UTF8 - ASN1_STRING utility functions</p>
+<p>ASN1_STRING_get0_data, ASN1_STRING_copy, ASN1_STRING_dup, ASN1_STRING_cmp, ASN1_STRING_type, ASN1_STRING_to_UTF8, ASN1_STRING_set1_data, ASN1_STRING_set1_string, ASN1_STRING_set0, ASN1_STRING_get_length, ASN1_STRING_set, ASN1_STRING_length, ASN1_STRING_length_set - ASN1_STRING utility functions</p>
 
 <h1 id="SYNOPSIS">SYNOPSIS</h1>
 
 <pre><code>#include &lt;openssl/asn1.h&gt;
 
 const unsigned char *ASN1_STRING_get0_data(const ASN1_STRING *x);
+
+int ASN1_STRING_copy(ASN1_STRING *dst, const ASN1_STRING *str);
 
 ASN1_STRING *ASN1_STRING_dup(const ASN1_STRING *a);
 
@@ -45,13 +47,19 @@ int ASN1_STRING_set1_data(ASN1_STRING *str, const uint8_t *data, size_t len);
 
 int ASN1_STRING_set1_string(ASN1_STRING *str, const char *data);
 
+void ASN1_STRING_set0(ASN1_STRING *str, void *data, int len);
+
 size_t ASN1_STRING_get_length(const ASN1_STRING *x);</code></pre>
 
-<p>The following functions have been deprecated since OpenSSL 4.1, and can be hidden entirely by defining <b>OPENSSL_API_COMPAT</b> with a suitable version value, see <a href="../man7/openssl_user_macros.html">openssl_user_macros(7)</a>:</p>
+<p>The following functions have been deprecated since OpenSSL 4.1, and can be hidden entirely by defining <b>OPENSSL_API_COMPAT</b> with a suitable version value, see <a href="https://man7.org/linux/man-pages/man7/openssl_user_macros.7.html">openssl_user_macros(7)</a>:</p>
 
 <pre><code>int ASN1_STRING_set(ASN1_STRING *str, const void *data, int len);
 
 int ASN1_STRING_length(ASN1_STRING *x);</code></pre>
+
+<p>The following functions have been deprecated since OpenSSL 3.0, and can be hidden entirely by defining <b>OPENSSL_API_COMPAT</b> with a suitable version value, see <a href="https://man7.org/linux/man-pages/man7/openssl_user_macros.7.html">openssl_user_macros(7)</a>:</p>
+
+<pre><code>void ASN1_STRING_length_set(ASN1_STRING *x, int n);</code></pre>
 
 <h1 id="DESCRIPTION">DESCRIPTION</h1>
 
@@ -59,31 +67,41 @@ int ASN1_STRING_length(ASN1_STRING *x);</code></pre>
 
 <p>ASN1_STRING_length() returns the length of the content of <i>x</i>. <i>x</i> <b>MUST NOT</b> be NULL.</p>
 
+<p>ASN1_STRING_get_length() returns the length of the content of <i>x</i>. <i>x</i> <b>MUST NOT</b> be NULL. If the current length of the content of <i>x</i> cannot be represented by a value of type <b>size_t</b> (for example, after an ASN1_STRING_length_set() call with a negative <i>n</i> argument), 0 is returned.</p>
+
 <p>ASN1_STRING_get0_data() returns an internal pointer to the data of <i>x</i>. Since this is an internal pointer it should <b>not</b> be freed or modified in any way. <i>x</i> <b>MUST NOT</b> be NULL.</p>
+
+<p>ASN1_STRING_copy() copies the string type and content (along with the relevant internal attributes) from <i>str</i> to <i>dst</i>.</p>
 
 <p>ASN1_STRING_dup() returns a copy of the structure <i>a</i>.</p>
 
 <p>ASN1_STRING_cmp() compares <i>a</i> and <i>b</i> returning 0 if the two are identical. The string types and content are compared.</p>
 
-<p>ASN1_STRING_set() allocates memory for string <i>str</i> to hold <i>len</i> bytes of data. Any previously allocated memory owned by <i>str</i> will be freed or re-used. If <i>data</i> is not NULL, <i>len</i> bytes are copied from the memory pointed to by <i>data</i> to <i>str</i>. If <i>len</i> is -1 then the length is determined by strlen(data).</p>
+<p>ASN1_STRING_set() allocates memory for string <i>str</i> to hold <i>len</i> bytes of data. Any previously allocated memory owned by <i>str</i> will be freed or re-used. If <i>data</i> is not NULL, <i>len</i> bytes are copied from the memory pointed to by <i>data</i> to <i>str</i>. If <i>len</i> is -1, then the length is determined by strlen(data). As a historic implementation detail, ASN1_STRING_set() appends a NUL byte after the data copied into <i>str</i>, so this function is deprecated.</p>
 
-<p>ASN1_STRING_set1_data() allocates memory for string <i>str</i> to hold <i>len</i> bytes of data. Any previously allocated memory owned by <i>str</i> will be freed or re-used. If <i>data</i> is not NULL, <i>len</i> bytes are copied from the memory pointed to by <i>data</i> to <i>str</i>. It is an error to use this function on a string of type <b>ASN1_BIT_STRING</b>.</p>
+<p>ASN1_STRING_set1_data() allocates memory for string <i>str</i> to hold <i>len</i> bytes of data. Any previously allocated memory owned by <i>str</i> will be freed or re-used. If <i>data</i> is not NULL, <i>len</i> bytes are copied from the memory pointed to by <i>data</i> to <i>str</i>. It is an error to use this function on a string of type <b>ASN1_BIT_STRING</b>. Unlike ASN1_STRING_set(), ASN1_STRING_set1_data() does not append a NUL byte to the data copied into <i>str</i>.</p>
 
-<p>ASN1_STRING_set1_string() allocates memory for the string <i>str</i> and makes a copy of the characters from <i>cstring</i>. Any previously allocated memory owned by <i>str</i> will be freed or re-used. <i>cstring</i> must point to a valid NUL-terminated C string, and must not be NULL. The terminating NUL byte is not included in the data copied into <i>str</i>. It is an error to use this function on a string of type <b>ASN1_BIT_STRING</b>.</p>
+<p>ASN1_STRING_set1_string() allocates memory for the string <i>str</i> and makes a copy of the characters from <i>cstring</i>. Any previously allocated memory owned by <i>str</i> will be freed or re-used. <i>cstring</i> must point to a valid NUL-terminated C string, and must not be NULL. The terminating NUL byte is not included in the data copied into <i>str</i>. It is an error to use this function on a string of type <b>ASN1_BIT_STRING</b>. ASN1_STRING_set1_string() does not append a NUL byte to the data copied into <i>str</i>.</p>
+
+<p>ASN1_STRING_set0() sets the content of the string <i>str</i> to <i>data</i> of <i>len</i> bytes in size; the ownership of <i>data</i> is assumed by the string (consequently, <i>data</i> must be allocated using OPENSSL_malloc() function, and the caller should not attempt to free <i>data</i> after the call). The previously held content (in case they were owned by the string) is freed using OPENSSL_clear_free(), provided the length of the content is positive. <i>str</i> must not be NULL. If <i>data</i> is NULL, <i>len</i> must be 0. A negative <i>len</i> value is treated as 0. Note that ASN1_STRING_set0() does not reset the unused bits field, used by <b>ASN1_BIT_STRING</b> (contrary to what ASN1_STRING_set(), ASN1_STRING_set1_data(), and ASN1_STRING_set1_string() do), so it is not suitable for this type of string.</p>
 
 <p>ASN1_STRING_type() returns the type of <i>x</i>, using standard constants such as <b>V_ASN1_OCTET_STRING</b>.</p>
 
 <p>ASN1_STRING_to_UTF8() converts the string <i>in</i> to UTF8 format, the converted data is allocated in a buffer in <i>*out</i>. The buffer is NUL terminated, so it is a valid C string, but the returned length does not include the terminating NUL. The length of <i>out</i> is returned or a negative error code. The buffer <i>*out</i> should be freed using OPENSSL_free(). See <a href="#WARNINGS">&quot;WARNINGS&quot;</a> below.</p>
 
+<p>ASN1_STRING_length_set() allows setting the length of <i>x</i> to an arbitrary value provided in <i>n</i>.</p>
+
 <h1 id="NOTES">NOTES</h1>
 
-<p>Almost all ASN1 types in OpenSSL are represented as an <b>ASN1_STRING</b> structure. Other types such as <b>ASN1_OCTET_STRING</b> are simply typedef&#39;ed to <b>ASN1_STRING</b> and the functions call the <b>ASN1_STRING</b> equivalents. <b>ASN1_STRING</b> is also used for some <b>CHOICE</b> types which consist entirely of primitive string types such as <b>DirectoryString</b> and <b>Time</b>.</p>
+<p>Almost all ASN.1 types in OpenSSL are represented as an <b>ASN1_STRING</b> structure. Other types such as <b>ASN1_OCTET_STRING</b> are simply typedef&#39;ed to <b>ASN1_STRING</b> and the functions call the <b>ASN1_STRING</b> equivalents. <b>ASN1_STRING</b> is also used for some <b>CHOICE</b> types which consist entirely of primitive string types such as <b>DirectoryString</b> and <b>Time</b>.</p>
 
 <p>These functions should <b>not</b> be used to examine or modify <b>ASN1_INTEGER</b> or <b>ASN1_ENUMERATED</b> types: the relevant <b>INTEGER</b> or <b>ENUMERATED</b> utility functions should be used instead.</p>
 
-<p>In general it cannot be assumed that the data returned by ASN1_STRING_get0_data() is null terminated or does not contain embedded nulls. The actual format of the data will depend on the actual string type itself: for example for an IA5String the data will be ASCII, for a BMPString two bytes per character in big endian format, and for a UTF8String it will be in UTF8 format.</p>
+<p>In general, it cannot be assumed that the data returned by ASN1_STRING_get0_data() is NUL-terminated or does not contain embedded NUL bytes. The actual format of the data will depend on the actual string type itself: for example, for an <b>IA5String</b>, the data will be ASCII; for a <b>BMPString</b>, it will be two bytes per character in big endian format without BOM; and for a <b>UTF8String</b>, it will be encoded in UTF-8.</p>
 
 <p>Similar care should be taken to ensure the data is in the correct format when calling ASN1_STRING_set(), ASN1_STRING_set1_data(), or ASN1_STRING_set1_string().</p>
+
+<p>ASN1_STRING_length_set() updates only the length attribute of a string and does not affect the stored data, which may lead to buffer overruns and invalid memory accesses, if an incorrect length value is supplied. It also does not perform any sanity checks and stores any supplied value as-is, including a negative one. For these reasons (and due to limited usefulness), this function is deprecated and should not be used.</p>
 
 <h1 id="WARNINGS">WARNINGS</h1>
 
@@ -93,7 +111,11 @@ int ASN1_STRING_length(ASN1_STRING *x);</code></pre>
 
 <p>ASN1_STRING_length() returns the length of the content of <i>x</i>.</p>
 
+<p>ASN1_STRING_get_length() returns the length of the content of <i>x</i> or 0, if it cannot be represented as a value of type <b>size_t</b>.</p>
+
 <p>ASN1_STRING_get0_data() returns an internal pointer to the data of <i>x</i>.</p>
+
+<p>ASN1_STRING_copy() returns 1 on success, or 0 on error or failure. If the call was not successful, <i>dst</i> may be left in an inconsistent state, and can no longer be used.</p>
 
 <p>ASN1_STRING_dup() returns a valid <b>ASN1_STRING</b> structure or NULL if an error occurred.</p>
 
@@ -105,13 +127,21 @@ int ASN1_STRING_length(ASN1_STRING *x);</code></pre>
 
 <p>ASN1_STRING_to_UTF8() returns the number of bytes in output string <i>out</i> or a negative value if an error occurred.</p>
 
+<p>ASN1_STRING_set0() and ASN1_STRING_length_set() do not return a value.</p>
+
 <h1 id="SEE-ALSO">SEE ALSO</h1>
 
-<p><a href="../man3/ERR_get_error.html">ERR_get_error(3)</a></p>
+<p><a href="https://man7.org/linux/man-pages/man3/ERR_get_error.3.html">ERR_get_error(3)</a></p>
 
 <h1 id="HISTORY">HISTORY</h1>
 
+<p>ASN1_STRING_length_set() was deprecated in OpenSSL 3.0.</p>
+
 <p>ASN1_STRING_set1_data(), ASN1_STRING_set1_string(), and ASN1_STRING_get_length() were added in OpenSSL 4.1.</p>
+
+<p>ASN1_STRING_length() and ASN1_STRING_set() were deprecated in OpenSSL 4.1.</p>
+
+<p>Before OpenSSL 4.1, ASN1_STRING_set0() used OPENSSL_free() instead of OPENSSL_clean_free() to free previously held string content.</p>
 
 <h1 id="COPYRIGHT">COPYRIGHT</h1>
 

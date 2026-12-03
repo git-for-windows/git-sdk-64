@@ -32,7 +32,7 @@
 
 <p>Key exchange support for the <b>ECDH</b> key type.</p>
 
-<p>This algorithm supports <b>ECDH</b> key agreement for general elliptic curves. Specialised support for the <b>X25519</b> and <b>X448</b> curves is documented in <a href="../man7/EVP_KEYEXCH-X25519.html">EVP_KEYEXCH-X25519(7)</a> and <a href="../man7/EVP_KEYEXCH-X448.html">EVP_KEYEXCH-X448(7)</a>.</p>
+<p>This algorithm supports <b>ECDH</b> key agreement for general elliptic curves. Specialised support for the <b>X25519</b> and <b>X448</b> curves is documented in <a href="https://man7.org/linux/man-pages/man7/EVP_KEYEXCH-X25519.7.html">EVP_KEYEXCH-X25519(7)</a> and <a href="https://man7.org/linux/man-pages/man7/EVP_KEYEXCH-X448.7.html">EVP_KEYEXCH-X448(7)</a>.</p>
 
 <p>As specified in <a href="https://www.rfc-editor.org/rfc/rfc8998.html">RFC 8998</a>, when <b>curveSM2</b> is the negotiated key agreement group in TLS, <b>ECDH</b> shared secret derivation is used instead of the normal key agreement protocol (KAP) specified in the <code>GB/T 32918.3-2016</code> standard for the <b>SM2</b> elliptic curve. This <b>SM2</b> key agreement variant is also sometimes called <code>ECDH over SM2</code>. When a <b>curveSM2</b> key is generated or imported, the EC group name parameter to specify remains <code>SM2</code>. The resulting <b>curveSM2</b> key can only be used for <code>ECDH over SM2</code> key agreement. <code>ECDH over SM2</code> is TLS-specific, it should not be used in other protocols, absent a specification of its use in the protocol in question.</p>
 
@@ -53,7 +53,7 @@
 
 <p>When getting, the value should be either 1 or 0, respectively signaling if the cofactor mode is on or off.</p>
 
-<p>See also <a href="../man7/provider-keymgmt.html">provider-keymgmt(7)</a> for the related <b>OSSL_PKEY_PARAM_USE_COFACTOR_ECDH</b> parameter that can be set on a per-key basis.</p>
+<p>See also <a href="https://man7.org/linux/man-pages/man7/provider-keymgmt.7.html">provider-keymgmt(7)</a> for the related <b>OSSL_PKEY_PARAM_USE_COFACTOR_ECDH</b> parameter that can be set on a per-key basis.</p>
 
 </dd>
 <dt id="kdf-type-OSSL_EXCHANGE_PARAM_KDF_TYPE-UTF8-string">&quot;kdf-type&quot; (<b>OSSL_EXCHANGE_PARAM_KDF_TYPE</b>) &lt;UTF8 string&gt;</dt>
@@ -93,7 +93,7 @@
 <dt id="digest-check-OSSL_EXCHANGE_PARAM_FIPS_DIGEST_CHECK-integer">&quot;digest-check&quot; (<b>OSSL_EXCHANGE_PARAM_FIPS_DIGEST_CHECK</b>) &lt;integer&gt;</dt>
 <dd>
 
-<p>See <a href="../man7/provider-keyexch.html">&quot;Common Key Exchange parameters&quot; in provider-keyexch(7)</a>.</p>
+<p>See <a href="https://man7.org/linux/man-pages/man7/provider-keyexch.7.html#Common_Key_Exchange_parameters">&quot;Common Key Exchange parameters&quot; in provider-keyexch(7)</a>.</p>
 
 </dd>
 <dt id="ecdh-cofactor-check-OSSL_EXCHANGE_PARAM_FIPS_ECDH_COFACTOR_CHECK-integer">&quot;ecdh-cofactor-check&quot; (<b>OSSL_EXCHANGE_PARAM_FIPS_ECDH_COFACTOR_CHECK</b>) &lt;integer&gt;</dt>
@@ -108,9 +108,9 @@
 
 <p>Examples of key agreement can be found in demos/keyexch.</p>
 
-<p>Keys for the host and peer must be generated as shown in <a href="../man7/EVP_PKEY-EC.html">&quot;Examples&quot; in EVP_PKEY-EC(7)</a> using the same curve name.</p>
+<p>Keys for the host and peer must be generated as shown in <a href="https://man7.org/linux/man-pages/man7/EVP_PKEY-EC.7.html#Examples">&quot;Examples&quot; in EVP_PKEY-EC(7)</a> using the same curve name.</p>
 
-<p>The code to generate a shared secret for the normal case is identical to <a href="../man7/EVP_KEYEXCH-DH.html">&quot;Examples&quot; in EVP_KEYEXCH-DH(7)</a>.</p>
+<p>The code to generate a shared secret for the normal case is identical to <a href="https://man7.org/linux/man-pages/man7/EVP_KEYEXCH-DH.7.html#Examples">&quot;Examples&quot; in EVP_KEYEXCH-DH(7)</a>.</p>
 
 <p>To derive a shared secret on the host using the host&#39;s key and the peer&#39;s public key but also using X963KDF with a user key material:</p>
 
@@ -148,7 +148,7 @@ void derive_secret(EVP_PKEY *host_key, EVP_PKEY *peer_key,
 
 <h1 id="SEE-ALSO">SEE ALSO</h1>
 
-<p><a href="../man7/EVP_PKEY-EC.html">EVP_PKEY-EC(7)</a> <a href="../man3/EVP_PKEY.html">EVP_PKEY(3)</a>, <a href="../man7/provider-keyexch.html">provider-keyexch(7)</a>, <a href="../man7/provider-keymgmt.html">provider-keymgmt(7)</a>, <a href="../man7/OSSL_PROVIDER-default.html">OSSL_PROVIDER-default(7)</a>, <a href="../man7/OSSL_PROVIDER-FIPS.html">OSSL_PROVIDER-FIPS(7)</a>,</p>
+<p><a href="https://man7.org/linux/man-pages/man7/EVP_PKEY-EC.7.html">EVP_PKEY-EC(7)</a> <a href="https://man7.org/linux/man-pages/man3/EVP_PKEY.3.html">EVP_PKEY(3)</a>, <a href="https://man7.org/linux/man-pages/man7/provider-keyexch.7.html">provider-keyexch(7)</a>, <a href="https://man7.org/linux/man-pages/man7/provider-keymgmt.7.html">provider-keymgmt(7)</a>, <a href="https://man7.org/linux/man-pages/man7/OSSL_PROVIDER-default.7.html">OSSL_PROVIDER-default(7)</a>, <a href="https://man7.org/linux/man-pages/man7/OSSL_PROVIDER-FIPS.7.html">OSSL_PROVIDER-FIPS(7)</a>,</p>
 
 <h1 id="HISTORY">HISTORY</h1>
 

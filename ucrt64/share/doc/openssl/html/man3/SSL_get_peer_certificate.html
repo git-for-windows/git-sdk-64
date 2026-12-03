@@ -33,7 +33,7 @@
 X509 *SSL_get0_peer_certificate(const SSL *ssl);
 X509 *SSL_get1_peer_certificate(const SSL *ssl);</code></pre>
 
-<p>The following function has been deprecated since OpenSSL 3.0, and can be hidden entirely by defining <b>OPENSSL_API_COMPAT</b> with a suitable version value, see <a href="../man7/openssl_user_macros.html">openssl_user_macros(7)</a>:</p>
+<p>The following function has been deprecated since OpenSSL 3.0, and can be hidden entirely by defining <b>OPENSSL_API_COMPAT</b> with a suitable version value, see <a href="https://man7.org/linux/man-pages/man7/openssl_user_macros.7.html">openssl_user_macros(7)</a>:</p>
 
 <pre><code>X509 *SSL_get_peer_certificate(const SSL *ssl);</code></pre>
 
@@ -45,9 +45,9 @@ X509 *SSL_get1_peer_certificate(const SSL *ssl);</code></pre>
 
 <h1 id="NOTES">NOTES</h1>
 
-<p>Due to the protocol definition, a TLS/SSL server will always send a certificate, if present. A client will only send a certificate when explicitly requested to do so by the server (see <a href="../man3/SSL_CTX_set_verify.html">SSL_CTX_set_verify(3)</a>). If an anonymous cipher is used, no certificates are sent.</p>
+<p>Due to the protocol definition, a TLS/SSL server will always send a certificate, if present. A client will only send a certificate when explicitly requested to do so by the server (see <a href="https://man7.org/linux/man-pages/man3/SSL_CTX_set_verify.3.html">SSL_CTX_set_verify(3)</a>). If an anonymous cipher is used, no certificates are sent.</p>
 
-<p>That a certificate is returned does not indicate information about the verification state, use <a href="../man3/SSL_get_verify_result.html">SSL_get_verify_result(3)</a> to check the verification state.</p>
+<p>That a certificate is returned does not indicate information about the verification state, use <a href="https://man7.org/linux/man-pages/man3/SSL_get_verify_result.3.html">SSL_get_verify_result(3)</a> to check the verification state.</p>
 
 <p>The reference count of the X509 object returned by SSL_get1_peer_certificate() is incremented by one, so that it will not be destroyed when the session containing the peer certificate is freed. The X509 object must be explicitly freed using X509_free().</p>
 
@@ -77,7 +77,7 @@ X509 *SSL_get1_peer_certificate(const SSL *ssl);</code></pre>
 
 <h1 id="SEE-ALSO">SEE ALSO</h1>
 
-<p><a href="../man7/ssl.html">ssl(7)</a>, <a href="../man3/SSL_get_verify_result.html">SSL_get_verify_result(3)</a>, <a href="../man3/SSL_CTX_set_verify.html">SSL_CTX_set_verify(3)</a></p>
+<p><a href="https://man7.org/linux/man-pages/man7/ssl.7.html">ssl(7)</a>, <a href="https://man7.org/linux/man-pages/man3/SSL_get_verify_result.3.html">SSL_get_verify_result(3)</a>, <a href="https://man7.org/linux/man-pages/man3/SSL_CTX_set_verify.3.html">SSL_CTX_set_verify(3)</a></p>
 
 <h1 id="HISTORY">HISTORY</h1>
 

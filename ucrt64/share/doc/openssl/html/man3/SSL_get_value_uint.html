@@ -201,13 +201,13 @@ int SSL_get_stream_write_buf_used(SSL *ssl, uint64_t *value);</code></pre>
 <dt id="SSL_VALUE_QUIC_MAX_PENDING_CONNS-listener-object"><b>SSL_VALUE_QUIC_MAX_PENDING_CONNS</b> (listener object)</dt>
 <dd>
 
-<p>Generic value, sets the limit on channels (connection objects) which a QUIC server can insert into the list of pending connections. A pending connection is a connection which the local application needs to accept (<a href="../man3/SSL_accept_connection.html">SSL_accept_connection(3)</a>) in order to retrieve an SSL connection object. The connection is removed from the pending queue by a call to <a href="../man3/SSL_accept_connection.html">SSL_accept_connection(3)</a>. The default limit for pending connections is 256. An INITIAL QUIC packet, which is received by a QUIC server with a full pending connections queue, is silently discarded. Setting the value to zero disables the limit.</p>
+<p>Generic value, sets the limit on channels (connection objects) which a QUIC server can insert into the list of pending connections. A pending connection is a connection which the local application needs to accept (<a href="https://man7.org/linux/man-pages/man3/SSL_accept_connection.3.html">SSL_accept_connection(3)</a>) in order to retrieve an SSL connection object. The connection is removed from the pending queue by a call to <a href="https://man7.org/linux/man-pages/man3/SSL_accept_connection.3.html">SSL_accept_connection(3)</a>. The default limit for pending connections is 256. An INITIAL QUIC packet, which is received by a QUIC server with a full pending connections queue, is silently discarded. Setting the value to zero disables the limit.</p>
 
 </dd>
 <dt id="SSL_VALUE_QUIC_STREAM_BIDI_LOCAL_AVAIL-connection-object"><b>SSL_VALUE_QUIC_STREAM_BIDI_LOCAL_AVAIL</b> (connection object)</dt>
 <dd>
 
-<p>Generic read-only statistical value. The number of bidirectional, locally-initiated streams available to be created (but not yet created). For example, a value of 100 would mean that <a href="../man3/SSL_new_stream.html">SSL_new_stream(3)</a> could be called 100 times to create 100 bidirectional streams before <a href="../man3/SSL_new_stream.html">SSL_new_stream(3)</a> would block or fail due to backpressure.</p>
+<p>Generic read-only statistical value. The number of bidirectional, locally-initiated streams available to be created (but not yet created). For example, a value of 100 would mean that <a href="https://man7.org/linux/man-pages/man3/SSL_new_stream.3.html">SSL_new_stream(3)</a> could be called 100 times to create 100 bidirectional streams before <a href="https://man7.org/linux/man-pages/man3/SSL_new_stream.3.html">SSL_new_stream(3)</a> would block or fail due to backpressure.</p>
 
 <p>Can be queried using the convenience macro SSL_get_quic_stream_bidi_local_avail().</p>
 
@@ -254,15 +254,15 @@ int SSL_get_stream_write_buf_used(SSL *ssl, uint64_t *value);</code></pre>
 <dt id="SSL_VALUE_EVENT_HANDLING_MODE_IMPLICIT-Implicit-event-handling"><b>SSL_VALUE_EVENT_HANDLING_MODE_IMPLICIT</b> (Implicit event handling)</dt>
 <dd>
 
-<p>If set to this value, the implicit event handling model is used. Under this model, QUIC objects will automatically perform background event processing (equivalent to a call to <a href="../man3/SSL_handle_events.html">SSL_handle_events(3)</a>) when calls to I/O functions such as <a href="../man3/SSL_read_ex.html">SSL_read_ex(3)</a> or <a href="../man3/SSL_write_ex.html">SSL_write_ex(3)</a> are made on a QUIC SSL object. This helps to maintain the health of the QUIC connection and ensures that incoming datagrams and timeout events are processed.</p>
+<p>If set to this value, the implicit event handling model is used. Under this model, QUIC objects will automatically perform background event processing (equivalent to a call to <a href="https://man7.org/linux/man-pages/man3/SSL_handle_events.3.html">SSL_handle_events(3)</a>) when calls to I/O functions such as <a href="https://man7.org/linux/man-pages/man3/SSL_read_ex.3.html">SSL_read_ex(3)</a> or <a href="https://man7.org/linux/man-pages/man3/SSL_write_ex.3.html">SSL_write_ex(3)</a> are made on a QUIC SSL object. This helps to maintain the health of the QUIC connection and ensures that incoming datagrams and timeout events are processed.</p>
 
 </dd>
 <dt id="SSL_VALUE_EVENT_HANDLING_MODE_EXPLICIT-Explicit-event-handling"><b>SSL_VALUE_EVENT_HANDLING_MODE_EXPLICIT</b> (Explicit event handling)</dt>
 <dd>
 
-<p>If set to this value, the explicit event handling model is used. Under this model, <b>nonblocking</b> calls to I/O functions such as <a href="../man3/SSL_read_ex.html">SSL_read_ex(3)</a> or <a href="../man3/SSL_write_ex.html">SSL_write_ex(3)</a> do not result in the automatic processing of QUIC events. Any new incoming network traffic is not handled; no new outgoing network traffic is generated, and pending timeout events are not processed. This allows an application to obtain greater control over the circumstances in which QUIC event processing occurs. If this event handling model is used, it is the application&#39;s responsibility to call <a href="../man3/SSL_handle_events.html">SSL_handle_events(3)</a> as and when called for by the QUIC implementation; see the <a href="../man3/SSL_get_rpoll_descriptor.html">SSL_get_rpoll_descriptor(3)</a> man page for more information.</p>
+<p>If set to this value, the explicit event handling model is used. Under this model, <b>nonblocking</b> calls to I/O functions such as <a href="https://man7.org/linux/man-pages/man3/SSL_read_ex.3.html">SSL_read_ex(3)</a> or <a href="https://man7.org/linux/man-pages/man3/SSL_write_ex.3.html">SSL_write_ex(3)</a> do not result in the automatic processing of QUIC events. Any new incoming network traffic is not handled; no new outgoing network traffic is generated, and pending timeout events are not processed. This allows an application to obtain greater control over the circumstances in which QUIC event processing occurs. If this event handling model is used, it is the application&#39;s responsibility to call <a href="https://man7.org/linux/man-pages/man3/SSL_handle_events.3.html">SSL_handle_events(3)</a> as and when called for by the QUIC implementation; see the <a href="https://man7.org/linux/man-pages/man3/SSL_get_rpoll_descriptor.3.html">SSL_get_rpoll_descriptor(3)</a> man page for more information.</p>
 
-<p>Selecting this model does not affect the operation of blocking I/O calls, which will continue to use the implicit event handling model. Therefore, applications using this model will generally want to disable blocking operation using <a href="../man3/SSL_set_blocking_mode.html">SSL_set_blocking_mode(3)</a>.</p>
+<p>Selecting this model does not affect the operation of blocking I/O calls, which will continue to use the implicit event handling model. Therefore, applications using this model will generally want to disable blocking operation using <a href="https://man7.org/linux/man-pages/man3/SSL_set_blocking_mode.3.html">SSL_set_blocking_mode(3)</a>.</p>
 
 </dd>
 </dl>
@@ -277,7 +277,7 @@ int SSL_get_stream_write_buf_used(SSL *ssl, uint64_t *value);</code></pre>
 <dt id="SSL_VALUE_STREAM_WRITE_BUF_SIZE-stream-object"><b>SSL_VALUE_STREAM_WRITE_BUF_SIZE</b> (stream object)</dt>
 <dd>
 
-<p>Generic read-only statistical value. The size of the write buffer allocated to hold data written to a stream with <a href="../man3/SSL_write_ex.html">SSL_write_ex(3)</a> until it is transmitted and subsequently acknowledged by the peer. This value may change at any time, as buffer sizes are optimised in response to network conditions to optimise throughput.</p>
+<p>Generic read-only statistical value. The size of the write buffer allocated to hold data written to a stream with <a href="https://man7.org/linux/man-pages/man3/SSL_write_ex.3.html">SSL_write_ex(3)</a> until it is transmitted and subsequently acknowledged by the peer. This value may change at any time, as buffer sizes are optimised in response to network conditions to optimise throughput.</p>
 
 <p>Can be queried using the convenience macro SSL_get_stream_write_buf_size().</p>
 
@@ -285,7 +285,7 @@ int SSL_get_stream_write_buf_used(SSL *ssl, uint64_t *value);</code></pre>
 <dt id="SSL_VALUE_STREAM_WRITE_BUF_USED-stream-object"><b>SSL_VALUE_STREAM_WRITE_BUF_USED</b> (stream object)</dt>
 <dd>
 
-<p>Generic read-only statistical value. The number of bytes currently consumed in the write buffer which have yet to be acknowledged by the peer. Successful calls to <a href="../man3/SSL_write_ex.html">SSL_write_ex(3)</a> which accept data cause this number to increase. This number will then decrease as data is acknowledged by the peer.</p>
+<p>Generic read-only statistical value. The number of bytes currently consumed in the write buffer which have yet to be acknowledged by the peer. Successful calls to <a href="https://man7.org/linux/man-pages/man3/SSL_write_ex.3.html">SSL_write_ex(3)</a> which accept data cause this number to increase. This number will then decrease as data is acknowledged by the peer.</p>
 
 <p>Can be queried using the convenience macro SSL_get_stream_write_buf_used().</p>
 
@@ -293,7 +293,7 @@ int SSL_get_stream_write_buf_used(SSL *ssl, uint64_t *value);</code></pre>
 <dt id="SSL_VALUE_STREAM_WRITE_BUF_AVAIL-stream-object"><b>SSL_VALUE_STREAM_WRITE_BUF_AVAIL</b> (stream object)</dt>
 <dd>
 
-<p>Generic read-only statistical value. The number of bytes available in the write buffer which have yet to be consumed by calls to <a href="../man3/SSL_write_ex.html">SSL_write_ex(3)</a>. Successful calls to <a href="../man3/SSL_write_ex.html">SSL_write_ex(3)</a> which accept data cause this number to decrease. This number will increase as data is acknowledged by the peer. It may also change if the buffer is resized automatically to optimise throughput.</p>
+<p>Generic read-only statistical value. The number of bytes available in the write buffer which have yet to be consumed by calls to <a href="https://man7.org/linux/man-pages/man3/SSL_write_ex.3.html">SSL_write_ex(3)</a>. Successful calls to <a href="https://man7.org/linux/man-pages/man3/SSL_write_ex.3.html">SSL_write_ex(3)</a> which accept data cause this number to decrease. This number will increase as data is acknowledged by the peer. It may also change if the buffer is resized automatically to optimise throughput.</p>
 
 <p>Can be queried using the convenience macro SSL_get_stream_write_buf_avail().</p>
 
@@ -302,14 +302,14 @@ int SSL_get_stream_write_buf_used(SSL *ssl, uint64_t *value);</code></pre>
 
 <h1 id="CONFIGURABLE-VALUES-FOR-DTLS-SSL-LISTENER-OBJECTS">CONFIGURABLE VALUES FOR DTLS SSL LISTENER OBJECTS</h1>
 
-<p>The following configurable values are supported for DTLS SSL listener objects created by <a href="../man3/SSL_new_listener.html">SSL_new_listener(3)</a>. These are purely local configuration values that do not participate in feature negotiation with a peer, and are therefore accessed using the <b>SSL_VALUE_CLASS_GENERIC</b> value class (for example via the SSL_get_generic_value_uint() and SSL_set_generic_value_uint() convenience macros). Using any other value class fails with an error.</p>
+<p>The following configurable values are supported for DTLS SSL listener objects created by <a href="https://man7.org/linux/man-pages/man3/SSL_new_listener.3.html">SSL_new_listener(3)</a>. These are purely local configuration values that do not participate in feature negotiation with a peer, and are therefore accessed using the <b>SSL_VALUE_CLASS_GENERIC</b> value class (for example via the SSL_get_generic_value_uint() and SSL_set_generic_value_uint() convenience macros). Using any other value class fails with an error.</p>
 
 <dl>
 
 <dt id="SSL_VALUE_DTLS_LISTENER_MAX_PENDING_CONNS-DTLS-listener-object"><b>SSL_VALUE_DTLS_LISTENER_MAX_PENDING_CONNS</b> (DTLS listener object)</dt>
 <dd>
 
-<p>Generic value. Bounds the number of connections a DTLS listener created by <a href="../man3/SSL_new_listener.html">SSL_new_listener(3)</a> owns at any one time: pending (handshake-in-progress) connections plus validated connections waiting in the accept queue for <a href="../man3/SSL_accept_connection.html">SSL_accept_connection(3)</a>. When the limit is reached, datagrams from novel peers are silently discarded before any connection state is allocated; the peer retransmits its ClientHello and is admitted once a slot frees up. A connection returned by <a href="../man3/SSL_accept_connection.html">SSL_accept_connection(3)</a> is no longer counted.</p>
+<p>Generic value. Bounds the number of connections a DTLS listener created by <a href="https://man7.org/linux/man-pages/man3/SSL_new_listener.3.html">SSL_new_listener(3)</a> owns at any one time: pending (handshake-in-progress) connections plus validated connections waiting in the accept queue for <a href="https://man7.org/linux/man-pages/man3/SSL_accept_connection.3.html">SSL_accept_connection(3)</a>. When the limit is reached, datagrams from novel peers are silently discarded before any connection state is allocated; the peer retransmits its ClientHello and is admitted once a slot frees up. A connection returned by <a href="https://man7.org/linux/man-pages/man3/SSL_accept_connection.3.html">SSL_accept_connection(3)</a> is no longer counted.</p>
 
 <p>The default limit is 256. Setting the value to 0 is rejected: a cap of 0 would reject every incoming connection and leave the listener unable to accept anything. Lowering the value does not evict connections the listener already owns; it only affects later admission. Stale pending entries age out via <b>SSL_VALUE_DTLS_LISTENER_PENDING_TIMEOUT</b>; accept-queue entries do not expire.</p>
 
@@ -325,7 +325,7 @@ int SSL_get_stream_write_buf_used(SSL *ssl, uint64_t *value);</code></pre>
 <dt id="SSL_VALUE_DTLS_LISTENER_MAX_DGRAM_SIZE-DTLS-listener-object"><b>SSL_VALUE_DTLS_LISTENER_MAX_DGRAM_SIZE</b> (DTLS listener object)</dt>
 <dd>
 
-<p>Generic value. Sets the maximum size in bytes of a datagram that a DTLS listener created by <a href="../man3/SSL_new_listener.html">SSL_new_listener(3)</a> will receive. Datagrams larger than this are truncated by the operating system on receipt; for a handshake datagram such as a large ClientHello this prevents the connection from being established.</p>
+<p>Generic value. Sets the maximum size in bytes of a datagram that a DTLS listener created by <a href="https://man7.org/linux/man-pages/man3/SSL_new_listener.3.html">SSL_new_listener(3)</a> will receive. Datagrams larger than this are truncated by the operating system on receipt; for a handshake datagram such as a large ClientHello this prevents the connection from being established.</p>
 
 <p>The default is 2000, chosen a little above the 1500-byte Ethernet MTU so that a DTLS 1.3 ClientHello carrying large (for example post-quantum) key shares is received whole rather than truncated. Deployments over a transport with a larger MTU (for example jumbo frames) may raise it. Values are clamped to 65535 (the maximum UDP payload), and values below the minimum receive size (1200) are rejected.</p>
 
@@ -354,7 +354,7 @@ int SSL_get_stream_write_buf_used(SSL *ssl, uint64_t *value);</code></pre>
 
 <h1 id="SEE-ALSO">SEE ALSO</h1>
 
-<p><a href="../man3/SSL_ctrl.html">SSL_ctrl(3)</a>, <a href="../man3/SSL_get_accept_stream_queue_len.html">SSL_get_accept_stream_queue_len(3)</a>, <a href="../man3/SSL_get_stream_read_state.html">SSL_get_stream_read_state(3)</a>, <a href="../man3/SSL_get_stream_write_state.html">SSL_get_stream_write_state(3)</a>, <a href="../man3/SSL_get_stream_read_error_code.html">SSL_get_stream_read_error_code(3)</a>, <a href="../man3/SSL_get_stream_write_error_code.html">SSL_get_stream_write_error_code(3)</a>, <a href="../man3/SSL_set_default_stream_mode.html">SSL_set_default_stream_mode(3)</a>, <a href="../man3/SSL_set_incoming_stream_policy.html">SSL_set_incoming_stream_policy(3)</a>, <a href="../man3/SSL_accept_connection.html">SSL_accept_connection(3)</a></p>
+<p><a href="https://man7.org/linux/man-pages/man3/SSL_ctrl.3.html">SSL_ctrl(3)</a>, <a href="https://man7.org/linux/man-pages/man3/SSL_get_accept_stream_queue_len.3.html">SSL_get_accept_stream_queue_len(3)</a>, <a href="https://man7.org/linux/man-pages/man3/SSL_get_stream_read_state.3.html">SSL_get_stream_read_state(3)</a>, <a href="https://man7.org/linux/man-pages/man3/SSL_get_stream_write_state.3.html">SSL_get_stream_write_state(3)</a>, <a href="https://man7.org/linux/man-pages/man3/SSL_get_stream_read_error_code.3.html">SSL_get_stream_read_error_code(3)</a>, <a href="https://man7.org/linux/man-pages/man3/SSL_get_stream_write_error_code.3.html">SSL_get_stream_write_error_code(3)</a>, <a href="https://man7.org/linux/man-pages/man3/SSL_set_default_stream_mode.3.html">SSL_set_default_stream_mode(3)</a>, <a href="https://man7.org/linux/man-pages/man3/SSL_set_incoming_stream_policy.3.html">SSL_set_incoming_stream_policy(3)</a>, <a href="https://man7.org/linux/man-pages/man3/SSL_accept_connection.3.html">SSL_accept_connection(3)</a></p>
 
 <h1 id="HISTORY">HISTORY</h1>
 

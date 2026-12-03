@@ -163,18 +163,18 @@ int provider_self_test(void *provctx);</code></pre>
 
 <h1 id="DESCRIPTION">DESCRIPTION</h1>
 
-<p>All &quot;functions&quot; mentioned here are passed as function pointers between <i>libcrypto</i> and the provider in <a href="../man3/OSSL_DISPATCH.html">OSSL_DISPATCH(3)</a> arrays, in the call of the provider initialization function. See <a href="../man7/provider.html">&quot;Provider&quot; in provider(7)</a> for a description of the initialization function. They are known as &quot;upcalls&quot;.</p>
+<p>All &quot;functions&quot; mentioned here are passed as function pointers between <i>libcrypto</i> and the provider in <a href="https://man7.org/linux/man-pages/man3/OSSL_DISPATCH.3.html">OSSL_DISPATCH(3)</a> arrays, in the call of the provider initialization function. See <a href="https://man7.org/linux/man-pages/man7/provider.7.html#Provider">&quot;Provider&quot; in provider(7)</a> for a description of the initialization function. They are known as &quot;upcalls&quot;.</p>
 
-<p>All these &quot;functions&quot; have a corresponding function type definition named <b>OSSL_FUNC_{name}_fn</b>, and a helper function to retrieve the function pointer from a <a href="../man3/OSSL_DISPATCH.html">OSSL_DISPATCH(3)</a> element named <b>OSSL_FUNC_{name}</b>. For example, the &quot;function&quot; core_gettable_params() has these:</p>
+<p>All these &quot;functions&quot; have a corresponding function type definition named <b>OSSL_FUNC_{name}_fn</b>, and a helper function to retrieve the function pointer from a <a href="https://man7.org/linux/man-pages/man3/OSSL_DISPATCH.3.html">OSSL_DISPATCH(3)</a> element named <b>OSSL_FUNC_{name}</b>. For example, the &quot;function&quot; core_gettable_params() has these:</p>
 
 <pre><code>typedef OSSL_PARAM *
     (OSSL_FUNC_core_gettable_params_fn)(const OSSL_CORE_HANDLE *handle);
 static ossl_inline OSSL_NAME_core_gettable_params_fn
     OSSL_FUNC_core_gettable_params(const OSSL_DISPATCH *opf);</code></pre>
 
-<p><a href="../man3/OSSL_DISPATCH.html">OSSL_DISPATCH(3)</a> array entries contain a <i>function_id</i> field that identifies the function. The <i>function_id</i> numbers are provided as macros in <a href="../man7/openssl-core_dispatch.h.html">openssl-core_dispatch.h(7)</a>, as follows:</p>
+<p><a href="https://man7.org/linux/man-pages/man3/OSSL_DISPATCH.3.html">OSSL_DISPATCH(3)</a> array entries contain a <i>function_id</i> field that identifies the function. The <i>function_id</i> numbers are provided as macros in <a href="https://man7.org/linux/man-pages/man7/openssl-core_dispatch.h.7.html">openssl-core_dispatch.h(7)</a>, as follows:</p>
 
-<p>For <i>in</i> (the <a href="../man3/OSSL_DISPATCH.html">OSSL_DISPATCH(3)</a> array passed from <i>libcrypto</i> to the provider):</p>
+<p>For <i>in</i> (the <a href="https://man7.org/linux/man-pages/man3/OSSL_DISPATCH.3.html">OSSL_DISPATCH(3)</a> array passed from <i>libcrypto</i> to the provider):</p>
 
 <pre><code>core_gettable_params           OSSL_FUNC_CORE_GETTABLE_PARAMS
 core_get_params                OSSL_FUNC_CORE_GET_PARAMS
@@ -229,7 +229,7 @@ provider_get0_dispatch         OSSL_FUNC_PROVIDER_GET0_DISPATCH
 provider_up_ref                OSSL_FUNC_PROVIDER_UP_REF
 provider_free                  OSSL_FUNC_PROVIDER_FREE</code></pre>
 
-<p>For <i>*out</i> (the <a href="../man3/OSSL_DISPATCH.html">OSSL_DISPATCH(3)</a> array passed from the provider to <i>libcrypto</i>):</p>
+<p>For <i>*out</i> (the <a href="https://man7.org/linux/man-pages/man3/OSSL_DISPATCH.3.html">OSSL_DISPATCH(3)</a> array passed from the provider to <i>libcrypto</i>):</p>
 
 <pre><code>provider_teardown              OSSL_FUNC_PROVIDER_TEARDOWN
 provider_gettable_params       OSSL_FUNC_PROVIDER_GETTABLE_PARAMS
@@ -242,13 +242,13 @@ provider_self_test             OSSL_FUNC_PROVIDER_SELF_TEST</code></pre>
 
 <h2 id="Core-functions">Core functions</h2>
 
-<p>core_gettable_params() returns a constant array of descriptor <a href="../man3/OSSL_PARAM.html">OSSL_PARAM(3)</a>, for parameters that core_get_params() can handle.</p>
+<p>core_gettable_params() returns a constant array of descriptor <a href="https://man7.org/linux/man-pages/man3/OSSL_PARAM.3.html">OSSL_PARAM(3)</a>, for parameters that core_get_params() can handle.</p>
 
 <p>core_get_params() retrieves parameters from the core for the given <i>handle</i>. See <a href="#Core-parameters">&quot;Core parameters&quot;</a> below for a description of currently known parameters.</p>
 
 <p>The core_thread_start() function informs the core that the provider has stated an interest in the current thread. The core will inform the provider when the thread eventually stops. It must be passed the <i>handle</i> for this provider, as well as a callback <i>handfn</i> which will be called when the thread stops. The callback will subsequently be called, with the supplied argument <i>arg</i>, from the thread that is stopping and gets passed the provider context as an argument. This may be useful to perform thread specific clean up such as freeing thread local variables.</p>
 
-<p>core_get_libctx() retrieves the core context in which the library object for the current provider is stored, accessible through the <i>handle</i>. This function is useful only for built-in providers such as the default provider. Never cast this to OSSL_LIB_CTX in a provider that is not built-in as the OSSL_LIB_CTX of the library loading the provider might be a completely different structure than the OSSL_LIB_CTX of the library the provider is linked to. Use <a href="../man3/OSSL_LIB_CTX_new_child.html">OSSL_LIB_CTX_new_child(3)</a> instead to obtain a proper library context that is linked to the application library context.</p>
+<p>core_get_libctx() retrieves the core context in which the library object for the current provider is stored, accessible through the <i>handle</i>. This function is useful only for built-in providers such as the default provider. Never cast this to OSSL_LIB_CTX in a provider that is not built-in as the OSSL_LIB_CTX of the library loading the provider might be a completely different structure than the OSSL_LIB_CTX of the library the provider is linked to. Use <a href="https://man7.org/linux/man-pages/man3/OSSL_LIB_CTX_new_child.3.html">OSSL_LIB_CTX_new_child(3)</a> instead to obtain a proper library context that is linked to the application library context.</p>
 
 <p>core_new_error(), core_set_error_debug() and core_vset_error() are building blocks for reporting an error back to the core, with reference to the <i>handle</i>.</p>
 
@@ -259,7 +259,7 @@ provider_self_test             OSSL_FUNC_PROVIDER_SELF_TEST</code></pre>
 
 <p>allocates a new thread specific error record.</p>
 
-<p>This corresponds to the OpenSSL function <a href="../man3/ERR_new.html">ERR_new(3)</a>.</p>
+<p>This corresponds to the OpenSSL function <a href="https://man7.org/linux/man-pages/man3/ERR_new.3.html">ERR_new(3)</a>.</p>
 
 </dd>
 <dt id="core_set_error_debug">core_set_error_debug()</dt>
@@ -267,7 +267,7 @@ provider_self_test             OSSL_FUNC_PROVIDER_SELF_TEST</code></pre>
 
 <p>sets debugging information in the current thread specific error record. The debugging information includes the name of the file <i>file</i>, the line <i>line</i> and the function name <i>func</i> where the error occurred.</p>
 
-<p>This corresponds to the OpenSSL function <a href="../man3/ERR_set_debug.html">ERR_set_debug(3)</a>.</p>
+<p>This corresponds to the OpenSSL function <a href="https://man7.org/linux/man-pages/man3/ERR_set_debug.3.html">ERR_set_debug(3)</a>.</p>
 
 </dd>
 <dt id="core_vset_error">core_vset_error()</dt>
@@ -275,7 +275,7 @@ provider_self_test             OSSL_FUNC_PROVIDER_SELF_TEST</code></pre>
 
 <p>sets the <i>reason</i> for the error, along with any addition data. The <i>reason</i> is a number defined by the provider and used to index the reason strings table that&#39;s returned by provider_get_reason_strings(). The additional data is given as a format string <i>fmt</i> and a set of arguments <i>args</i>, which are treated in the same manner as with BIO_vsnprintf(). <i>file</i> and <i>line</i> may also be passed to indicate exactly where the error occurred or was reported.</p>
 
-<p>This corresponds to the OpenSSL function <a href="../man3/ERR_vset_error.html">ERR_vset_error(3)</a>.</p>
+<p>This corresponds to the OpenSSL function <a href="https://man7.org/linux/man-pages/man3/ERR_vset_error.3.html">ERR_vset_error(3)</a>.</p>
 
 </dd>
 <dt id="core_set_error_mark">core_set_error_mark()</dt>
@@ -283,7 +283,7 @@ provider_self_test             OSSL_FUNC_PROVIDER_SELF_TEST</code></pre>
 
 <p>sets a mark on the current topmost error record if there is one.</p>
 
-<p>This corresponds to the OpenSSL function <a href="../man3/ERR_set_mark.html">ERR_set_mark(3)</a>.</p>
+<p>This corresponds to the OpenSSL function <a href="https://man7.org/linux/man-pages/man3/ERR_set_mark.3.html">ERR_set_mark(3)</a>.</p>
 
 </dd>
 <dt id="core_clear_last_error_mark">core_clear_last_error_mark()</dt>
@@ -291,7 +291,7 @@ provider_self_test             OSSL_FUNC_PROVIDER_SELF_TEST</code></pre>
 
 <p>removes the last mark added if there is one.</p>
 
-<p>This corresponds to the OpenSSL function <a href="../man3/ERR_clear_last_mark.html">ERR_clear_last_mark(3)</a>.</p>
+<p>This corresponds to the OpenSSL function <a href="https://man7.org/linux/man-pages/man3/ERR_clear_last_mark.3.html">ERR_clear_last_mark(3)</a>.</p>
 
 </dd>
 <dt id="core_pop_error_to_mark">core_pop_error_to_mark()</dt>
@@ -299,7 +299,7 @@ provider_self_test             OSSL_FUNC_PROVIDER_SELF_TEST</code></pre>
 
 <p>pops the top of the error stack until a mark is found. The mark is then removed. If there is no mark, the whole stack is removed.</p>
 
-<p>This corresponds to the OpenSSL function <a href="../man3/ERR_pop_to_mark.html">ERR_pop_to_mark(3)</a>.</p>
+<p>This corresponds to the OpenSSL function <a href="https://man7.org/linux/man-pages/man3/ERR_pop_to_mark.3.html">ERR_pop_to_mark(3)</a>.</p>
 
 </dd>
 <dt id="core_count_to_mark">core_count_to_mark()</dt>
@@ -307,20 +307,20 @@ provider_self_test             OSSL_FUNC_PROVIDER_SELF_TEST</code></pre>
 
 <p>returns the number of entries on the error stack above the most recently marked entry, not including that entry. If there is no mark in the error stack, the number of entries in the error stack is returned.</p>
 
-<p>This corresponds to the OpenSSL function <a href="../man3/ERR_count_to_mark.html">ERR_count_to_mark(3)</a>.</p>
+<p>This corresponds to the OpenSSL function <a href="https://man7.org/linux/man-pages/man3/ERR_count_to_mark.3.html">ERR_count_to_mark(3)</a>.</p>
 
 </dd>
 </dl>
 
-<p>The core_obj_create() function registers a new OID and associated short name <i>sn</i> and long name <i>ln</i> for the given <i>handle</i>. It is similar to the OpenSSL function <a href="../man3/OBJ_create.html">OBJ_create(3)</a> except that it returns 1 on success or 0 on failure. It will treat as success the case where the OID already exists (even if the short name <i>sn</i> or long name <i>ln</i> provided as arguments differ from those associated with the existing OID, in which case the new names are not associated).</p>
+<p>The core_obj_create() function registers a new OID and associated short name <i>sn</i> and long name <i>ln</i> for the given <i>handle</i>. It is similar to the OpenSSL function <a href="https://man7.org/linux/man-pages/man3/OBJ_create.3.html">OBJ_create(3)</a> except that it returns 1 on success or 0 on failure. It will treat as success the case where the OID already exists (even if the short name <i>sn</i> or long name <i>ln</i> provided as arguments differ from those associated with the existing OID, in which case the new names are not associated).</p>
 
-<p>The core_obj_add_sigid() function registers a new composite signature algorithm (<i>sign_name</i>) consisting of an underlying signature algorithm (<i>pkey_name</i>) and digest algorithm (<i>digest_name</i>) for the given <i>handle</i>. It assumes that the OIDs for the composite signature algorithm as well as for the underlying signature and digest algorithms are either already known to OpenSSL or have been registered via a call to core_obj_create(). It corresponds to the OpenSSL function <a href="../man3/OBJ_add_sigid.html">OBJ_add_sigid(3)</a>, except that the objects are identified by name rather than a numeric NID. Any name (OID, short name or long name) can be used to identify the object. It will treat as success the case where the composite signature algorithm already exists (even if registered against a different underlying signature or digest algorithm). For <i>digest_name</i>, NULL or an empty string is permissible for signature algorithms that do not need a digest to operate correctly. The function returns 1 on success or 0 on failure.</p>
+<p>The core_obj_add_sigid() function registers a new composite signature algorithm (<i>sign_name</i>) consisting of an underlying signature algorithm (<i>pkey_name</i>) and digest algorithm (<i>digest_name</i>) for the given <i>handle</i>. It assumes that the OIDs for the composite signature algorithm as well as for the underlying signature and digest algorithms are either already known to OpenSSL or have been registered via a call to core_obj_create(). It corresponds to the OpenSSL function <a href="https://man7.org/linux/man-pages/man3/OBJ_add_sigid.3.html">OBJ_add_sigid(3)</a>, except that the objects are identified by name rather than a numeric NID. Any name (OID, short name or long name) can be used to identify the object. It will treat as success the case where the composite signature algorithm already exists (even if registered against a different underlying signature or digest algorithm). For <i>digest_name</i>, NULL or an empty string is permissible for signature algorithms that do not need a digest to operate correctly. The function returns 1 on success or 0 on failure.</p>
 
-<p>CRYPTO_malloc(), CRYPTO_zalloc(), CRYPTO_free(), CRYPTO_clear_free(), CRYPTO_realloc(), CRYPTO_clear_realloc(), CRYPTO_secure_malloc(), CRYPTO_secure_zalloc(), CRYPTO_secure_free(), CRYPTO_secure_clear_free(), CRYPTO_secure_allocated(), BIO_new_file(), BIO_new_mem_buf(), BIO_read_ex(), BIO_write_ex(), BIO_up_ref(), BIO_free(), BIO_vprintf(), BIO_vsnprintf(), BIO_gets(), BIO_puts(), BIO_ctrl(), OPENSSL_cleanse() and OPENSSL_hexstr2buf() correspond exactly to the public functions with the same name. As a matter of fact, the pointers in the <a href="../man3/OSSL_DISPATCH.html">OSSL_DISPATCH(3)</a> array are typically direct pointers to those public functions. Note that the BIO functions take an <b>OSSL_CORE_BIO</b> type rather than the standard <b>BIO</b> type. This is to ensure that a provider does not mix BIOs from the core with BIOs used on the provider side (the two are not compatible). OSSL_SELF_TEST_set_callback() is used to set an optional callback that can be passed into a provider. This may be ignored by a provider.</p>
+<p>CRYPTO_malloc(), CRYPTO_zalloc(), CRYPTO_free(), CRYPTO_clear_free(), CRYPTO_realloc(), CRYPTO_clear_realloc(), CRYPTO_secure_malloc(), CRYPTO_secure_zalloc(), CRYPTO_secure_free(), CRYPTO_secure_clear_free(), CRYPTO_secure_allocated(), BIO_new_file(), BIO_new_mem_buf(), BIO_read_ex(), BIO_write_ex(), BIO_up_ref(), BIO_free(), BIO_vprintf(), BIO_vsnprintf(), BIO_gets(), BIO_puts(), BIO_ctrl(), OPENSSL_cleanse() and OPENSSL_hexstr2buf() correspond exactly to the public functions with the same name. As a matter of fact, the pointers in the <a href="https://man7.org/linux/man-pages/man3/OSSL_DISPATCH.3.html">OSSL_DISPATCH(3)</a> array are typically direct pointers to those public functions. Note that the BIO functions take an <b>OSSL_CORE_BIO</b> type rather than the standard <b>BIO</b> type. This is to ensure that a provider does not mix BIOs from the core with BIOs used on the provider side (the two are not compatible). OSSL_SELF_TEST_set_callback() is used to set an optional callback that can be passed into a provider. This may be ignored by a provider.</p>
 
 <p>get_entropy() retrieves seeding material from the operating system. The seeding material will have at least <i>entropy</i> bytes of randomness and the output will have at least <i>min_len</i> and at most <i>max_len</i> bytes. The buffer address is stored in <i>*pout</i> and the buffer length is returned to the caller. On error, zero is returned.</p>
 
-<p>get_user_entropy() is the same as get_entropy() except that it will attempt to gather seed material via the seed source specified by a call to <a href="../man3/RAND_set_seed_source_type.html">RAND_set_seed_source_type(3)</a> or via <a href="../man5/config.html">&quot;Random Configuration&quot; in config(5)</a>.</p>
+<p>get_user_entropy() is the same as get_entropy() except that it will attempt to gather seed material via the seed source specified by a call to <a href="https://man7.org/linux/man-pages/man3/RAND_set_seed_source_type.3.html">RAND_set_seed_source_type(3)</a> or via <a href="https://man7.org/linux/man-pages/man5/config.5.html#Random_Configuration">&quot;Random Configuration&quot; in config(5)</a>.</p>
 
 <p>cleanup_entropy() is used to clean up and free the buffer returned by get_entropy(). The entropy pointer returned by get_entropy() is passed in <b>buf</b> and its length in <b>len</b>.</p>
 
@@ -328,7 +328,7 @@ provider_self_test             OSSL_FUNC_PROVIDER_SELF_TEST</code></pre>
 
 <p>get_nonce() retrieves a nonce using the passed <i>salt</i> parameter of length <i>salt_len</i> and operating system specific information. The <i>salt</i> should contain uniquely identifying information and this is included, in an unspecified manner, as part of the output. The output is stored in a buffer which contains at least <i>min_len</i> and at most <i>max_len</i> bytes. The buffer address is stored in <i>*pout</i> and the buffer length returned to the caller. On error, zero is returned.</p>
 
-<p>get_user_nonce() is the same as get_nonce() except that it will attempt to gather seed material via the seed source specified by a call to <a href="../man3/RAND_set_seed_source_type.html">RAND_set_seed_source_type(3)</a> or via <a href="../man5/config.html">&quot;Random Configuration&quot; in config(5)</a>.</p>
+<p>get_user_nonce() is the same as get_nonce() except that it will attempt to gather seed material via the seed source specified by a call to <a href="https://man7.org/linux/man-pages/man3/RAND_set_seed_source_type.3.html">RAND_set_seed_source_type(3)</a> or via <a href="https://man7.org/linux/man-pages/man5/config.5.html#Random_Configuration">&quot;Random Configuration&quot; in config(5)</a>.</p>
 
 <p>cleanup_nonce() is used to clean up and free the buffer returned by get_nonce(). The nonce pointer returned by get_nonce() is passed in <b>buf</b> and its length in <b>len</b>.</p>
 
@@ -358,17 +358,17 @@ provider_self_test             OSSL_FUNC_PROVIDER_SELF_TEST</code></pre>
 
 <p>provider_teardown() is called when a provider is shut down and removed from the core&#39;s provider store. It must free the passed <i>provctx</i>.</p>
 
-<p>provider_gettable_params() should return a constant array of descriptor <a href="../man3/OSSL_PARAM.html">OSSL_PARAM(3)</a>, for parameters that provider_get_params() can handle.</p>
+<p>provider_gettable_params() should return a constant array of descriptor <a href="https://man7.org/linux/man-pages/man3/OSSL_PARAM.3.html">OSSL_PARAM(3)</a>, for parameters that provider_get_params() can handle.</p>
 
-<p>provider_get_params() should process the <a href="../man3/OSSL_PARAM.html">OSSL_PARAM(3)</a> array <i>params</i>, setting the values of the parameters it understands.</p>
+<p>provider_get_params() should process the <a href="https://man7.org/linux/man-pages/man3/OSSL_PARAM.3.html">OSSL_PARAM(3)</a> array <i>params</i>, setting the values of the parameters it understands.</p>
 
-<p>provider_query_operation() should return a constant <a href="../man3/OSSL_ALGORITHM.html">OSSL_ALGORITHM(3)</a> that corresponds to the given <i>operation_id</i>. It should indicate if the core may store a reference to this array by setting <i>*no_store</i> to 0 (core may store a reference) or 1 (core may not store a reference).</p>
+<p>provider_query_operation() should return a constant <a href="https://man7.org/linux/man-pages/man3/OSSL_ALGORITHM.3.html">OSSL_ALGORITHM(3)</a> that corresponds to the given <i>operation_id</i>. It should indicate if the core may store a reference to this array by setting <i>*no_store</i> to 0 (core may store a reference) or 1 (core may not store a reference).</p>
 
 <p>provider_unquery_operation() informs the provider that the result of a provider_query_operation() is no longer directly required and that the function pointers have been copied. The <i>operation_id</i> should match that passed to provider_query_operation() and <i>algs</i> should be its return value.</p>
 
-<p>provider_get_reason_strings() should return a constant <a href="../man3/OSSL_ITEM.html">OSSL_ITEM(3)</a> array that provides reason strings for reason codes the provider may use when reporting errors using core_put_error().</p>
+<p>provider_get_reason_strings() should return a constant <a href="https://man7.org/linux/man-pages/man3/OSSL_ITEM.3.html">OSSL_ITEM(3)</a> array that provides reason strings for reason codes the provider may use when reporting errors using core_put_error().</p>
 
-<p>The provider_get_capabilities() function should call the callback <i>cb</i> passing it a set of <a href="../man3/OSSL_PARAM.html">OSSL_PARAM(3)</a>s and the caller supplied argument <i>arg</i>. The <a href="../man3/OSSL_PARAM.html">OSSL_PARAM(3)</a>s should provide details about the capability with the name given in the <i>capability</i> argument relevant for the provider context <i>provctx</i>. If a provider supports multiple capabilities with the given name then it may call the callback multiple times (one for each capability). Capabilities can be useful for describing the services that a provider can offer. For further details see the <a href="#CAPABILITIES">&quot;CAPABILITIES&quot;</a> section below. It should return 1 on success or 0 on error.</p>
+<p>The provider_get_capabilities() function should call the callback <i>cb</i> passing it a set of <a href="https://man7.org/linux/man-pages/man3/OSSL_PARAM.3.html">OSSL_PARAM(3)</a>s and the caller supplied argument <i>arg</i>. The <a href="https://man7.org/linux/man-pages/man3/OSSL_PARAM.3.html">OSSL_PARAM(3)</a>s should provide details about the capability with the name given in the <i>capability</i> argument relevant for the provider context <i>provctx</i>. If a provider supports multiple capabilities with the given name then it may call the callback multiple times (one for each capability). Capabilities can be useful for describing the services that a provider can offer. For further details see the <a href="#CAPABILITIES">&quot;CAPABILITIES&quot;</a> section below. It should return 1 on success or 0 on error.</p>
 
 <p>The provider_self_test() function should perform known answer tests on a subset of the algorithms that it uses, and may also verify the integrity of the provider module. It should return 1 on success or 0 on error. It will return 1 if this function is not used.</p>
 
@@ -486,7 +486,7 @@ data3 = foo,bar</code></pre>
 </dd>
 </dl>
 
-<p>For more information on handling parameters, see <a href="../man3/OSSL_PARAM.html">OSSL_PARAM(3)</a> as <a href="../man3/OSSL_PARAM_int.html">OSSL_PARAM_int(3)</a>.</p>
+<p>For more information on handling parameters, see <a href="https://man7.org/linux/man-pages/man3/OSSL_PARAM.3.html">OSSL_PARAM(3)</a> as <a href="https://man7.org/linux/man-pages/man3/OSSL_PARAM_int.3.html">OSSL_PARAM_int(3)</a>.</p>
 
 <h1 id="CAPABILITIES">CAPABILITIES</h1>
 
@@ -539,9 +539,9 @@ data3 = foo,bar</code></pre>
 
 <p>This parameter is optional: if not specified, KEX mode is assumed as the default mode for the group.</p>
 
-<p>In KEX mode, in a typical Diffie-Hellman fashion, both sides execute <i>keygen</i> then <i>derive</i> against the peer public key. To operate in KEX mode, the group implementation must support the provider functions as described in <a href="../man7/provider-keyexch.html">provider-keyexch(7)</a>.</p>
+<p>In KEX mode, in a typical Diffie-Hellman fashion, both sides execute <i>keygen</i> then <i>derive</i> against the peer public key. To operate in KEX mode, the group implementation must support the provider functions as described in <a href="https://man7.org/linux/man-pages/man7/provider-keyexch.7.html">provider-keyexch(7)</a>.</p>
 
-<p>In KEM mode, the client executes <i>keygen</i> and sends its public key, the server executes <i>encapsulate</i> using the client&#39;s public key and sends back the resulting <i>ciphertext</i>, finally the client executes <i>decapsulate</i> to retrieve the same <i>shared secret</i> generated by the server&#39;s <i>encapsulate</i>. To operate in KEM mode, the group implementation must support the provider functions as described in <a href="../man7/provider-kem.html">provider-kem(7)</a>.</p>
+<p>In KEM mode, the client executes <i>keygen</i> and sends its public key, the server executes <i>encapsulate</i> using the client&#39;s public key and sends back the resulting <i>ciphertext</i>, finally the client executes <i>decapsulate</i> to retrieve the same <i>shared secret</i> generated by the server&#39;s <i>encapsulate</i>. To operate in KEM mode, the group implementation must support the provider functions as described in <a href="https://man7.org/linux/man-pages/man7/provider-kem.7.html">provider-kem(7)</a>.</p>
 
 <p>Both in KEX and KEM mode, the resulting <i>shared secret</i> is then used according to the protocol specification.</p>
 
@@ -854,7 +854,7 @@ static ossl_inline OSSL_FUNC_bar_final(const OSSL_DISPATCH *opf)
 
 <h1 id="SEE-ALSO">SEE ALSO</h1>
 
-<p><a href="../man7/provider.html">provider(7)</a></p>
+<p><a href="https://man7.org/linux/man-pages/man7/provider.7.html">provider(7)</a></p>
 
 <h1 id="HISTORY">HISTORY</h1>
 

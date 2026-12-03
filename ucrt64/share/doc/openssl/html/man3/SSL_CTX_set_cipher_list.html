@@ -41,7 +41,7 @@ const char *OSSL_default_ciphersuites(void);</code></pre>
 
 <h1 id="DESCRIPTION">DESCRIPTION</h1>
 
-<p>SSL_CTX_set_cipher_list() sets the list of available ciphers (TLSv1.2 and below) for <b>ctx</b> using the control string <b>str</b>. The format of the string is described in <a href="../man1/openssl-ciphers.html">openssl-ciphers(1)</a>. As of OpenSSL 4.0, <b>str</b> is processed case-insensitively. The list of ciphers is inherited by all <b>ssl</b> objects created from <b>ctx</b>. This function does not affect TLSv1.3 ciphersuites. Use SSL_CTX_set_ciphersuites() to configure those. <b>ctx</b> <b>MUST NOT</b> be NULL.</p>
+<p>SSL_CTX_set_cipher_list() sets the list of available ciphers (TLSv1.2 and below) for <b>ctx</b> using the control string <b>str</b>. The format of the string is described in <a href="https://man7.org/linux/man-pages/man1/openssl-ciphers.1.html">openssl-ciphers(1)</a>. As of OpenSSL 4.0, <b>str</b> is processed case-insensitively. The list of ciphers is inherited by all <b>ssl</b> objects created from <b>ctx</b>. This function does not affect TLSv1.3 ciphersuites. Use SSL_CTX_set_ciphersuites() to configure those. <b>ctx</b> <b>MUST NOT</b> be NULL.</p>
 
 <p>SSL_set_cipher_list() sets the list of ciphers (TLSv1.2 and below) only for <b>ssl</b>.</p>
 
@@ -101,9 +101,9 @@ const char *OSSL_default_ciphersuites(void);</code></pre>
 
 <p>It should be noted, that inclusion of a cipher to be used into the list is a necessary condition. On the client side, the inclusion into the list is also sufficient unless the security level excludes it. On the server side, additional restrictions apply. All ciphers have additional requirements. ADH ciphers don&#39;t need a certificate, but DH-parameters must have been set. All other ciphers need a corresponding certificate and key.</p>
 
-<p>An RSA cipher can only be chosen, when an RSA certificate is available. RSA ciphers using DHE need a certificate and key and additional DH-parameters (see <a href="../man3/SSL_CTX_set_tmp_dh_callback.html">SSL_CTX_set_tmp_dh_callback(3)</a>).</p>
+<p>An RSA cipher can only be chosen, when an RSA certificate is available. RSA ciphers using DHE need a certificate and key and additional DH-parameters (see <a href="https://man7.org/linux/man-pages/man3/SSL_CTX_set_tmp_dh_callback.3.html">SSL_CTX_set_tmp_dh_callback(3)</a>).</p>
 
-<p>A DSA cipher can only be chosen, when a DSA certificate is available. DSA ciphers always use DH key exchange and therefore need DH-parameters (see <a href="../man3/SSL_CTX_set_tmp_dh_callback.html">SSL_CTX_set_tmp_dh_callback(3)</a>).</p>
+<p>A DSA cipher can only be chosen, when a DSA certificate is available. DSA ciphers always use DH key exchange and therefore need DH-parameters (see <a href="https://man7.org/linux/man-pages/man3/SSL_CTX_set_tmp_dh_callback.3.html">SSL_CTX_set_tmp_dh_callback(3)</a>).</p>
 
 <p>When these conditions are not met for any cipher in the list (e.g. a client only supports export RSA ciphers with an asymmetric key length of 512 bits and the server is not configured to use temporary RSA keys), the &quot;no shared cipher&quot; (SSL_R_NO_SHARED_CIPHER) error is generated and the handshake will fail.</p>
 
@@ -117,7 +117,7 @@ const char *OSSL_default_ciphersuites(void);</code></pre>
 
 <h1 id="SEE-ALSO">SEE ALSO</h1>
 
-<p><a href="../man7/ssl.html">ssl(7)</a>, <a href="../man3/SSL_get_ciphers.html">SSL_get_ciphers(3)</a>, <a href="../man3/SSL_CTX_use_certificate.html">SSL_CTX_use_certificate(3)</a>, <a href="../man3/SSL_CTX_set_tmp_dh_callback.html">SSL_CTX_set_tmp_dh_callback(3)</a>, <a href="../man1/openssl-ciphers.html">openssl-ciphers(1)</a></p>
+<p><a href="https://man7.org/linux/man-pages/man7/ssl.7.html">ssl(7)</a>, <a href="https://man7.org/linux/man-pages/man3/SSL_get_ciphers.3.html">SSL_get_ciphers(3)</a>, <a href="https://man7.org/linux/man-pages/man3/SSL_CTX_use_certificate.3.html">SSL_CTX_use_certificate(3)</a>, <a href="https://man7.org/linux/man-pages/man3/SSL_CTX_set_tmp_dh_callback.3.html">SSL_CTX_set_tmp_dh_callback(3)</a>, <a href="https://man7.org/linux/man-pages/man1/openssl-ciphers.1.html">openssl-ciphers(1)</a></p>
 
 <h1 id="HISTORY">HISTORY</h1>
 

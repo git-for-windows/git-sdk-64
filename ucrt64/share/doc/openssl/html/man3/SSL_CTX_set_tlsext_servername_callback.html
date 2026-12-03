@@ -43,7 +43,7 @@ int SSL_set_tlsext_host_name(const SSL *s, const char *name);</code></pre>
 
 <p>The functionality provided by the servername callback is mostly superseded by the ClientHello callback, which can be set using SSL_CTX_set_client_hello_cb(). However, even where the ClientHello callback is used, the servername callback is still necessary in order to acknowledge the servername requested by the client.</p>
 
-<p>SSL_CTX_set_tlsext_servername_callback() sets the application callback <i>cb</i> used by a server to perform any actions or configuration required based on the <b>servername</b> extension received in the incoming connection. When <i>cb</i> is NULL, SNI is not used. Note that this callback occurs late in the processing of the ClientHello message. In particular it happens after session resumption has occurred, and so typically this callback should not call functions such as <a href="../man3/SSL_set_session_id_context.html">SSL_set_session_id_context(3)</a> since it is too late to affect the session resumption for the current handshake.</p>
+<p>SSL_CTX_set_tlsext_servername_callback() sets the application callback <i>cb</i> used by a server to perform any actions or configuration required based on the <b>servername</b> extension received in the incoming connection. When <i>cb</i> is NULL, SNI is not used. Note that this callback occurs late in the processing of the ClientHello message. In particular it happens after session resumption has occurred, and so typically this callback should not call functions such as <a href="https://man7.org/linux/man-pages/man3/SSL_set_session_id_context.3.html">SSL_set_session_id_context(3)</a> since it is too late to affect the session resumption for the current handshake.</p>
 
 <p>The servername callback should return one of the following values:</p>
 
@@ -131,7 +131,7 @@ int SSL_set_tlsext_host_name(const SSL *s, const char *name);</code></pre>
 
 <p>SSL_set_tlsext_host_name() sets the Server Name Indication (SNI) ClientHello extension defined in RFC 3546 section 3.1 to contain the value <i>name</i> of type <b>TLSEXT_NAMETYPE_host_name</b>. If <i>name</i> is NULL, it clears the SNI extension.</p>
 
-<p>Using this function may also be important for correct routing of connection requests. TLS clients should call this function alongside <a href="../man3/SSL_set1_dnsname.html">SSL_set1_dnsname(3)</a> or <a href="../man3/SSL_add1_dnsname.html">SSL_add1_dnsname(3)</a> to set the expected server hostname(s) for certificate validation.</p>
+<p>Using this function may also be important for correct routing of connection requests. TLS clients should call this function alongside <a href="https://man7.org/linux/man-pages/man3/SSL_set1_dnsname.3.html">SSL_set1_dnsname(3)</a> or <a href="https://man7.org/linux/man-pages/man3/SSL_add1_dnsname.3.html">SSL_add1_dnsname(3)</a> to set the expected server hostname(s) for certificate validation.</p>
 
 <p>The SSL_set_tlsext_host_name() function should only be called on SSL objects that will act as clients; otherwise, the configured <i>name</i> will be ignored. In the future, calling this function on the server side may result in an error.</p>
 
@@ -145,7 +145,7 @@ int SSL_set_tlsext_host_name(const SSL *s, const char *name);</code></pre>
 
 <h1 id="SEE-ALSO">SEE ALSO</h1>
 
-<p><a href="../man7/ssl.html">ssl(7)</a>, <a href="../man3/SSL_CTX_set_alpn_select_cb.html">SSL_CTX_set_alpn_select_cb(3)</a>, <a href="../man3/SSL_get0_alpn_selected.html">SSL_get0_alpn_selected(3)</a>, <a href="../man3/SSL_CTX_set_client_hello_cb.html">SSL_CTX_set_client_hello_cb(3)</a>, <a href="../man3/SSL_set1_dnsname.html">SSL_set1_dnsname(3)</a>, <a href="../man3/SSL_add1_dnsname.html">SSL_add1_dnsname(3)</a>, <a href="../man3/X509_VERIFY_PARAM_set1_host.html">X509_VERIFY_PARAM_set1_host(3)</a>, <a href="../man3/X509_VERIFY_PARAM_add1_host.html">X509_VERIFY_PARAM_add1_host(3)</a></p>
+<p><a href="https://man7.org/linux/man-pages/man7/ssl.7.html">ssl(7)</a>, <a href="https://man7.org/linux/man-pages/man3/SSL_CTX_set_alpn_select_cb.3.html">SSL_CTX_set_alpn_select_cb(3)</a>, <a href="https://man7.org/linux/man-pages/man3/SSL_get0_alpn_selected.3.html">SSL_get0_alpn_selected(3)</a>, <a href="https://man7.org/linux/man-pages/man3/SSL_CTX_set_client_hello_cb.3.html">SSL_CTX_set_client_hello_cb(3)</a>, <a href="https://man7.org/linux/man-pages/man3/SSL_set1_dnsname.3.html">SSL_set1_dnsname(3)</a>, <a href="https://man7.org/linux/man-pages/man3/SSL_add1_dnsname.3.html">SSL_add1_dnsname(3)</a>, <a href="https://man7.org/linux/man-pages/man3/X509_VERIFY_PARAM_set1_host.3.html">X509_VERIFY_PARAM_set1_host(3)</a>, <a href="https://man7.org/linux/man-pages/man3/X509_VERIFY_PARAM_add1_host.3.html">X509_VERIFY_PARAM_add1_host(3)</a></p>
 
 <h1 id="HISTORY">HISTORY</h1>
 

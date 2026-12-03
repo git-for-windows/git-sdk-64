@@ -40,11 +40,11 @@
 
 <p>The complete source code for this example nonblocking QUIC server is available in the <b>demos/guide</b> directory of the OpenSSL source distribution in the file <b>quic-server-non-block.c</b>. It is also available online at <a href="https://github.com/openssl/openssl/blob/master/demos/guide/quic-server-non-block.c">https://github.com/openssl/openssl/blob/master/demos/guide/quic-server-non-block.c</a>.</p>
 
-<p>We assume that you already have OpenSSL installed on your system; that you already have some fundamental understanding of OpenSSL concepts and QUIC (see <a href="../man7/ossl-guide-libraries-introduction.html">ossl-guide-libraries-introduction(7)</a> and <a href="../man7/ossl-guide-quic-introduction.html">ossl-guide-quic-introduction(7)</a>); and that you know how to write and build C code and link it against the libcrypto and libssl libraries that are provided by OpenSSL. It also assumes that you have a basic understanding of UDP/IP and sockets.</p>
+<p>We assume that you already have OpenSSL installed on your system; that you already have some fundamental understanding of OpenSSL concepts and QUIC (see <a href="https://man7.org/linux/man-pages/man7/ossl-guide-libraries-introduction.7.html">ossl-guide-libraries-introduction(7)</a> and <a href="https://man7.org/linux/man-pages/man7/ossl-guide-quic-introduction.7.html">ossl-guide-quic-introduction(7)</a>); and that you know how to write and build C code and link it against the libcrypto and libssl libraries that are provided by OpenSSL. It also assumes that you have a basic understanding of UDP/IP and sockets.</p>
 
 <h2 id="Creating-the-SSL_CTX-and-SSL-objects">Creating the SSL_CTX and SSL objects</h2>
 
-<p>The first step is to create an <b>SSL_CTX</b> object for our server. We use the <a href="../man3/SSL_CTX_new.html">SSL_CTX_new(3)</a> function for this purpose. We pass as an argument the return value of the function <a href="../man3/OSSL_QUIC_server_method.html">OSSL_QUIC_server_method(3)</a>. You should use this method whenever you are writing a QUIC server.</p>
+<p>The first step is to create an <b>SSL_CTX</b> object for our server. We use the <a href="https://man7.org/linux/man-pages/man3/SSL_CTX_new.3.html">SSL_CTX_new(3)</a> function for this purpose. We pass as an argument the return value of the function <a href="https://man7.org/linux/man-pages/man3/OSSL_QUIC_server_method.3.html">OSSL_QUIC_server_method(3)</a>. You should use this method whenever you are writing a QUIC server.</p>
 
 <pre><code>/*
  * An SSL_CTX holds shared configuration information for multiple
@@ -87,7 +87,7 @@ if (SSL_CTX_use_PrivateKey_file(ctx, key_path, SSL_FILETYPE_PEM) &lt;= 0) {
 
 <p>Most servers, including this one, do not solicit client certificates. We therefore do not need a &quot;trust store&quot; and allow the handshake to complete even when the client does not present a certificate. Note: Even if a client did present a trusted certificate, for it to be useful, the server application would still need custom code to use the verified identity to grant nondefault access to that particular client. Some servers grant access to all clients with certificates from a private CA, this then requires processing of certificate revocation lists to deauthorise a client. It is often simpler and more secure to instead keep a list of authorised public keys.</p>
 
-<p>Though this is the default setting, we explicitly call the <a href="../man3/SSL_CTX_set_verify.html">SSL_CTX_set_verify(3)</a> function and pass the <b>SSL_VERIFY_NONE</b> value to it. The final argument to this function is a callback that you can optionally supply to override the default handling for certificate verification. Most applications do not need to do this so this can safely be set to NULL to get the default handling.</p>
+<p>Though this is the default setting, we explicitly call the <a href="https://man7.org/linux/man-pages/man3/SSL_CTX_set_verify.3.html">SSL_CTX_set_verify(3)</a> function and pass the <b>SSL_VERIFY_NONE</b> value to it. The final argument to this function is a callback that you can optionally supply to override the default handling for certificate verification. Most applications do not need to do this so this can safely be set to NULL to get the default handling.</p>
 
 <pre><code>/*
  * Clients rarely employ certificate-based authentication, and so we don&#39;t
@@ -102,7 +102,7 @@ if (SSL_CTX_use_PrivateKey_file(ctx, key_path, SSL_FILETYPE_PEM) &lt;= 0) {
  */
 SSL_CTX_set_verify(ctx, SSL_VERIFY_NONE, NULL);</code></pre>
 
-<p>QUIC also dictates using Application-Layer Protocol Negotiation (ALPN) to select an application protocol. We use <a href="../man3/SSL_CTX_set_alpn_select_cb.html">SSL_CTX_set_alpn_select_cb(3)</a> for this purpose. We can pass a callback which will be called for each connection to select an ALPN the server considers acceptable.</p>
+<p>QUIC also dictates using Application-Layer Protocol Negotiation (ALPN) to select an application protocol. We use <a href="https://man7.org/linux/man-pages/man3/SSL_CTX_set_alpn_select_cb.3.html">SSL_CTX_set_alpn_select_cb(3)</a> for this purpose. We can pass a callback which will be called for each connection to select an ALPN the server considers acceptable.</p>
 
 <pre><code>/* Setup ALPN negotiation callback to decide which ALPN is accepted. */
 SSL_CTX_set_alpn_select_cb(ctx, select_alpn, NULL);</code></pre>
@@ -188,7 +188,7 @@ ERR_clear_error();</code></pre>
 
 <p>We then wait until a connection is ready for reading. It uses the select function to wait until the socket is either readable or writable, depending on what the SSL connection requires.</p>
 
-<p>We then accept a new connection in which the handshake will have already occurred. However, since we are in nonblocking mode, <a href="../man3/SSL_accept_connection.html">SSL_accept_connection(3)</a> will return immediately. Therefore, we use a helper function to essentially block until a connection is established.</p>
+<p>We then accept a new connection in which the handshake will have already occurred. However, since we are in nonblocking mode, <a href="https://man7.org/linux/man-pages/man3/SSL_accept_connection.3.html">SSL_accept_connection(3)</a> will return immediately. Therefore, we use a helper function to essentially block until a connection is established.</p>
 
 <pre><code>printf(&quot;Waiting for connection\n&quot;);
 while ((conn = SSL_accept_connection(listener, 0)) == NULL) {
@@ -264,7 +264,7 @@ while (!eof) {
     }
 }</code></pre>
 
-<p>Finally, we echo the received data back to the client. We can use <a href="../man3/SSL_write_ex2.html">SSL_write_ex2(3)</a> to pass in a special flag SSL_WRITE_FLAG_CONCLUDE that will send a FIN packet once the write has successfully finished writing all the data to the peer.</p>
+<p>Finally, we echo the received data back to the client. We can use <a href="https://man7.org/linux/man-pages/man3/SSL_write_ex2.3.html">SSL_write_ex2(3)</a> to pass in a special flag SSL_WRITE_FLAG_CONCLUDE that will send a FIN packet once the write has successfully finished writing all the data to the peer.</p>
 
 <pre><code>/* Echo client input */
 while (!SSL_write_ex2(conn, buf,
@@ -276,7 +276,7 @@ while (!SSL_write_ex2(conn, buf,
     goto err;
 }</code></pre>
 
-<p>We then shut down the connection with <a href="../man3/SSL_shutdown.html">SSL_shutdown(3)</a>, which may need to be called multiple times to ensure the connection is shutdown completely.</p>
+<p>We then shut down the connection with <a href="https://man7.org/linux/man-pages/man3/SSL_shutdown.3.html">SSL_shutdown(3)</a>, which may need to be called multiple times to ensure the connection is shutdown completely.</p>
 
 <pre><code>/*
  * Shut down the connection. We may need to call this multiple times
@@ -304,7 +304,7 @@ BIO_closesocket(fd);</code></pre>
 
 <h1 id="SEE-ALSO">SEE ALSO</h1>
 
-<p><a href="../man7/ossl-guide-introduction.html">ossl-guide-introduction(7)</a>, <a href="../man7/ossl-guide-libraries-introduction.html">ossl-guide-libraries-introduction(7)</a>, <a href="../man7/ossl-guide-libssl-introduction.html">ossl-guide-libssl-introduction(7)</a>, <a href="../man7/ossl-guide-quic-introduction.html">ossl-guide-quic-introduction(7)</a>, <a href="../man7/ossl-guide-quic-client-non-block.html">ossl-guide-quic-client-non-block(7)</a>, <a href="../man7/ossl-guide-quic-client-block.html">ossl-guide-quic-client-block(7)</a>, <a href="../man7/ossl-guide-tls-server-block.html">ossl-guide-tls-server-block(7)</a>, <a href="../man7/ossl-guide-quic-server-block.html">ossl-guide-quic-server-block(7)</a></p>
+<p><a href="https://man7.org/linux/man-pages/man7/ossl-guide-introduction.7.html">ossl-guide-introduction(7)</a>, <a href="https://man7.org/linux/man-pages/man7/ossl-guide-libraries-introduction.7.html">ossl-guide-libraries-introduction(7)</a>, <a href="https://man7.org/linux/man-pages/man7/ossl-guide-libssl-introduction.7.html">ossl-guide-libssl-introduction(7)</a>, <a href="https://man7.org/linux/man-pages/man7/ossl-guide-quic-introduction.7.html">ossl-guide-quic-introduction(7)</a>, <a href="https://man7.org/linux/man-pages/man7/ossl-guide-quic-client-non-block.7.html">ossl-guide-quic-client-non-block(7)</a>, <a href="https://man7.org/linux/man-pages/man7/ossl-guide-quic-client-block.7.html">ossl-guide-quic-client-block(7)</a>, <a href="https://man7.org/linux/man-pages/man7/ossl-guide-tls-server-block.7.html">ossl-guide-tls-server-block(7)</a>, <a href="https://man7.org/linux/man-pages/man7/ossl-guide-quic-server-block.7.html">ossl-guide-quic-server-block(7)</a></p>
 
 <h1 id="COPYRIGHT">COPYRIGHT</h1>
 

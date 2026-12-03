@@ -71,7 +71,7 @@ int NAME_CONSTRAINTS_check_CN(const X509 *x, NAME_CONSTRAINTS *nc);</code></pre>
 
 <p>For <b>dNSName</b> entries, matching follows the byte/label algorithm of RFC 5280 section 4.2.1.10, which RFC 5280 mandates when no protocol-specific matching rules apply. Because this match is performed without awareness of any specific higher-level protocol, additional matching rules defined by later or more specific protocols must be applied independently of this function to the certificate chain.</p>
 
-<p>NAME_CONSTRAINTS_check() performs only the constraint match for a single certificate against a single constraint set. It does <b>not</b> perform the chain-wide enforcement of RFC 5280 section 6.1.4(g)-(j): callers wishing to enforce name constraints across an entire certification path must walk the chain themselves and apply each ancestor&#39;s constraint set to certificates lower in the chain, observing the usual exceptions (for example, self-issued intermediate certificates are exempt from constraints imposed by certificates above them, except when they are the leaf of the chain). For full RFC 5280 name-constraint enforcement integrated with chain validation, applications should use <a href="../man3/X509_verify_cert.html">X509_verify_cert(3)</a>, which performs this internally.</p>
+<p>NAME_CONSTRAINTS_check() performs only the constraint match for a single certificate against a single constraint set. It does <b>not</b> perform the chain-wide enforcement of RFC 5280 section 6.1.4(g)-(j): callers wishing to enforce name constraints across an entire certification path must walk the chain themselves and apply each ancestor&#39;s constraint set to certificates lower in the chain, observing the usual exceptions (for example, self-issued intermediate certificates are exempt from constraints imposed by certificates above them, except when they are the leaf of the chain). For full RFC 5280 name-constraint enforcement integrated with chain validation, applications should use <a href="https://man7.org/linux/man-pages/man3/X509_verify_cert.3.html">X509_verify_cert(3)</a>, which performs this internally.</p>
 
 <p>NAME_CONSTRAINTS_check() enforces an implementation limit on the product of the certificate&#39;s name count and the constraint set&#39;s subtree count, to prevent computationally expensive matching on pathological input. If that limit is exceeded the function returns <b>X509_V_ERR_UNSPECIFIED</b> without performing any matching. The current limit is 2**20 (1,048,576) on the product of the name count (subject DN entries plus <b>subjectAltName</b> entries) and the subtree count (<b>permittedSubtrees</b> plus <b>excludedSubtrees</b>).</p>
 
@@ -133,7 +133,7 @@ int NAME_CONSTRAINTS_check_CN(const X509 *x, NAME_CONSTRAINTS *nc);</code></pre>
 
 <h1 id="SEE-ALSO">SEE ALSO</h1>
 
-<p><a href="../man3/X509_verify_cert.html">X509_verify_cert(3)</a>, <a href="../man3/X509_VERIFY_PARAM_set_flags.html">X509_VERIFY_PARAM_set_flags(3)</a></p>
+<p><a href="https://man7.org/linux/man-pages/man3/X509_verify_cert.3.html">X509_verify_cert(3)</a>, <a href="https://man7.org/linux/man-pages/man3/X509_VERIFY_PARAM_set_flags.3.html">X509_VERIFY_PARAM_set_flags(3)</a></p>
 
 <h1 id="HISTORY">HISTORY</h1>
 

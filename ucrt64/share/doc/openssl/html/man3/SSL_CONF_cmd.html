@@ -68,7 +68,7 @@ int SSL_CONF_cmd_value_type(SSL_CONF_CTX *ctx, const char *option);</code></pre>
 <dt id="comp"><b>-comp</b></dt>
 <dd>
 
-<p>Enables support for SSL/TLS compression, same as clearing <b>SSL_OP_NO_COMPRESSION</b>. This command was introduced in OpenSSL 1.1.0. As of OpenSSL 1.1.0, compression is off by default. TLS compression can only be used in security level 1 or lower. From OpenSSL 3.2.0 and above the default security level is 2, so this option will have no effect without also changing the security level. See <a href="../man3/SSL_CTX_set_security_level.html">SSL_CTX_set_security_level(3)</a>.</p>
+<p>Enables support for SSL/TLS compression, same as clearing <b>SSL_OP_NO_COMPRESSION</b>. This command was introduced in OpenSSL 1.1.0. As of OpenSSL 1.1.0, compression is off by default. TLS compression can only be used in security level 1 or lower. From OpenSSL 3.2.0 and above the default security level is 2, so this option will have no effect without also changing the security level. See <a href="https://man7.org/linux/man-pages/man3/SSL_CTX_set_security_level.3.html">SSL_CTX_set_security_level(3)</a>.</p>
 
 </dd>
 <dt id="no_ticket"><b>-no_ticket</b></dt>
@@ -162,7 +162,7 @@ int SSL_CONF_cmd_value_type(SSL_CONF_CTX *ctx, const char *option);</code></pre>
 
 <p>This sets the supported signature algorithms for (D)TLSv1.2 and (D)TLSv1.3. For clients this value is used directly for the supported signature algorithms extension. For servers it is used to determine which signature algorithms to support.</p>
 
-<p>The <b>algs</b> argument should be a colon separated list of signature algorithms in order of decreasing preference of the form <b>algorithm+hash</b> or <b>signature_scheme</b>. For the default providers shipped with OpenSSL, <b>algorithm</b> is one of <b>RSA</b>, <b>DSA</b> or <b>ECDSA</b> and <b>hash</b> is a supported algorithm OID short name such as <b>SHA1</b>, <b>SHA224</b>, <b>SHA256</b>, <b>SHA384</b> or <b>SHA512</b>. <b>signature_scheme</b> is one of the signature schemes defined in (D)TLSv1.3, specified using the IETF name, e.g., <b>ecdsa_secp256r1_sha256</b>, <b>ed25519</b>, or <b>rsa_pss_pss_sha256</b>. Additional providers may make available further algorithms via the TLS-SIGALG capability. Signature scheme names and public key algorithm names (but not the hash names) in the <b>algorithm+hash</b> form are case-insensitive. See <a href="../man7/provider-base.html">provider-base(7)</a>.</p>
+<p>The <b>algs</b> argument should be a colon separated list of signature algorithms in order of decreasing preference of the form <b>algorithm+hash</b> or <b>signature_scheme</b>. For the default providers shipped with OpenSSL, <b>algorithm</b> is one of <b>RSA</b>, <b>DSA</b> or <b>ECDSA</b> and <b>hash</b> is a supported algorithm OID short name such as <b>SHA1</b>, <b>SHA224</b>, <b>SHA256</b>, <b>SHA384</b> or <b>SHA512</b>. <b>signature_scheme</b> is one of the signature schemes defined in (D)TLSv1.3, specified using the IETF name, e.g., <b>ecdsa_secp256r1_sha256</b>, <b>ed25519</b>, or <b>rsa_pss_pss_sha256</b>. Additional providers may make available further algorithms via the TLS-SIGALG capability. Signature scheme names and public key algorithm names (but not the hash names) in the <b>algorithm+hash</b> form are case-insensitive. See <a href="https://man7.org/linux/man-pages/man7/provider-base.7.html">provider-base(7)</a>.</p>
 
 <p>If this option is not set then all signature algorithms supported by all activated providers are permissible.</p>
 
@@ -197,7 +197,7 @@ $ openssl list -tls1_3 -tls-groups</code></pre>
 
 <p>Further details regarding post-quantum algorithm considerations are documented in the HISTORY section below.</p>
 
-<p>An enriched alternative syntax, that enables clients to send multiple keyshares and allows servers to prioritise some groups over others, is described in <a href="../man3/SSL_CTX_set1_groups_list.html">SSL_CTX_set1_groups_list(3)</a>. Since (D)TLS 1.2 has neither keyshares nor a hello retry mechanism, with (D)TLS 1.2 the enriched syntax is ultimately equivalent to just a simple ordered list of groups, as with the simple form above.</p>
+<p>An enriched alternative syntax, that enables clients to send multiple keyshares and allows servers to prioritise some groups over others, is described in <a href="https://man7.org/linux/man-pages/man3/SSL_CTX_set1_groups_list.3.html">SSL_CTX_set1_groups_list(3)</a>. Since (D)TLS 1.2 has neither keyshares nor a hello retry mechanism, with (D)TLS 1.2 the enriched syntax is ultimately equivalent to just a simple ordered list of groups, as with the simple form above.</p>
 
 </dd>
 <dt id="curves-groups"><b>-curves</b> <i>groups</i></dt>
@@ -251,7 +251,7 @@ $ openssl list -tls1_3 -tls-groups</code></pre>
 <dt id="ciphersuites-1.3ciphers"><b>-ciphersuites</b> <i>1.3ciphers</i></dt>
 <dd>
 
-<p>Sets the available ciphersuites for (D)TLSv1.3 to value. This is a colon-separated list of (D)TLSv1.3 ciphersuite names in order of preference. This list will be combined any configured (D)TLSv1.2 and below ciphersuites. See <a href="../man1/openssl-ciphers.html">openssl-ciphers(1)</a> for more information.</p>
+<p>Sets the available ciphersuites for (D)TLSv1.3 to value. This is a colon-separated list of (D)TLSv1.3 ciphersuite names in order of preference. This list will be combined any configured (D)TLSv1.2 and below ciphersuites. See <a href="https://man7.org/linux/man-pages/man1/openssl-ciphers.1.html">openssl-ciphers(1)</a> for more information.</p>
 
 </dd>
 <dt id="min_protocol-minprot--max_protocol-maxprot"><b>-min_protocol</b> <i>minprot</i>, <b>-max_protocol</b> <i>maxprot</i></dt>
@@ -339,7 +339,7 @@ $ openssl list -tls1_3 -tls-groups</code></pre>
 <dt id="Ciphersuites"><b>Ciphersuites</b></dt>
 <dd>
 
-<p>Sets the available ciphersuites for (D)TLSv1.3 to <b>value</b>. This is a colon-separated list of (D)TLSv1.3 ciphersuite names in order of preference. This list will be combined any configured (D)TLSv1.2 and below ciphersuites. See <a href="../man1/openssl-ciphers.html">openssl-ciphers(1)</a> for more information.</p>
+<p>Sets the available ciphersuites for (D)TLSv1.3 to <b>value</b>. This is a colon-separated list of (D)TLSv1.3 ciphersuite names in order of preference. This list will be combined any configured (D)TLSv1.2 and below ciphersuites. See <a href="https://man7.org/linux/man-pages/man1/openssl-ciphers.1.html">openssl-ciphers(1)</a> for more information.</p>
 
 </dd>
 <dt id="Certificate"><b>Certificate</b></dt>
@@ -393,7 +393,7 @@ $ openssl list -tls1_3 -tls-groups</code></pre>
 
 <p>This sets the supported signature algorithms for (D)TLSv1.2 and (D)TLSv1.3. For clients this value is used directly for the supported signature algorithms extension. For servers it is used to determine which signature algorithms to support.</p>
 
-<p>The <b>value</b> argument should be a colon separated list of signature algorithms in order of decreasing preference of the form <b>algorithm+hash</b> or <b>signature_scheme</b>. For the default providers shipped with OpenSSL, <b>algorithm</b> is one of <b>RSA</b>, <b>DSA</b> or <b>ECDSA</b> and <b>hash</b> is a supported algorithm OID short name such as <b>SHA1</b>, <b>SHA224</b>, <b>SHA256</b>, <b>SHA384</b> or <b>SHA512</b>. <b>signature_scheme</b> is one of the signature schemes defined in (D)TLSv1.3, specified using the IANA name, e.g., <b>ecdsa_secp256r1_sha256</b>, <b>ed25519</b>, or <b>rsa_pss_pss_sha256</b>. Signature scheme names and public key algorithm names (but not the hash names) in the <b>algorithm+hash</b> form are case-insensitive. Additional providers may make available further signature schemes via the TLS_SIGALG capability. See <a href="../man7/provider-base.html">&quot;CAPABILITIES&quot; in provider-base(7)</a>.</p>
+<p>The <b>value</b> argument should be a colon separated list of signature algorithms in order of decreasing preference of the form <b>algorithm+hash</b> or <b>signature_scheme</b>. For the default providers shipped with OpenSSL, <b>algorithm</b> is one of <b>RSA</b>, <b>DSA</b> or <b>ECDSA</b> and <b>hash</b> is a supported algorithm OID short name such as <b>SHA1</b>, <b>SHA224</b>, <b>SHA256</b>, <b>SHA384</b> or <b>SHA512</b>. <b>signature_scheme</b> is one of the signature schemes defined in (D)TLSv1.3, specified using the IANA name, e.g., <b>ecdsa_secp256r1_sha256</b>, <b>ed25519</b>, or <b>rsa_pss_pss_sha256</b>. Signature scheme names and public key algorithm names (but not the hash names) in the <b>algorithm+hash</b> form are case-insensitive. Additional providers may make available further signature schemes via the TLS_SIGALG capability. See <a href="https://man7.org/linux/man-pages/man7/provider-base.7.html#CAPABILITIES">&quot;CAPABILITIES&quot; in provider-base(7)</a>.</p>
 
 <p>If this option is not set then all signature algorithms supported by all activated providers are permissible.</p>
 
@@ -420,7 +420,7 @@ $ openssl list -tls1_3 -tls-groups</code></pre>
 <pre><code>$ openssl list -tls1_2 -tls-groups
 $ openssl list -tls1_3 -tls-groups</code></pre>
 
-<p>An enriched alternative syntax, that enables clients to send multiple keyshares and allows servers to prioritise some groups over others, is described in <a href="../man3/SSL_CTX_set1_groups_list.html">SSL_CTX_set1_groups_list(3)</a>. Since (D)TLS 1.2 has neither keyshares nor a hello retry mechanism, with (D)TLS 1.2 the enriched syntax is ultimately equivalent to just a simple ordered list of groups, as with the simple form above.</p>
+<p>An enriched alternative syntax, that enables clients to send multiple keyshares and allows servers to prioritise some groups over others, is described in <a href="https://man7.org/linux/man-pages/man3/SSL_CTX_set1_groups_list.3.html">SSL_CTX_set1_groups_list(3)</a>. Since (D)TLS 1.2 has neither keyshares nor a hello retry mechanism, with (D)TLS 1.2 the enriched syntax is ultimately equivalent to just a simple ordered list of groups, as with the simple form above.</p>
 
 </dd>
 <dt id="Curves"><b>Curves</b></dt>
@@ -464,7 +464,7 @@ $ openssl list -tls1_3 -tls-groups</code></pre>
 <dt id="Options"><b>Options</b></dt>
 <dd>
 
-<p>The <b>value</b> argument is a comma separated list of various flags to set. If a flag string is preceded <b>-</b> it is disabled. See the <a href="../man3/SSL_CTX_set_options.html">SSL_CTX_set_options(3)</a> function for more details of individual options.</p>
+<p>The <b>value</b> argument is a comma separated list of various flags to set. If a flag string is preceded <b>-</b> it is disabled. See the <a href="https://man7.org/linux/man-pages/man3/SSL_CTX_set_options.3.html">SSL_CTX_set_options(3)</a> function for more details of individual options.</p>
 
 <p>Each option is listed below. Where an operation is enabled by default the <b>-flag</b> syntax is needed to disable it.</p>
 
@@ -660,7 +660,7 @@ SSL_CONF_cmd(ctx, &quot;MaxProtocol&quot;, &quot;TLSv1.2&quot;);</code></pre>
 
 <h1 id="SEE-ALSO">SEE ALSO</h1>
 
-<p><a href="../man7/ssl.html">ssl(7)</a>, <a href="../man3/SSL_CONF_CTX_new.html">SSL_CONF_CTX_new(3)</a>, <a href="../man3/SSL_CONF_CTX_set_flags.html">SSL_CONF_CTX_set_flags(3)</a>, <a href="../man3/SSL_CONF_CTX_set1_prefix.html">SSL_CONF_CTX_set1_prefix(3)</a>, <a href="../man3/SSL_CONF_CTX_set_ssl_ctx.html">SSL_CONF_CTX_set_ssl_ctx(3)</a>, <a href="../man3/SSL_CONF_cmd_argv.html">SSL_CONF_cmd_argv(3)</a>, <a href="../man3/SSL_CTX_set_options.html">SSL_CTX_set_options(3)</a></p>
+<p><a href="https://man7.org/linux/man-pages/man7/ssl.7.html">ssl(7)</a>, <a href="https://man7.org/linux/man-pages/man3/SSL_CONF_CTX_new.3.html">SSL_CONF_CTX_new(3)</a>, <a href="https://man7.org/linux/man-pages/man3/SSL_CONF_CTX_set_flags.3.html">SSL_CONF_CTX_set_flags(3)</a>, <a href="https://man7.org/linux/man-pages/man3/SSL_CONF_CTX_set1_prefix.3.html">SSL_CONF_CTX_set1_prefix(3)</a>, <a href="https://man7.org/linux/man-pages/man3/SSL_CONF_CTX_set_ssl_ctx.3.html">SSL_CONF_CTX_set_ssl_ctx(3)</a>, <a href="https://man7.org/linux/man-pages/man3/SSL_CONF_cmd_argv.3.html">SSL_CONF_cmd_argv(3)</a>, <a href="https://man7.org/linux/man-pages/man3/SSL_CTX_set_options.3.html">SSL_CTX_set_options(3)</a></p>
 
 <h1 id="HISTORY">HISTORY</h1>
 
