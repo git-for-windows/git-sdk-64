@@ -489,13 +489,14 @@ a fatal error otherwise.</p>
 <dl>
 <dt class="hdlist1">--parseopt</dt>
 <dd>
-<p>Use <em>git rev-parse</em> in option parsing mode (see PARSEOPT section below).
+<p>Use <em>git rev-parse</em> in option parsing mode
+(see <a href="#PARSEOPT">PARSEOPT</a> section below).
 The command in this mode can be used outside a repository or
 a working tree controlled by a repository.</p>
 </dd>
 <dt class="hdlist1">--sq-quote</dt>
 <dd>
-<p>Use <em>git rev-parse</em> in shell quoting mode (see SQ-QUOTE
+<p>Use <em>git rev-parse</em> in shell quoting mode (see <a href="#SQ_QUOTE">SQ-QUOTE</a>
 section below). In contrast to the <code>--sq</code> option below, this
 mode only does quoting. Nothing else is done to command input.
 The command in this mode can be used outside a repository or
@@ -864,9 +865,19 @@ multiple algorithms may be printed, space-separated. If <code>compat</code> is
 requested and no compatibility algorithm is enabled, prints an empty line. If
 not specified, the default is "storage".</p>
 </dd>
-<dt class="hdlist1">--show-ref-format</dt>
+<dt class="hdlist1">--show-ref-storage-format</dt>
 <dd>
 <p>Show the reference storage format used for the repository.</p>
+</dd>
+<dt class="hdlist1">--show-ref-format</dt>
+<dd>
+<p>Deprecated alias of <code>--show-ref-storage-format</code>.</p>
+</dd>
+<dt class="hdlist1">--show-object-storage-format</dt>
+<dd>
+<p>Show the object storage format used for the repository. Prints the
+value of <code>extensions.objectStorage</code>, or <code>files</code> when the extension is
+not set.</p>
 </dd>
 </dl>
 </div>
@@ -897,7 +908,7 @@ not specified, the default is "storage".</p>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_specifying_revisions">SPECIFYING REVISIONS</h2>
+<h2 id="SPECIFYING_REVISIONS">SPECIFYING REVISIONS</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>A revision parameter <em>&lt;rev&gt;</em> typically, but not necessarily, names a
@@ -1072,7 +1083,7 @@ before the current one.</p>
 <code>branch.</code><em>&lt;name&gt;</em><code>.remote</code>). B@{u} refers to the remote-tracking branch for
 the branch X taken from remote R, typically found at <code>refs/remotes/R/X</code>.</p>
 </dd>
-<dt class="hdlist1"><em>[&lt;branchname&gt;]@{push}</em>, e.g. <em>master@{push}</em>, <em>@{push}</em></dt>
+<dt class="hdlist1"><em>[&lt;branchname&gt;]@{push}</em>, e.g. <em>master@{push}</em>, <em>@{p}</em></dt>
 <dd>
 <p>The suffix <em>@{push}</em> reports the branch "where we would push to" if
 <code>git</code> <code>push</code> were run while <code>branchname</code> was checked out (or the current
@@ -1282,11 +1293,12 @@ its ancestors).</p>
 <dl>
 <dt class="hdlist1">The <em>..</em> (two-dot) Range Notation</dt>
 <dd>
-<p>The <em>^r1 r2</em> set operation appears so often that there is a shorthand
-for it.  When you have two commits <em>r1</em> and <em>r2</em> (named according
-to the syntax explained in SPECIFYING REVISIONS above), you can ask
-for commits that are reachable from r2 excluding those that are reachable
-from r1 by <em>^r1 r2</em> and it can be written as <em>r1..r2</em>.</p>
+<p> The <em>^r1 r2</em> set operation appears so often that there is a shorthand
+ for it.  When you have two commits <em>r1</em> and <em>r2</em> (named according
+ to the syntax explained in
+<a href="#SPECIFYING_REVISIONS">SPECIFYING REVISIONS</a> above), you can ask
+ for commits that are reachable from r2 excluding those that are reachable
+ from r1 by <em>^r1 r2</em> and it can be written as <em>r1..r2</em>.</p>
 </dd>
 <dt class="hdlist1">The <em>...</em> (three-dot) Symmetric Difference Notation</dt>
 <dd>
@@ -1444,7 +1456,7 @@ spelt out:</p>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_parseopt">PARSEOPT</h2>
+<h2 id="PARSEOPT">PARSEOPT</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>In <code>--parseopt</code> mode, <em>git rev-parse</em> helps massaging options to bring to shell
@@ -1578,7 +1590,7 @@ An option group Header
 </div>
 </div>
 <div class="sect1">
-<h2 id="_sq_quote">SQ-QUOTE</h2>
+<h2 id="SQ_QUOTE">SQ-QUOTE</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>In <code>--sq-quote</code> mode, <em>git rev-parse</em> echoes on the standard output a
@@ -1659,7 +1671,7 @@ $ sh your-git-script.sh "a b'c"</pre>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-11-30 16:54:08 UTC
+Last updated 2026-12-03 15:19:50 UTC
 </div>
 </div>
 </body>

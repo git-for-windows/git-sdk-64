@@ -500,8 +500,8 @@ at the same commit as the current branch.</p>
 <div class="paragraph">
 <p>If a working tree is deleted without using <code>git</code> <code>worktree</code> <code>remove</code>, then
 its associated administrative files, which reside in the repository
-(see "DETAILS" below), will eventually be removed automatically (see
-<code>gc.worktreePruneExpire</code> in <a href="git-config.html">git-config(1)</a>), or you can run
+(see <a href="#DETAILS">"DETAILS"</a> below), will eventually be removed automatically
+(see <code>gc.worktreePruneExpire</code> in <a href="git-config.html">git-config(1)</a>), or you can run
 <code>git</code> <code>worktree</code> <code>prune</code> in the main or any linked worktree to clean up any
 stale administrative files.</p>
 </div>
@@ -804,11 +804,25 @@ which is different for each worktree. This section is about the sharing
 rules and how to access refs of one worktree from another.</p>
 </div>
 <div class="paragraph">
-<p>In general, all pseudo refs are per-worktree and all refs starting with
-<code>refs/</code> are shared. Pseudo refs are ones like <code>HEAD</code> which are directly
-under <code>$GIT_DIR</code> instead of inside <code>$GIT_DIR/refs</code>. There are exceptions,
-however: refs inside <code>refs/bisect</code>, <code>refs/worktree</code> and <code>refs/rewritten</code> are
-not shared.</p>
+<p>In general, all root refs and pseudorefs are per-worktree and all refs
+starting with <code>refs/</code> are shared, except for refs with the following prefixes:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>refs/bisect/</code></p>
+</li>
+<li>
+<p><code>refs/rewritten/</code></p>
+</li>
+<li>
+<p><code>refs/worktree/</code></p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>This list will not be extended in future. Any new per-worktree refs shall be
+created under <code>refs/worktree/</code>.</p>
 </div>
 <div class="paragraph">
 <p>Refs that are per-worktree can still be accessed from another worktree via
@@ -883,7 +897,7 @@ always use sparse checkout for all worktrees.</p>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_details">DETAILS</h2>
+<h2 id="DETAILS">DETAILS</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>Each linked worktree has a private sub-directory in the repository&#8217;s
@@ -1147,7 +1161,7 @@ checkouts of a superproject.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-11-30 16:54:08 UTC
+Last updated 2026-12-03 15:19:50 UTC
 </div>
 </div>
 </body>

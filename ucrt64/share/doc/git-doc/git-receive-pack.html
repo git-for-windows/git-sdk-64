@@ -767,6 +767,32 @@ exec git update-server-info</pre>
 </div>
 </div>
 <div class="sect1">
+<h2 id="_proc_receive_hook">PROC-RECEIVE HOOK</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>This hook is invoked by <a href="git-receive-pack.html">git-receive-pack(1)</a>.  If the server has
+set the multi-valued config variable <code>receive.procReceiveRefs</code>, and the
+commands sent to <em>receive-pack</em> have matching reference names, these
+commands will be executed by this hook, instead of by the internal
+<code>execute_commands</code>() function.  This hook is responsible for updating
+the relevant references and reporting the results back to <em>receive-pack</em>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_receive_report_hook">RECEIVE-REPORT HOOK</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>This hook is invoked by <em>git-receive-pack</em> after all the ref updates
+have been applied but before the report is sent to the client. The hook
+receives the complete report in pkt-line format on stdin and its stdout
+replaces the report sent to the client, which allows the hook to rewrite
+the outcomes or abort the push completely. See <a href="githooks.html">githooks(5)</a> for
+the full protocol description.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
 <h2 id="_quarantine_environment">QUARANTINE ENVIRONMENT</h2>
 <div class="sectionbody">
 <div class="paragraph">
@@ -822,7 +848,7 @@ from within <code>pre-receive</code> are automatically rejected.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-11-30 16:54:08 UTC
+Last updated 2026-12-03 15:19:50 UTC
 </div>
 </div>
 </body>

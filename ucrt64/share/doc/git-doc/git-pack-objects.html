@@ -582,7 +582,9 @@ included packs, and (2) not found in any excluded packs.</p>
 <div class="paragraph">
 <p>This mode is useful, for example, to resurrect once-unreachable
 objects found in cruft packs to generate packs which are closed under
-reachability up to the boundary set by the excluded packs.</p>
+reachability up to the boundary set by the excluded packs.
+Trees and tags in included or ! packs are followed even when no
+commit reaches them, as are loose trees and tags with <code>--unpacked</code>.</p>
 </div>
 <div class="paragraph">
 <p>Incompatible with <code>--revs</code>, or options that imply <code>--revs</code> (such as
@@ -876,8 +878,8 @@ removed). This implies <code>--revs</code>.</p>
 </dd>
 <dt class="hdlist1">--delta-islands</dt>
 <dd>
-<p>Restrict delta matches based on "islands". See DELTA ISLANDS
-below.</p>
+<p>Restrict delta matches based on "islands".
+See <a href="#DELTA_ISLANDS">DELTA ISLANDS</a> below.</p>
 </dd>
 <dt class="hdlist1">--name-hash-version=&lt;n&gt;</dt>
 <dd>
@@ -933,7 +935,7 @@ request. The <code>--path-walk</code> option supports the <code>--filter=</code>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_delta_islands">DELTA ISLANDS</h2>
+<h2 id="DELTA_ISLANDS">DELTA ISLANDS</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>When possible, <code>pack-objects</code> tries to reuse existing on-disk deltas to
@@ -1075,7 +1077,7 @@ attribute <code>delta</code> set to false.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-11-30 16:54:08 UTC
+Last updated 2026-12-03 15:19:50 UTC
 </div>
 </div>
 </body>

@@ -535,7 +535,15 @@ untrusted .<code>git</code> directories).</p>
 <code>GIT_NO_LAZY_FETCH</code> variable to <code>1</code>. If you want to override it
 (because you are fetching from a partial clone, and you are sure
 you trust it), you can explicitly set <code>GIT_NO_LAZY_FETCH</code> to
-<code>0</code>.</p>
+<code>0</code>. As it is an environment variable, it is also inherited by child
+processes, including any <code>upload-pack</code> run to lazily fetch from a
+promisor remote on the same machine.</p>
+</div>
+<div class="paragraph">
+<p>Instead of setting <code>GIT_NO_LAZY_FETCH</code> to <code>0</code> in the environment, a
+server operator can allow lazy fetching on a per-repository basis by
+listing trusted repositories in the <code>uploadpack.lazyFetchTrusted</code>
+configuration variable. See <a href="git-config.html">git-config(1)</a>.</p>
 </div>
 </dd>
 </dl>
@@ -583,7 +591,7 @@ systems you can run:</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-11-30 16:54:08 UTC
+Last updated 2026-12-03 15:19:50 UTC
 </div>
 </div>
 </body>

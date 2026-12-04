@@ -784,6 +784,16 @@ that are still in flight may have unexpected interactions with what
 you are trying to do in your topic.</p>
 </div>
 <div class="paragraph">
+<p>A bugfix patch should include tests in test_expect_success() blocks that
+demonstrate the breakage when the code change that implements the fix is
+omitted.  Submit tests as <code>test_expect_success</code> in the same commit as
+your code change that fixes the bug.  A separate commit that only changes
+<code>test_expect_failure</code> to <code>test_expect_success</code> can leave the behavior
+being tested out of the diff context, making the fix harder to review.
+Reviewers who want to verify that your test reproduces the bug can
+temporarily undo the code changes while keeping the test.</p>
+</div>
+<div class="paragraph">
 <p>Pushing to a fork of <a href="https://github.com/git/git" class="bare">https://github.com/git/git</a> will use their CI
 integration to test your changes on Linux, Mac and Windows. See the
 <a href="#GHCI">GitHub CI</a> section for details.</p>
@@ -1811,7 +1821,7 @@ this problem around.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-11-30 16:54:08 UTC
+Last updated 2026-12-03 15:19:50 UTC
 </div>
 </div>
 </body>

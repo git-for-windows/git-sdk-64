@@ -454,7 +454,7 @@ pre>code {
 <div class="verseblock">
 <pre class="content"><code>git</code> <code>init</code> [<code>-q</code> | <code>--quiet</code>] [<code>--bare</code>] [<code>--template=</code><em>&lt;template-directory&gt;</em>]
 	 [<code>--separate-git-dir</code> <em>&lt;git-dir&gt;</em>] [<code>--object-format=</code><em>&lt;format&gt;</em>]
-	 [<code>--ref-format=</code><em>&lt;format&gt;</em>]
+	 [<code>--ref-storage-format=</code><em>&lt;format&gt;</em>] [<code>--object-storage-format=</code><em>&lt;format&gt;</em>]
 	 [<code>-b</code> <em>&lt;branch-name&gt;</em> | <code>--initial-branch=</code><em>&lt;branch-name&gt;</em>]
 	 [<code>--shared</code>[<code>=</code><em>&lt;permissions&gt;</em>]] [<em>&lt;directory&gt;</em>]</pre>
 </div>
@@ -524,9 +524,12 @@ without data loss.</p>
 </div>
 <div class="dlist">
 <dl>
-<dt class="hdlist1"><code>--ref-format=</code><em>&lt;format&gt;</em></dt>
+<dt class="hdlist1"><code>--ref-storage-format=</code><em>&lt;format&gt;</em></dt>
 <dd>
-<p>Specify the given ref storage <em>&lt;format&gt;</em> for the repository. The valid values are:</p>
+<p>Specify the given ref storage <em>&lt;format&gt;</em> for the repository. Backends that
+require additional configuration accept a payload in the form
+<em>&lt;format&gt;</em><code>://</code><em>&lt;payload&gt;</em>, for example a connection string identifying the
+database that shall store the references. The valid values are:</p>
 <div class="dlist">
 <dl>
 <dt class="hdlist1"><code>files</code></dt>
@@ -537,6 +540,31 @@ This is the default.</p>
 <dt class="hdlist1"><code>reftable</code></dt>
 <dd>
 <p>for the reftable format.</p>
+</dd>
+</dl>
+</div>
+</dd>
+<dt class="hdlist1"><code>--ref-format=</code><em>&lt;format&gt;</em></dt>
+<dd>
+<p>Deprecated alias of <code>--ref-storage-format=</code><em>&lt;format&gt;</em>.</p>
+</dd>
+<dt class="hdlist1"><code>--object-storage-format=</code><em>&lt;format&gt;</em></dt>
+<dd>
+<p>Specify the given object storage <em>&lt;format&gt;</em> for the repository. Backends that
+require additional configuration accept a payload in the form
+<em>&lt;format&gt;</em><code>://</code><em>&lt;payload&gt;</em>, for example a path or a connection string identifying
+the database that shall store the objects. The valid values are:</p>
+<div class="dlist">
+<dl>
+<dt class="hdlist1"><code>files</code>[<code>://</code><em>&lt;path&gt;</em>]</dt>
+<dd>
+<p>for loose objects and packfiles. This is the default.</p>
+<div class="paragraph">
+<p>The optional payload can be passed to specify an alternative filesystem path
+where the objects will be stored. Relative paths are resolved relative to the
+<code>$GIT_COMMON_DIR</code>. Defaults to <code>$GIT_COMMON_DIR/objects</code> when no payload is
+provided. The payload is ignored when <code>GIT_OBJECT_DIRECTORY</code> is set.</p>
+</div>
 </dd>
 </dl>
 </div>
@@ -730,12 +758,23 @@ a new repository.</p>
 and the <code>GIT_DEFAULT_HASH</code> environment variable take precedence over
 this config.</p>
 </dd>
-<dt class="hdlist1"><code>init.defaultRefFormat</code></dt>
+<dt class="hdlist1"><code>init.defaultRefStorageFormat</code></dt>
 <dd>
 <p>Allows overriding the default ref storage format for new repositories.
-See <code>--ref-format=</code> in <a href="git-init.html">git-init(1)</a>. Both the command line
-option and the <code>GIT_DEFAULT_REF_FORMAT</code> environment variable take
+See <code>--ref-storage-format=</code> in <a href="git-init.html">git-init(1)</a>. Both the command line
+option and the <code>GIT_DEFAULT_REF_STORAGE_FORMAT</code> environment variable take
 precedence over this config.</p>
+</dd>
+<dt class="hdlist1"><code>init.defaultRefFormat</code></dt>
+<dd>
+<p>Deprecated alias of <code>init.defaultRefStorageFormat</code>.</p>
+</dd>
+<dt class="hdlist1"><code>init.defaultObjectStorageFormat</code></dt>
+<dd>
+<p>Allows overriding the default object storage format for new
+repositories. See <code>--object-storage-format=</code> in <a href="git-init.html">git-init(1)</a>.
+Both the command line option and the <code>GIT_DEFAULT_OBJECT_STORAGE_FORMAT</code>
+environment variable take precedence over this config.</p>
 </dd>
 <dt class="hdlist1">init.defaultSubmodulePathConfig</dt>
 <dd>
@@ -759,7 +798,7 @@ extension. Defaults to <code>false</code> when unset.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-11-30 16:54:08 UTC
+Last updated 2026-12-03 15:19:50 UTC
 </div>
 </div>
 </body>

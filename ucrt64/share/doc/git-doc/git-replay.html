@@ -466,7 +466,7 @@ the working tree and the index untouched. By default, updates the
 relevant references using an atomic transaction (all refs update or
 none). Use <code>--ref-action=print</code> to avoid automatic ref updates and
 instead get update commands that can be piped to <code>git</code> <code>update-ref</code> <code>--stdin</code>
-(see the <a href="#output">OUTPUT</a> section below).</p>
+(see the <a href="#OUTPUT">OUTPUT</a> section below).</p>
 </div>
 <div class="paragraph">
 <p>THIS COMMAND IS EXPERIMENTAL. THE BEHAVIOR MAY CHANGE.</p>
@@ -844,9 +844,13 @@ command line as <em>&lt;commit&gt;</em>.</p>
 <p>Pretend as if all objects mentioned as ref tips of alternate
 repositories were listed on the command line. An alternate
 repository is any repository whose object directory is specified
-in <code>objects/info/alternates</code>.  The set of included objects may
-be modified by <code>core.alternateRefsCommand</code>, etc. See
-<a href="git-config.html">git-config(1)</a>.</p>
+in <code>objects/info/alternates</code>.  The refs of shallow and grafted
+alternate repositories are ignored, as the history behind them
+may be missing.  The repository&#8217;s own object directory does not
+count, even when it is passed in as an alternate, as happens
+inside the object quarantine of	<a href="git-receive-pack.html">git-receive-pack(1)</a>.
+The set of included objects may be modified by
+<code>core.alternateRefsCommand</code>, etc. See <a href="git-config.html">git-config(1)</a>.</p>
 </dd>
 <dt class="hdlist1"><code>--single-worktree</code></dt>
 <dd>
@@ -973,8 +977,8 @@ See also <a href="git-reflog.html">git-reflog(1)</a>.</p>
 <dt class="hdlist1"><code>--merge</code></dt>
 <dd>
 <p>Show commits touching conflicted paths in the range <code>HEAD</code><code>...</code><em>&lt;other&gt;</em>,
-where <em>&lt;other&gt;</em> is the first existing pseudoref in <code>MERGE_HEAD</code>,
-<code>CHERRY_PICK_HEAD</code>, <code>REVERT_HEAD</code> or <code>REBASE_HEAD</code>. Only works
+where <em>&lt;other&gt;</em> is the first one of <code>MERGE_HEAD</code>, <code>CHERRY_PICK_HEAD</code>,
+<code>REVERT_HEAD</code> or <code>REBASE_HEAD</code> that exists. Only works
 when the index has unmerged entries. This option can be used to show
 relevant commits when resolving conflicts from a 3-way merge.</p>
 </dd>
@@ -1621,7 +1625,7 @@ Cannot be combined with <code>--graph</code>.</p>
 </div>
 </div>
 <div class="sect1">
-<h2 id="output">OUTPUT</h2>
+<h2 id="OUTPUT">OUTPUT</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>By default, or with <code>--ref-action=update</code>, this command produces no output on
@@ -1815,7 +1819,7 @@ The value can be:</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-11-30 16:54:08 UTC
+Last updated 2026-12-03 15:19:50 UTC
 </div>
 </div>
 </body>

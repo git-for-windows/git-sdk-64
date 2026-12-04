@@ -487,7 +487,7 @@ subcommands are available to perform operations on the submodules.</p>
 </div>
 <div class="dlist">
 <dl>
-<dt class="hdlist1"><code>add</code> [<code>-b</code> <em>&lt;branch&gt;</em>] [<code>-f</code> | <code>--force</code>] [<code>--name</code> <em>&lt;name&gt;</em>] [<code>--reference</code> <em>&lt;repository&gt;</em>] [<code>--ref-format</code> <em>&lt;format&gt;</em>] [<code>--depth</code> <em>&lt;depth&gt;</em>] [<code>--</code>] <em>&lt;repository&gt;</em> [<em>&lt;path&gt;</em>]</dt>
+<dt class="hdlist1"><code>add</code> [<code>-b</code> <em>&lt;branch&gt;</em>] [<code>-f</code> | <code>--force</code>] [<code>--name</code> <em>&lt;name&gt;</em>] [<code>--reference</code> <em>&lt;repository&gt;</em>] [<code>--ref-storage-format</code> <em>&lt;format&gt;</em>] [<code>--object-storage-format</code> <em>&lt;format&gt;</em>] [<code>--depth</code> <em>&lt;depth&gt;</em>] [<code>--</code>] <em>&lt;repository&gt;</em> [<em>&lt;path&gt;</em>]</dt>
 <dd>
 <p>Add the given repository as a submodule at the given path
 to the changeset to be committed next to the current
@@ -530,8 +530,13 @@ git-submodule will correctly locate the submodule using the relative
 URL in .<code>gitmodules</code>.</p>
 </div>
 <div class="paragraph">
-<p>If <code>--ref-format</code> <em>&lt;format&gt;</em>  is specified, the ref storage format of newly
-cloned submodules will be set accordingly.</p>
+<p>If <code>--ref-storage-format</code> <em>&lt;format&gt;</em> or its deprecated alias <code>--ref-format</code>
+<em>&lt;format&gt;</em> is specified, the ref storage format of the newly cloned submodules
+will be set accordingly.</p>
+</div>
+<div class="paragraph">
+<p>If <code>--object-storage-format</code> <em>&lt;format&gt;</em> is specified, the object storage format
+of the newly cloned submodules will be set accordingly.</p>
 </div>
 </dd>
 <dt class="hdlist1"><code>status</code> [<code>--cached</code>] [<code>--recursive</code>] [<code>--</code>] [<em>&lt;path&gt;</em>...]</dt>
@@ -611,7 +616,7 @@ that use <a href="git-rm.html">git-rm(1)</a> instead. See <a href="gitsubmodules
 options.</p>
 </div>
 </dd>
-<dt class="hdlist1"><code>update</code> [<code>--init</code>] [<code>--remote</code>] [<code>-N</code> | <code>--no-fetch</code>] [<code>--</code>[<code>no-</code>]<code>recommend-shallow</code>] [<code>-f</code> | <code>--force</code>] [<code>--checkout</code> | <code>--rebase</code> | <code>--merge</code>] [<code>--reference=</code><em>&lt;repository&gt;</em>] [<code>--ref-format=</code><em>&lt;format&gt;</em>] [<code>--depth=</code><em>&lt;depth&gt;</em>] [<code>--recursive</code>] [<code>--jobs</code> <em>&lt;n&gt;</em>] [<code>--</code>[<code>no-</code>]<code>single-branch</code>] [<code>--filter=</code><em>&lt;filter-spec&gt;</em>] [<code>--</code>] [<em>&lt;path&gt;</em>...]</dt>
+<dt class="hdlist1"><code>update</code> [<code>--init</code>] [<code>--remote</code>] [<code>-N</code> | <code>--no-fetch</code>] [<code>--</code>[<code>no-</code>]<code>recommend-shallow</code>] [<code>-f</code> | <code>--force</code>] [<code>--checkout</code> | <code>--rebase</code> | <code>--merge</code>] [<code>--reference=</code><em>&lt;repository&gt;</em>] [<code>--ref-storage-format=</code><em>&lt;format&gt;</em>] [<code>--object-storage-format=</code><em>&lt;format&gt;</em>] [<code>--depth=</code><em>&lt;depth&gt;</em>] [<code>--recursive</code>] [<code>--jobs</code> <em>&lt;n&gt;</em>] [<code>--</code>[<code>no-</code>]<code>single-branch</code>] [<code>--filter=</code><em>&lt;filter-spec&gt;</em>] [<code>--</code>] [<em>&lt;path&gt;</em>...]</dt>
 <dd>
 <div class="openblock">
 <div class="content">
@@ -685,8 +690,13 @@ submodule with the <code>--init</code> option.</p>
 registered submodules, and update any nested submodules within.</p>
 </div>
 <div class="paragraph">
-<p>If <code>--ref-format</code> <em>&lt;format&gt;</em>  is specified, the ref storage format of newly
-cloned submodules will be set accordingly.</p>
+<p>If <code>--ref-storage-format</code> <em>&lt;format&gt;</em> or its deprecated alias <code>--ref-format</code>
+<em>&lt;format&gt;</em> is specified, the ref storage format of the newly cloned submodules
+will be set accordingly.</p>
+</div>
+<div class="paragraph">
+<p>If <code>--object-storage-format</code> <em>&lt;format&gt;</em> is specified, the object storage format
+of the newly cloned submodules will be set accordingly.</p>
 </div>
 <div class="paragraph">
 <p>If <code>--filter</code> <em>&lt;filter-spec&gt;</em> is specified, the given partial clone filter will be
@@ -1103,7 +1113,7 @@ for details.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-11-30 16:54:08 UTC
+Last updated 2026-12-03 15:19:50 UTC
 </div>
 </div>
 </body>

@@ -452,8 +452,9 @@ pre>code {
 <h2 id="_synopsis">SYNOPSIS</h2>
 <div class="sectionbody">
 <div class="verseblock">
-<pre class="content"><code>git</code> <code>refs</code> <code>migrate</code> <code>--ref-format=</code><em>&lt;format&gt;</em> [<code>--no-reflog</code>] [<code>--dry-run</code>]
+<pre class="content"><code>git</code> <code>refs</code> <code>migrate</code> <code>--ref-storage-format=</code><em>&lt;format&gt;</em> [<code>--no-reflog</code>] [<code>--dry-run</code>]
 <code>git</code> <code>refs</code> <code>verify</code> [<code>--strict</code>] [<code>--verbose</code>]
+<code>git</code> <code>refs</code> <code>optimize</code> [<code>--all</code>] [<code>--no-prune</code>] [<code>--auto</code>] [<code>--include</code> <em>&lt;pattern&gt;</em>] [<code>--exclude</code> <em>&lt;pattern&gt;</em>]
 <code>git</code> <code>refs</code> <code>list</code> [<code>--count=</code><em>&lt;count&gt;</em>] [<code>--shell</code>|<code>--perl</code>|<code>--python</code>|<code>--tcl</code>]
 		   [(<code>--sort=</code><em>&lt;key&gt;</em>)&#8230;&#8203;] [<code>--format=</code><em>&lt;format&gt;</em>]
 		   [<code>--include-root-refs</code>] [<code>--points-at=</code><em>&lt;object&gt;</em>]
@@ -462,7 +463,6 @@ pre>code {
 		   [(<code>--exclude=</code><em>&lt;pattern&gt;</em>)&#8230;&#8203;] [<code>--start-after=</code><em>&lt;marker&gt;</em>]
 		   [ <code>--stdin</code> | (<em>&lt;pattern&gt;</em><code>...</code>)]
 <code>git</code> <code>refs</code> <code>exists</code> <em>&lt;ref&gt;</em>
-<code>git</code> <code>refs</code> <code>optimize</code> [<code>--all</code>] [<code>--no-prune</code>] [<code>--auto</code>] [<code>--include</code> <em>&lt;pattern&gt;</em>] [<code>--exclude</code> <em>&lt;pattern&gt;</em>]
 <code>git</code> <code>refs</code> <code>create</code> [<code>--message=</code><em>&lt;reason&gt;</em>] [<code>--no-deref</code>] [<code>--create-reflog</code>] <em>&lt;ref&gt;</em> <em>&lt;new-value&gt;</em>
 <code>git</code> <code>refs</code> <code>delete</code> [<code>--message=</code><em>&lt;reason&gt;</em>] [<code>--no-deref</code>] <em>&lt;ref&gt;</em> [<em>&lt;old-value&gt;</em>]
 <code>git</code> <code>refs</code> <code>update</code> [<code>--message=</code><em>&lt;reason&gt;</em>] [<code>--no-deref</code>] [<code>--create-reflog</code>] <em>&lt;ref&gt;</em> <em>&lt;new-value&gt;</em> [<em>&lt;old-value&gt;</em>]
@@ -579,9 +579,9 @@ well-formed name (see <a href="git-check-ref-format.html">git-check-ref-format(1
 </div>
 <div class="dlist">
 <dl>
-<dt class="hdlist1"><code>--ref-format=</code><em>&lt;format&gt;</em></dt>
+<dt class="hdlist1"><code>--ref-storage-format=</code><em>&lt;format&gt;</em></dt>
 <dd>
-<p>The ref format to migrate the ref store to. Can be one of:</p>
+<p>The ref storage format to migrate the ref store to. Can be one of:</p>
 <div class="dlist">
 <dl>
 <dt class="hdlist1"><code>files</code></dt>
@@ -595,6 +595,10 @@ This is the default.</p>
 </dd>
 </dl>
 </div>
+</dd>
+<dt class="hdlist1"><code>--ref-format=</code><em>&lt;format&gt;</em></dt>
+<dd>
+<p>Deprecated alias of <code>--ref-storage-format=</code><em>&lt;format&gt;</em>.</p>
 </dd>
 <dt class="hdlist1"><code>--dry-run</code></dt>
 <dd>
@@ -729,7 +733,7 @@ using the same rules as <em>&lt;pattern&gt;</em> above.</p>
 </dd>
 <dt class="hdlist1"><code>--include-root-refs</code></dt>
 <dd>
-<p>List root refs (<code>HEAD</code> and pseudorefs) apart from regular refs.</p>
+<p>Also list root refs, such as <code>HEAD</code> or <code>ORIG_HEAD</code>.</p>
 </dd>
 <dt class="hdlist1"><code>--start-after=</code><em>&lt;marker&gt;</em></dt>
 <dd>
@@ -846,7 +850,7 @@ symbolic ref.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-11-30 16:54:08 UTC
+Last updated 2026-12-03 15:19:50 UTC
 </div>
 </div>
 </body>

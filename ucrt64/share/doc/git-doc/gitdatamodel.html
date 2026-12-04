@@ -449,14 +449,6 @@ pre>code {
 </div>
 <div id="content">
 <div class="sect1">
-<h2 id="_synopsis">SYNOPSIS</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>gitdatamodel</p>
-</div>
-</div>
-</div>
-<div class="sect1">
 <h2 id="_description">DESCRIPTION</h2>
 <div class="sectionbody">
 <div class="paragraph">
@@ -826,19 +818,41 @@ default branch. This is the branch that <code>git</code> <code>clone</code> chec
 </div>
 <div id="other-refs" class="dlist">
 <dl>
-<dt class="hdlist1">Other references</dt>
+<dt class="hdlist1">other references</dt>
 <dd>
 <p>Git tools may create references anywhere under <code>refs/</code>.
 For example, <a href="git-stash.html">git-stash(1)</a>, <a href="git-bisect.html">git-bisect(1)</a>,
 and <a href="git-notes.html">git-notes(1)</a> all create their own references
 in <code>refs/stash</code>, <code>refs/bisect</code>, etc.
 Third-party Git tools may also create their own references.</p>
-<div class="paragraph">
-<p>Git may also create references other than <code>HEAD</code> at the base of the
-hierarchy, like <code>ORIG_HEAD</code>.</p>
-</div>
 </dd>
 </dl>
+</div>
+<div id="root-refs" class="dlist">
+<dl>
+<dt class="hdlist1">root refs</dt>
+<dd>
+<p>Git may create references other than <code>HEAD</code> at the root of the hierarchy,
+for example <code>ORIG_HEAD</code> or <code>REBASE_HEAD</code>. Their names must follow
+special rules.</p>
+</dd>
+</dl>
+</div>
+<div id="pseudorefs" class="dlist">
+<dl>
+<dt class="hdlist1">pseudorefs</dt>
+<dd>
+<p><a href="git-fetch.html">git-fetch(1)</a>, <a href="git-merge.html">git-merge(1)</a> and <a href="git-pull.html">git-pull(1)</a>
+create the pseudorefs <code>FETCH_HEAD</code> and <code>MERGE_HEAD</code>.
+They are not references as such, because they are not stored by the
+ref backend, but they can nevertheless be used to refer to objects in
+commands such as <a href="git-log.html">git-log(1)</a> and <a href="git-diff.html">git-diff(1)</a>.</p>
+</dd>
+</dl>
+</div>
+<div class="paragraph">
+<p>See <a href="gitglossary.html">gitglossary(7)</a> for the root ref naming rules and further details
+on pseudorefs.</p>
 </div>
 <div class="admonitionblock note">
 <table>
@@ -991,7 +1005,7 @@ For example, here&#8217;s the reflog for a <code>main</code> branch which has ch
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-11-30 16:54:08 UTC
+Last updated 2026-12-03 15:19:50 UTC
 </div>
 </div>
 </body>

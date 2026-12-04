@@ -523,10 +523,13 @@ each commit introduces are shown.</p>
 <div class="sectionbody">
 <div class="dlist">
 <dl>
-<dt class="hdlist1"><code>--follow</code></dt>
+<dt class="hdlist1"><code>--follow</code>[<code>=merges</code>]</dt>
 <dd>
 <p>Continue listing the history of a file beyond renames
-(works only for a single file).</p>
+(works only for a single file). This does not work well on
+non-linear history, unless <code>merges</code> is given: then the path is
+followed separately for each parent of a merge, which is more
+expensive.</p>
 </dd>
 <dt class="hdlist1"><code>--no-decorate</code></dt>
 <dt class="hdlist1"><code>--decorate</code>[<code>=</code>(<code>short</code>|<code>full</code>|<code>auto</code>|<code>no</code>)]</dt>
@@ -960,9 +963,13 @@ command line as <em>&lt;commit&gt;</em>.</p>
 <p>Pretend as if all objects mentioned as ref tips of alternate
 repositories were listed on the command line. An alternate
 repository is any repository whose object directory is specified
-in <code>objects/info/alternates</code>.  The set of included objects may
-be modified by <code>core.alternateRefsCommand</code>, etc. See
-<a href="git-config.html">git-config(1)</a>.</p>
+in <code>objects/info/alternates</code>.  The refs of shallow and grafted
+alternate repositories are ignored, as the history behind them
+may be missing.  The repository&#8217;s own object directory does not
+count, even when it is passed in as an alternate, as happens
+inside the object quarantine of	<a href="git-receive-pack.html">git-receive-pack(1)</a>.
+The set of included objects may be modified by
+<code>core.alternateRefsCommand</code>, etc. See <a href="git-config.html">git-config(1)</a>.</p>
 </dd>
 <dt class="hdlist1"><code>--single-worktree</code></dt>
 <dd>
@@ -1089,8 +1096,8 @@ See also <a href="git-reflog.html">git-reflog(1)</a>.</p>
 <dt class="hdlist1"><code>--merge</code></dt>
 <dd>
 <p>Show commits touching conflicted paths in the range <code>HEAD</code><code>...</code><em>&lt;other&gt;</em>,
-where <em>&lt;other&gt;</em> is the first existing pseudoref in <code>MERGE_HEAD</code>,
-<code>CHERRY_PICK_HEAD</code>, <code>REVERT_HEAD</code> or <code>REBASE_HEAD</code>. Only works
+where <em>&lt;other&gt;</em> is the first one of <code>MERGE_HEAD</code>, <code>CHERRY_PICK_HEAD</code>,
+<code>REVERT_HEAD</code> or <code>REBASE_HEAD</code> that exists. Only works
 when the index has unmerged entries. This option can be used to show
 relevant commits when resolving conflicts from a 3-way merge.</p>
 </dd>
@@ -3052,7 +3059,7 @@ non-default value and want to use the default one, then you
 have to use <code>--diff-algorithm=default</code> option.</p>
 </div>
 </dd>
-<dt class="hdlist1"><code>--stat</code>[<code>=</code><em>&lt;width&gt;</em>[<code>,</code><em>&lt;name-width&gt;</em>[<code>,</code><em>&lt;count&gt;</em>]]]</dt>
+<dt class="hdlist1"><code>--stat</code>[<code>=</code><em>&lt;width&gt;</em>[<code>,</code><em>&lt;name-width&gt;</em>[<code>,</code><em>&lt;count&gt;</em>]]]<a id="stat"></a></dt>
 <dd>
 <p>Generate a diffstat. By default, as much space as necessary
 will be used for the filename part, and the rest for the graph
@@ -3188,14 +3195,14 @@ explained for the configuration variable <code>core.quotePath</code> (see
 <a href="git-config.html">git-config(1)</a>).</p>
 </div>
 </dd>
-<dt class="hdlist1"><code>--name-only</code></dt>
+<dt class="hdlist1"><code>--name-only</code><a id="name_only"></a></dt>
 <dd>
 <p>Show only the name of each changed file in the post-image tree.
 The file names are often encoded in UTF-8.
 For more information see the discussion about encoding in the <a href="git-log.html">git-log(1)</a>
 manual page.</p>
 </dd>
-<dt class="hdlist1"><code>--name-status</code></dt>
+<dt class="hdlist1"><code>--name-status</code><a id="name_status"></a></dt>
 <dd>
 <p>Show only the name(s) and status of each changed file. See the description
 of the <code>--diff-filter</code> option on what the status letters mean.
@@ -3330,7 +3337,7 @@ other modes.</p>
 used to override configuration settings. It is the same as
 <code>--color-moved-ws=no</code>.</p>
 </dd>
-<dt class="hdlist1"><code>--word-diff</code>[<code>=</code><em>&lt;mode&gt;</em>]</dt>
+<dt class="hdlist1"><code>--word-diff</code>[<code>=</code><em>&lt;mode&gt;</em>]<a id="word_diff"></a></dt>
 <dd>
 <p>By default, words are delimited by whitespace; see
 <code>--word-diff-regex</code> below.  The <em>&lt;mode&gt;</em> defaults to <code>plain</code>, and
@@ -3738,7 +3745,7 @@ at line end, and considers all other sequences of one or
 more whitespace characters to be equivalent.</p>
 </dd>
 <dt class="hdlist1"><code>-w</code></dt>
-<dt class="hdlist1"><code>--ignore-all-space</code></dt>
+<dt class="hdlist1"><code>--ignore-all-space</code><a id="ignore_all_space"></a></dt>
 <dd>
 <p>Ignore whitespace when comparing lines.  This ignores
 differences even if one line has whitespace where the other
@@ -4420,7 +4427,10 @@ details. Defaults to <code>separate</code>.</p>
 <dd>
 <p>If <code>true</code>, <code>git</code> <code>log</code> will act as if the <code>--follow</code> option was used when
 a single &lt;path&gt; is given.  This has the same limitations as <code>--follow</code>,
-i.e. it cannot be used to follow multiple files.</p>
+i.e. it cannot be used to follow multiple files and does not work well
+on non-linear history.  If <code>merges</code>, <code>git</code> <code>log</code> will act as if the
+<code>--follow=merges</code> option was used, which follows the path separately
+for each parent of a merge, but is more expensive.</p>
 </dd>
 <dt class="hdlist1"><code>log.graphColors</code></dt>
 <dd>
@@ -4430,7 +4440,7 @@ history lines in <code>git</code> <code>log</code> <code>--graph</code>.</p>
 <dt class="hdlist1"><code>log.graphIndent</code></dt>
 <dd>
 <p>If <code>true</code>, indent visual roots when rendering the graphs with <code>--graph</code>.
-Set true by default. It can be overriden with <code>--</code>[<code>no-</code>]<code>graph-indent</code>.</p>
+Set true by default. It can be overridden with <code>--</code>[<code>no-</code>]<code>graph-indent</code>.</p>
 </dd>
 <dt class="hdlist1"><code>log.showRoot</code></dt>
 <dd>
@@ -4549,7 +4559,7 @@ See <code>notes.rewrite.</code><em>&lt;command&gt;</em> above for a further desc
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-11-30 16:54:08 UTC
+Last updated 2026-12-03 15:19:50 UTC
 </div>
 </div>
 </body>

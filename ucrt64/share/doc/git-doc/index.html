@@ -470,22 +470,39 @@ unusually rich command set that provides both high-level operations
 and full access to internals.</p>
 </div>
 <div class="paragraph">
-<p>See <a href="gittutorial.html">gittutorial(7)</a> to get started, then see
-<a href="giteveryday.html">giteveryday(7)</a> for a useful minimum set of
-commands.  The <a href="user-manual.html">Git User&#8217;s Manual</a> has a more
-in-depth introduction.  See <a href="gitdatamodel.html">gitdatamodel(7)</a> if you want to
-learn about the data model and important terminology.</p>
+<p>There are two ways to get help with any Git subcommand (replace "push"
+with the command you want help with):</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>git</code> <code>push</code> <code>-h</code> for a short help</p>
+</li>
+<li>
+<p><code>git</code> <code>push</code> <code>--help</code> or <code>git</code> <code>help</code> <code>push</code> for the full documentation</p>
+</li>
+</ul>
 </div>
 <div class="paragraph">
-<p>After you mastered the basic concepts, you can come back to this
-page to learn what commands Git offers.  You can learn more about
-individual Git commands with "git help command".  <a href="gitcli.html">gitcli(7)</a>
-manual page gives you an overview of the command-line command syntax.</p>
+<p>There are also guides explaining Git&#8217;s concepts and more:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>git</code> <code>help</code> shows the most frequently used Git subcommands</p>
+</li>
+<li>
+<p><code>git</code> <code>help</code> <code>--guides</code> lists Git&#8217;s concept guides</p>
+</li>
+<li>
+<p><code>git</code> <code>help</code> <code>--user-interfaces</code> lists guides for various
+special files you can use to change Git&#8217;s behaviour</p>
+</li>
+</ul>
 </div>
 <div class="paragraph">
-<p>A formatted and hyperlinked copy of the latest Git documentation
-can be viewed at <a href="https://git.github.io/htmldocs/git.html" class="bare">https://git.github.io/htmldocs/git.html</a>
-or <a href="https://git-scm.com/docs" class="bare">https://git-scm.com/docs</a>.</p>
+<p>You can view an HTML version of the documentation with <code>git</code> <code>help</code> <code>--web</code>
+(for example <code>git</code> <code>help</code> <code>--web</code> <code>push</code>) or at <a href="https://git-scm.com/docs" class="bare">https://git-scm.com/docs</a>.</p>
 </div>
 </div>
 </div>
@@ -1567,6 +1584,10 @@ users typically do not use them directly.</p>
 <dd>
 <p>A Git Glossary.</p>
 </dd>
+<dt class="hdlist1"><a href="gitmergeconflicts.html">gitmergeconflicts(7)</a></dt>
+<dd>
+<p>Guide to handling merge conflicts.</p>
+</dd>
 <dt class="hdlist1"><a href="gitnamespaces.html">gitnamespaces(7)</a></dt>
 <dd>
 <p>Git namespaces.</p>
@@ -1575,17 +1596,17 @@ users typically do not use them directly.</p>
 <dd>
 <p>Helper programs to interact with remote repositories.</p>
 </dd>
+<dt class="hdlist1"><a href="gitsecurityboundary.html">gitsecurityboundary(7)</a></dt>
+<dd>
+<p>Git&#8217;s security boundary.</p>
+</dd>
 <dt class="hdlist1"><a href="gitsubmodules.html">gitsubmodules(7)</a></dt>
 <dd>
 <p>Mounting one repository inside another.</p>
 </dd>
 <dt class="hdlist1"><a href="gittutorial.html">gittutorial(7)</a></dt>
 <dd>
-<p>A tutorial introduction to Git.</p>
-</dd>
-<dt class="hdlist1"><a href="gittutorial-2.html">gittutorial-2(7)</a></dt>
-<dd>
-<p>A tutorial introduction to Git: part two.</p>
+<p>Introduction to Git for beginners.</p>
 </dd>
 <dt class="hdlist1"><a href="gitworkflows.html">gitworkflows(7)</a></dt>
 <dd>
@@ -1979,16 +2000,36 @@ ignored when cloning and the setting of the remote repository
 is always used. The default is "sha1".
 See <code>--object-format</code> in <a href="git-init.html">git-init(1)</a>.</p>
 </dd>
+<dt class="hdlist1"><code>GIT_DEFAULT_REF_STORAGE_FORMAT</code></dt>
+<dd>
+<p>If this variable is set, the default ref storage format for new
+repositories will be set to this value. The default is "files".
+See <code>--ref-storage-format</code> in <a href="git-init.html">git-init(1)</a>.</p>
+</dd>
 <dt class="hdlist1"><code>GIT_DEFAULT_REF_FORMAT</code></dt>
 <dd>
-<p>If this variable is set, the default reference backend format for new
-repositories will be set to this value. The default is "files".
-See <code>--ref-format</code> in <a href="git-init.html">git-init(1)</a>.</p>
+<p>Deprecated alias of <code>GIT_DEFAULT_REF_STORAGE_FORMAT</code>.</p>
+</dd>
+<dt class="hdlist1"><code>GIT_REF_STORAGE_FORMAT</code></dt>
+<dd>
+<p>Specify which ref storage format to use along with its URI.
+See <code>extensions.refStorage</code> option in <a href="git-config.html">git-config(1)</a> for more
+details. Overrides the config variable when used.</p>
 </dd>
 <dt class="hdlist1"><code>GIT_REFERENCE_BACKEND</code></dt>
 <dd>
-<p>Specify which reference backend to be used along with its URI.
-See <code>extensions.refStorage</code> option in <a href="git-config.html">git-config(1)</a> for more
+<p>Deprecated alias of <code>GIT_REF_STORAGE_FORMAT</code>.</p>
+</dd>
+<dt class="hdlist1"><code>GIT_DEFAULT_OBJECT_STORAGE_FORMAT</code></dt>
+<dd>
+<p>If this variable is set, the default object storage format for new
+repositories will be set to this value. The default is "files".
+See <code>--object-storage-format</code> in <a href="git-init.html">git-init(1)</a>.</p>
+</dd>
+<dt class="hdlist1"><code>GIT_OBJECT_STORAGE_FORMAT</code></dt>
+<dd>
+<p>Specify which object storage format to use along with its URI.
+See <code>extensions.objectStorage</code> option in <a href="git-config.html">git-config(1)</a> for more
 details. Overrides the config variable when used.</p>
 </dd>
 </dl>
@@ -2428,7 +2469,9 @@ pathspecs as case-insensitive.</p>
 <dd>
 <p>Setting this Boolean environment variable to true tells Git
 not to lazily fetch missing objects from the promisor remote
-on demand.</p>
+on demand. On the server side, the <code>uploadpack.lazyFetchTrusted</code>
+configuration variable can control this per-repository. See
+<a href="git-upload-pack.html">git-upload-pack(1)</a>.</p>
 </dd>
 <dt class="hdlist1"><code>GIT_REFLOG_ACTION</code></dt>
 <dd>
@@ -2631,6 +2674,10 @@ unmerged version of a file when a merge is in progress.</p>
 <h2 id="_security">SECURITY</h2>
 <div class="sectionbody">
 <div class="paragraph">
+<p>See <a href="gitsecurityboundary.html">gitsecurityboundary(7)</a> for a broader discussion of Git&#8217;s
+security model.</p>
+</div>
+<div class="paragraph">
 <p>Some configuration options and hook files may cause Git to run arbitrary
 shell commands. Because configuration and hooks are not copied using
 <code>git</code> <code>clone</code>, it is generally safe to clone remote repositories with
@@ -2730,7 +2777,7 @@ the Git Security mailing list &lt;<a href="mailto:git-security@googlegroups.com"
 <h2 id="_see_also">SEE ALSO</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p><a href="gittutorial.html">gittutorial(7)</a>, <a href="gittutorial-2.html">gittutorial-2(7)</a>,
+<p><a href="gittutorial.html">gittutorial(7)</a>,
 <a href="giteveryday.html">giteveryday(7)</a>, <a href="gitcvs-migration.html">gitcvs-migration(7)</a>,
 <a href="gitglossary.html">gitglossary(7)</a>, <a href="gitdatamodel.html">gitdatamodel(7)</a>,
 <a href="gitcore-tutorial.html">gitcore-tutorial(7)</a>, <a href="gitcli.html">gitcli(7)</a>,
@@ -2750,7 +2797,7 @@ the Git Security mailing list &lt;<a href="mailto:git-security@googlegroups.com"
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-11-30 16:54:08 UTC
+Last updated 2026-12-03 15:19:50 UTC
 </div>
 </div>
 </body>

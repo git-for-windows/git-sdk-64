@@ -449,14 +449,6 @@ pre>code {
 </div>
 <div id="content">
 <div class="sect1">
-<h2 id="_synopsis">SYNOPSIS</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>*</p>
-</div>
-</div>
-</div>
-<div class="sect1">
 <h2 id="_description">DESCRIPTION</h2>
 <div class="sectionbody">
 <div class="dlist">
@@ -1063,29 +1055,66 @@ interface than the <a href="#def_plumbing">plumbing</a>.</p>
 </dd>
 <dt class="hdlist1"><a id="def_per_worktree_ref"></a>per-worktree ref</dt>
 <dd>
-<p>Refs that are per-<a href="#def_worktree">worktree</a>, rather than
-global.  This is presently only <a href="#def_HEAD">HEAD</a> and any refs
-that start with <code>refs/bisect/</code>, but might later include other
-unusual refs.</p>
+<p>A <a href="#def_ref">ref</a> that is specific to a <a href="#def_worktree">worktree</a>,
+rather than shared between all worktrees. All <a href="#def_root_ref">root refs</a>,
+for example <a href="#def_HEAD">HEAD</a> and <code>ORIG_HEAD</code>, are per-worktree, as are
+refs with the following prefixes:</p>
+<div class="openblock">
+<div class="content">
+<div class="ulist">
+<ul>
+<li>
+<p><code>refs/bisect/</code></p>
+</li>
+<li>
+<p><code>refs/rewritten/</code></p>
+</li>
+<li>
+<p><code>refs/worktree/</code></p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="paragraph">
+<p>This list will not be extended in future. Any new per-worktree refs shall be
+created under <code>refs/worktree/</code>.</p>
+</div>
+<div class="paragraph">
+<p>Even though they are not refs, <a href="#def_pseudoref">pseudorefs</a> are also
+specific to each worktree.</p>
+</div>
+<div class="paragraph">
+<p>See "REFS" in <a href="git-worktree.html">git-worktree(1)</a> for how to access the
+per-worktree refs of other worktrees.</p>
+</div>
 </dd>
 <dt class="hdlist1"><a id="def_pseudoref"></a>pseudoref</dt>
 <dd>
-<p>A ref that has different semantics than normal refs. These refs can be
-read via normal Git commands, but cannot be written to by commands like
-<a href="git-update-ref.html">git-update-ref(1)</a>.</p>
+<p>A name that can be used like a <a href="#def_ref">ref</a> to refer to an
+<a href="#def_object">object</a>, but that has additional semantics: it can
+record more than one object ID and may carry extra metadata.
+Therefore, pseudorefs are not stored or handled by the ref backend.</p>
+<div class="paragraph">
+<p>Pseudorefs can be passed to commands such as <a href="git-log.html">git-log(1)</a> or
+<a href="git-diff.html">git-diff(1)</a>, but cannot be written by <a href="git-update-ref.html">git-update-ref(1)</a>
+or listed by <a href="git-for-each-ref.html">git-for-each-ref(1)</a>. When a pseudoref contains more
+than one object ID, using it to refer to an object yields the first one.</p>
+</div>
 <div class="paragraph">
 <p>The following pseudorefs are known to Git:</p>
 </div>
 <div class="ulist">
 <ul>
 <li>
-<p><code>FETCH_HEAD</code> is written by <a href="git-fetch.html">git-fetch(1)</a> or <a href="git-pull.html">git-pull(1)</a>. It
-may refer to multiple object IDs. Each object ID is annotated with metadata
-indicating where it was fetched from and its fetch status.</p>
+<p><code>FETCH_HEAD</code> is written by <a href="git-fetch.html">git-fetch(1)</a> or <a href="git-pull.html">git-pull(1)</a>
+to record the objects that have been fetched. Each object is annotated
+with the ref and repository it was fetched from and whether it is to be
+merged when pulling.</p>
 </li>
 <li>
-<p><code>MERGE_HEAD</code> is written by <a href="git-merge.html">git-merge(1)</a> when resolving merge
-conflicts. It contains all commit IDs which are being merged.</p>
+<p><code>MERGE_HEAD</code> is written by <a href="git-merge.html">git-merge(1)</a> or <a href="git-pull.html">git-pull(1)</a>
+to record the commits being merged while a merge is in progress.</p>
 </li>
 </ul>
 </div>
@@ -1145,54 +1174,13 @@ Refs are stored in the <a href="#def_repository">repository</a>.</p>
 <div class="paragraph">
 <p>The ref namespace is hierarchical.
 Ref names must either start with <code>refs/</code> or be located in the root of
-the hierarchy. For the latter, their name must follow these rules:</p>
-</div>
-<div class="openblock">
-<div class="content">
-<div class="ulist">
-<ul>
-<li>
-<p>The name consists of only upper-case characters or underscores.</p>
-</li>
-<li>
-<p>The name ends with "<code>_HEAD</code>" or is equal to "<code>HEAD</code>".</p>
-</li>
-</ul>
-</div>
-</div>
-</div>
-<div class="paragraph">
-<p>There are some irregular refs in the root of the hierarchy that do not
-match these rules. The following list is exhaustive and shall not be
-extended in the future:</p>
-</div>
-<div class="openblock">
-<div class="content">
-<div class="ulist">
-<ul>
-<li>
-<p><code>AUTO_MERGE</code></p>
-</li>
-<li>
-<p><code>BISECT_EXPECTED_REV</code></p>
-</li>
-<li>
-<p><code>NOTES_MERGE_PARTIAL</code></p>
-</li>
-<li>
-<p><code>NOTES_MERGE_REF</code></p>
-</li>
-<li>
-<p><code>MERGE_AUTOSTASH</code></p>
-</li>
-</ul>
-</div>
-</div>
+the hierarchy, in which case they must follow the naming rules for
+<a href="#def_root_ref">root refs</a>.</p>
 </div>
 <div class="paragraph">
 <p>Different subhierarchies are used for different purposes. For example,
-the <code>refs/heads/</code> hierarchy is used to represent local branches whereas
-the <code>refs/tags/</code> hierarchy is used to represent local tags..</p>
+local branches are stored under <code>refs/heads/</code>, remote-tracking branches
+under <code>refs/remotes/</code>, and tags under <code>refs/tags/</code>.</p>
 </div>
 <div class="paragraph">
 <p>See also "REFERENCES" in <a href="gitdatamodel.html">gitdatamodel(7)</a>.</p>
@@ -1254,6 +1242,55 @@ via <a href="#def_alternate_object_database">alternates mechanism</a>.</p>
 <dd>
 <p>To throw away part of the development, i.e. to assign the
 <a href="#def_head">head</a> to an earlier <a href="#def_revision">revision</a>.</p>
+</dd>
+<dt class="hdlist1"><a id="def_root_ref"></a>root ref</dt>
+<dd>
+<p>A <a href="#def_ref">ref</a> located in the root of the ref hierarchy, outside
+<code>refs/</code>. Root ref names must follow these rules:</p>
+<div class="openblock">
+<div class="content">
+<div class="ulist">
+<ul>
+<li>
+<p>The name consists of only upper-case characters or underscores.</p>
+</li>
+<li>
+<p>The name ends with "<code>_HEAD</code>" or is equal to "<code>HEAD</code>".</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="paragraph">
+<p>The following irregular root refs are exceptions to these rules. This
+list is exhaustive and shall not be extended in future:</p>
+</div>
+<div class="openblock">
+<div class="content">
+<div class="ulist">
+<ul>
+<li>
+<p><code>AUTO_MERGE</code></p>
+</li>
+<li>
+<p><code>BISECT_EXPECTED_REV</code></p>
+</li>
+<li>
+<p><code>NOTES_MERGE_PARTIAL</code></p>
+</li>
+<li>
+<p><code>NOTES_MERGE_REF</code></p>
+</li>
+<li>
+<p><code>MERGE_AUTOSTASH</code></p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="paragraph">
+<p>See <a href="gitrevisions.html">gitrevisions(7)</a> for descriptions of commonly used root refs.</p>
+</div>
 </dd>
 <dt class="hdlist1"><a id="def_SCM"></a>SCM</dt>
 <dd>
@@ -1409,8 +1446,8 @@ more worktrees attached to it. One "worktree" consists of a
 "working tree" and repository metadata, most of which are
 shared among other worktrees of a single repository, and
 some of which are maintained separately per worktree
-(e.g. the index, HEAD and pseudorefs like MERGE_HEAD,
-per-worktree refs and per-worktree configuration file).</p>
+(e.g. the index, <a href="#def_per_worktree_ref">per-worktree refs</a>, and the
+per-worktree configuration file).</p>
 </dd>
 </dl>
 </div>
@@ -1422,7 +1459,6 @@ per-worktree refs and per-worktree configuration file).</p>
 <div class="paragraph">
 <p><a href="gitdatamodel.html">gitdatamodel(7)</a>,
 <a href="gittutorial.html">gittutorial(7)</a>,
-<a href="gittutorial-2.html">gittutorial-2(7)</a>,
 <a href="gitcvs-migration.html">gitcvs-migration(7)</a>,
 <a href="giteveryday.html">giteveryday(7)</a>,
 <a href="user-manual.html">The Git User&#8217;s Manual</a></p>
@@ -1440,7 +1476,7 @@ per-worktree refs and per-worktree configuration file).</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-11-30 16:54:08 UTC
+Last updated 2026-12-03 15:19:50 UTC
 </div>
 </div>
 </body>

@@ -1555,6 +1555,18 @@ a naming scheme that supports more variable-based include conditions,
 but currently Git only supports the exact keyword described above.</p>
 </div>
 </dd>
+<dt class="hdlist1"><code>hostname</code></dt>
+<dd>
+<p>The data that follows the keyword <code>hostname:</code> is taken to be a
+pattern with standard globbing wildcards. If the hostname of
+the machine matches the pattern, the include condition is met.</p>
+<div class="paragraph">
+<p>Depending on how your system is configured, the hostname used for
+matching may be short (e.g., "myhost") or a fully qualified domain
+name ("myhost.example.com"). Run <code>git</code> <code>var</code> <code>GIT_HOSTNAME</code> to see the
+hostname Git uses (see <a href="git-var.html">git-var(1)</a>).</p>
+</div>
+</dd>
 </dl>
 </div>
 <div class="paragraph">
@@ -1649,7 +1661,11 @@ unlikely what you want.</p>
 [includeIf "hasconfig:remote.*.url:https://example.com/**"]
         path = foo.inc
 [remote "origin"]
-        url = https://example.com/git</pre>
+        url = https://example.com/git
+
+; include only if the hostname of the machine matches some-hostname
+[includeIf "hostname:some-hostname"]
+        path = foo.inc</pre>
 </div>
 </div>
 </div>
@@ -1893,6 +1909,12 @@ that the check is disabled.</p>
 <dd>
 <p>Shown when the user tries to delete a not fully merged
 branch without the force option set.</p>
+</dd>
+<dt class="hdlist1">historyUpdateRefs</dt>
+<dd>
+<p>Shown when <code>git</code> <code>history</code> <code>squash</code> refuses because a local branch
+cannot be rewritten as a descendant of the squashed commit, to
+tell the user about <code>--update-refs=head</code>.</p>
 </dd>
 <dt class="hdlist1">ignoredHook</dt>
 <dd>
@@ -2406,9 +2428,13 @@ This option defaults to false.</p>
 <dd>
 <p>Ignore revisions listed in the file, one unabbreviated object name per
 line, in <a href="git-blame.html">git-blame(1)</a>.  Whitespace and comments beginning with
-# are ignored.  This option may be repeated multiple times.  Empty
-file names will reset the list of ignored revisions.  This option will
-be handled before the command line option <code>--ignore-revs-file</code>.</p>
+# are ignored.  If .<code>git-blame-ignore-revs</code> exists at the root of the
+working tree (or <code>HEAD:.git-blame-ignore-revs</code> in a bare repository), it
+is added as the initial element in the list of ignore-revs files.
+Other files listed in the configuration are also used, but an empty
+element makes all elements that appeared before in the list forgotten.
+This option will be handled before the command line option
+<code>--ignore-revs-file</code>.</p>
 </dd>
 <dt class="hdlist1">blame.markUnblamableLines</dt>
 <dd>
@@ -3326,6 +3352,14 @@ is regularly modified by something outside Git (file system
 crawlers and some backup systems).
 See <a href="git-update-index.html">git-update-index(1)</a>. True by default.</p>
 </dd>
+<dt class="hdlist1">core.useNanosec</dt>
+<dd>
+<p>If true, use nanosecond precision for ctime and mtime
+comparisons between the index and the working tree (if Git
+was compiled to respect this option).
+This is unsafe on some platforms;
+see <a href="technical/racy-git.html">Racy Git</a>. False by default.</p>
+</dd>
 <dt class="hdlist1">core.splitIndex</dt>
 <dd>
 <p>If true, the split-index feature of the index will be used.
@@ -3612,7 +3646,7 @@ file is automatically created for branch heads (i.e. under
 <code>refs/heads/</code>), remote refs (i.e. under <code>refs/remotes/</code>),
 note refs (i.e. under <code>refs/notes/</code>), and the symbolic ref <code>HEAD</code>.
 If it is set to <code>always</code>, then a missing reflog is automatically
-created for any ref under <code>refs/</code>.</p>
+created for any ref, including root refs such as <code>ORIG_HEAD</code>.</p>
 <div class="paragraph">
 <p>This information can be used to determine what commit
 was the tip of a branch "2 days ago".</p>
@@ -3922,9 +3956,19 @@ command to <code>LESS=FRX</code> <code>less</code> <code>-S</code>. The environm
 long lines. Similarly, setting <code>core.pager</code> to <code>less</code> <code>-+F</code> will
 deactivate the <code>F</code> option specified by the environment from the
 command-line, deactivating the "quit if one screen" behavior of
-<code>less</code>.  One can specifically activate some flags for particular
-commands: for example, setting <code>pager.blame</code> to <code>less</code> <code>-S</code> enables
-line truncation only for <code>git</code> <code>blame</code>.</p>
+<code>less</code>.</p>
+</div>
+<div class="paragraph">
+<p>Another way to deactivate an option is prefixing <code>core.pager</code> with
+<code>LESS=</code>"RX" to remove <code>-F</code> or <code>LESS=</code>"" to override all options.
+This is useful if the <code>core.pager</code> command eventually runs <code>less</code> or
+a command which respects the <code>LESS</code> environment variable but lacks
+command line options to override <code>LESS</code> options.</p>
+</div>
+<div class="paragraph">
+<p>One can specifically activate some flags for particular commands: for
+example, setting <code>pager.blame</code> to <code>less</code> <code>-S</code> enables line truncation
+only for <code>git</code> <code>blame</code>.</p>
 </div>
 <div class="paragraph">
 <p>Likewise, when the <code>LV</code> environment variable is unset, Git sets it
@@ -4268,12 +4312,16 @@ matched.</p>
 <dd>
 <p>Tell git-credential-cache&#8212;&#8203;daemon to ignore SIGHUP, instead of quitting.</p>
 </dd>
-<dt class="hdlist1">credentialStore.lockTimeoutMS</dt>
+<dt class="hdlist1">credentialStore.lockTimeout</dt>
 <dd>
 <p>The length of time, in milliseconds, for git-credential-store to retry
 when trying to lock the credentials file. A value of 0 means not to retry at
 all; -1 means to try indefinitely. Default is 1000 (i.e., retry for
 1s).</p>
+</dd>
+<dt class="hdlist1">credentialStore.lockTimeoutMS (deprecated)</dt>
+<dd>
+<p>This is a deprecated synonym for <code>credentialStore.lockTimeout</code>.</p>
 </dd>
 <dt class="hdlist1"><code>diff.autoRefreshIndex</code></dt>
 <dd>
@@ -4830,6 +4878,61 @@ be fetched from it in the future.</p>
 <code>core.repositoryFormatVersion</code> setting.</p>
 </div>
 </dd>
+<dt class="hdlist1">objectStorage</dt>
+<dd>
+<p>Specify the object storage format and a corresponding payload. The
+value can be either a format name or a URI:</p>
+<div class="openblock">
+<div class="content">
+<div class="ulist">
+<ul>
+<li>
+<p>A format name alone (e.g., <code>files</code>).</p>
+</li>
+<li>
+<p>A URI format <em>&lt;format&gt;</em><code>://</code><em>&lt;payload&gt;</em> explicitly specifies both the
+format and payload (e.g., <code>files:///foo/bar</code>).</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Supported formats are:</p>
+</div>
+<div class="dlist">
+<dl>
+<dt class="hdlist1"><code>files</code>[<code>://</code><em>&lt;path&gt;</em>]</dt>
+<dd>
+<p>for loose objects and packfiles. This is the default.</p>
+<div class="paragraph">
+<p>The optional payload can be passed to specify an alternative filesystem path
+where the objects will be stored. Relative paths are resolved relative to the
+<code>$GIT_COMMON_DIR</code>. Defaults to <code>$GIT_COMMON_DIR/objects</code> when no payload is
+provided. The payload is ignored when <code>GIT_OBJECT_DIRECTORY</code> is set.</p>
+</div>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="paragraph">
+<p>Note that this setting should only be set by <a href="git-init.html">git-init(1)</a> or
+<a href="git-clone.html">git-clone(1)</a>. Trying to change it after initialization will make
+preexisting objects inaccessible.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<div class="title">Note</div>
+</td>
+<td class="content">
+This extension is still considered EXPERIMENTAL and may be subject to
+change.
+</td>
+</tr>
+</table>
+</div>
+</dd>
 <dt class="hdlist1">refStorage</dt>
 <dd>
 <p>Specify the ref storage format and a corresponding payload. The value
@@ -5022,7 +5125,7 @@ significantly smaller in the presence of certain filename collisions with Git&#8
 default name-hash.</p>
 </li>
 <li>
-<p><code>init.defaultRefFormat=reftable</code> causes newly initialized repositories to use
+<p><code>init.defaultRefStorageFormat=reftable</code> causes newly initialized repositories to use
 the reftable format for storing references. This new format solves issues with
 case-insensitive filesystems, compresses better and performs significantly
 better with many use cases. Refer to Documentation/technical/reftable.adoc for
@@ -5940,10 +6043,12 @@ in the repository itself using a path relative to the top-level of the working t
 This way only committers with an already valid key can add or change keys in the keyring.</p>
 </div>
 <div class="paragraph">
-<p>Since OpensSSH 8.8 this file allows specifying a key lifetime using valid-after &amp;
-valid-before options. Git will mark signatures as valid if the signing key was
-valid at the time of the signature&#8217;s creation. This allows users to change a
-signing key without invalidating all previously made signatures.</p>
+<p>Since OpenSSH 8.8 this file allows specifying a key lifetime using valid-after &amp;
+valid-before options. Git validates the signature by checking the committer or
+tagger timestamp is within the validity time range. This does not provide any
+security guarantees as the timestamp can be chosen arbitrarily by the signer.
+But it allows users to change a signing key without invalidating all previously
+made signatures.</p>
 </div>
 <div class="paragraph">
 <p>Using a SSH CA key with the cert-authority option
@@ -6228,7 +6333,8 @@ the effective job count is greater than 1. See <a href="git-hook.html">git-hook(
 </dd>
 <dt class="hdlist1">hook.&lt;event&gt;.enabled</dt>
 <dd>
-<p>Switch to enable or disable all hooks for the <em>&lt;event&gt;</em> hook event.
+<p>Switch to enable or disable all hooks for the <em>&lt;event&gt;</em> hook event,
+configured hooks and the traditional hook in the hooks directory alike.
 When set to <code>false</code>, no hooks fire for that event, regardless of any
 per-hook <code>hook.</code><em>&lt;friendly-name&gt;</em><code>.enabled</code> settings. Defaults to <code>true</code>.
 See <a href="git-hook.html">git-hook(1)</a>.</p>
@@ -7037,12 +7143,23 @@ a new repository.</p>
 and the <code>GIT_DEFAULT_HASH</code> environment variable take precedence over
 this config.</p>
 </dd>
-<dt class="hdlist1"><code>init.defaultRefFormat</code></dt>
+<dt class="hdlist1"><code>init.defaultRefStorageFormat</code></dt>
 <dd>
 <p>Allows overriding the default ref storage format for new repositories.
-See <code>--ref-format=</code> in <a href="git-init.html">git-init(1)</a>. Both the command line
-option and the <code>GIT_DEFAULT_REF_FORMAT</code> environment variable take
+See <code>--ref-storage-format=</code> in <a href="git-init.html">git-init(1)</a>. Both the command line
+option and the <code>GIT_DEFAULT_REF_STORAGE_FORMAT</code> environment variable take
 precedence over this config.</p>
+</dd>
+<dt class="hdlist1"><code>init.defaultRefFormat</code></dt>
+<dd>
+<p>Deprecated alias of <code>init.defaultRefStorageFormat</code>.</p>
+</dd>
+<dt class="hdlist1"><code>init.defaultObjectStorageFormat</code></dt>
+<dd>
+<p>Allows overriding the default object storage format for new
+repositories. See <code>--object-storage-format=</code> in <a href="git-init.html">git-init(1)</a>.
+Both the command line option and the <code>GIT_DEFAULT_OBJECT_STORAGE_FORMAT</code>
+environment variable take precedence over this config.</p>
 </dd>
 <dt class="hdlist1">init.defaultSubmodulePathConfig</dt>
 <dd>
@@ -7168,7 +7285,10 @@ details. Defaults to <code>separate</code>.</p>
 <dd>
 <p>If <code>true</code>, <code>git</code> <code>log</code> will act as if the <code>--follow</code> option was used when
 a single &lt;path&gt; is given.  This has the same limitations as <code>--follow</code>,
-i.e. it cannot be used to follow multiple files.</p>
+i.e. it cannot be used to follow multiple files and does not work well
+on non-linear history.  If <code>merges</code>, <code>git</code> <code>log</code> will act as if the
+<code>--follow=merges</code> option was used, which follows the path separately
+for each parent of a merge, but is more expensive.</p>
 </dd>
 <dt class="hdlist1"><code>log.graphColors</code></dt>
 <dd>
@@ -7178,7 +7298,7 @@ history lines in <code>git</code> <code>log</code> <code>--graph</code>.</p>
 <dt class="hdlist1"><code>log.graphIndent</code></dt>
 <dd>
 <p>If <code>true</code>, indent visual roots when rendering the graphs with <code>--graph</code>.
-Set true by default. It can be overriden with <code>--</code>[<code>no-</code>]<code>graph-indent</code>.</p>
+Set true by default. It can be overridden with <code>--</code>[<code>no-</code>]<code>graph-indent</code>.</p>
 </dd>
 <dt class="hdlist1"><code>log.showRoot</code></dt>
 <dd>
@@ -9549,6 +9669,16 @@ enabled if there is an <code>rr-cache</code> directory under the
 <code>$GIT_DIR</code>, e.g. if "rerere" was previously used in the
 repository.</p>
 </dd>
+<dt class="hdlist1">rerere.lockTimeout</dt>
+<dd>
+<p>The length of time, in milliseconds, to wait for the rerere
+lock when another process holds it, typically a background
+<code>git</code> <code>rerere</code> <code>gc</code>.  Value 0 means not to wait at all; -1 means
+to wait indefinitely.  Default is 1000 (i.e., wait for 1
+second).  A <code>git</code> <code>rerere</code> <code>gc</code> run by <code>git</code> <code>maintenance</code> <code>run</code> <code>--auto</code>
+or <code>git</code> <code>gc</code> <code>--auto</code> does not wait and does nothing while the
+lock is held.</p>
+</dd>
 <dt class="hdlist1">revert.reference</dt>
 <dd>
 <p>Setting this variable to true makes <code>git</code> <code>revert</code> behave
@@ -10619,6 +10749,49 @@ from the <em>&lt;value&gt;</em> passed in the <code>--trailer</code> <em>&lt;key
 argument.</p>
 </div>
 </dd>
+<dt class="hdlist1">transfer.connectivityCheck</dt>
+<dd>
+<p>Choose which algorithm to use for the connectivity check
+performed during object transfer operations such as
+<a href="git-fetch.html">git-fetch(1)</a> and <a href="git-receive-pack.html">git-receive-pack(1)</a>.
+The connectivity check verifies that all objects reachable
+from the incoming tips are available locally or, in a partial
+clone, promised by a promisor remote.
+The variants are as follows:</p>
+<div class="openblock">
+<div class="content">
+<div class="dlist">
+<dl>
+<dt class="hdlist1"><code>full</code> (default)</dt>
+<dd>
+<p>Walk the full object closure of the boundary commits.</p>
+</dd>
+<dt class="hdlist1"><code>incremental</code></dt>
+<dd>
+<p>Verify incoming commits by diffing their trees against parent
+trees, recursively descending only into entries that differ.
+The largest benefits occur when incoming commits change a
+small fraction of a large tree closure, and it can be slower
+than <code>full</code> when there are many incoming commits.
+Falls back to <code>full</code> for clones, pushes into an empty
+repository and deepening fetches.</p>
+</dd>
+<dt class="hdlist1"><code>auto</code></dt>
+<dt class="hdlist1"><code>auto=</code><em>&lt;cutoff&gt;</em></dt>
+<dd>
+<p>Choose between <code>full</code> and <code>incremental</code> with a heuristic.
+Currently <code>incremental</code> is used when there are at most
+<em>&lt;cutoff&gt;</em> incoming commits (1000 by default), and <code>full</code>
+otherwise.  The heuristic may change in future versions.</p>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="paragraph">
+<p>Unknown values are treated as <code>full</code>, with a warning.</p>
+</div>
+</dd>
 <dt class="hdlist1">transfer.credentialsInUrl</dt>
 <dd>
 <p>A configured URL can contain plaintext credentials in the form
@@ -10889,6 +11062,70 @@ is intended for the benefit of load-balanced servers which may
 not have the same view of what OIDs their refs point to due to
 replication delay.</p>
 </dd>
+<dt class="hdlist1">uploadpack.lazyFetchTrusted</dt>
+<dd>
+<p>A multi-valued configuration variable, each value of which
+specifies the absolute local path of a repository that
+<code>upload-pack</code> is allowed to lazily fetch missing objects for.</p>
+<div class="paragraph">
+<p>A repository is identified by its git directory, after following any
+.<code>git</code> file and resolving symbolic links. That is the repository
+itself if it is bare, the .<code>git</code> directory of a repository that has a
+worktree, or the directory that a .<code>git</code> file points to, for example
+when the repository was created with <code>--separate-git-dir</code> or for a
+linked worktree (see <a href="git-worktree.html">git-worktree(1)</a>). So a non-bare
+repository served as <code>/srv/repo</code> usually has to be allowlisted as
+<code>/srv/repo/.git</code>. Giving a path with <code>/*</code> appended to it will trust
+all repositories under the named directory. To trust all served
+repositories, set <code>uploadpack.lazyFetchTrusted</code> to the string <code>*</code>.</p>
+</div>
+<div class="paragraph">
+<p>The value of this setting is interpolated, i.e., <code>~/</code><em>&lt;path&gt;</em> expands to
+a path relative to the home directory and <code>%</code>(<code>prefix</code>)<code>/</code><em>&lt;path&gt;</em> expands
+to a path relative to Git&#8217;s (runtime) prefix.</p>
+</div>
+<div class="paragraph">
+<p>By default, <code>upload-pack</code> refuses to lazily fetch (see the description
+of the <code>GIT_NO_LAZY_FETCH</code> environment variable in
+<a href="git-upload-pack.html">git-upload-pack(1)</a>), because doing so would run <code>git</code> <code>fetch</code>,
+which may execute arbitrary commands specified in the configuration
+and hooks of the served repository. Listing a repository here tells
+<code>upload-pack</code> that it is trusted, so lazy fetching from the promisor
+remotes configured in it is allowed. This is similar to setting
+<code>GIT_NO_LAZY_FETCH</code> to <code>0</code>, but only for the matching repositories:
+unlike that environment variable, the trust is not inherited by child
+processes. So if a trusted repository lazily fetches from a promisor
+remote that is itself served by <code>upload-pack</code> on the same machine,
+for example through a local path or a <code>file://</code> URL, lazy fetching is
+allowed there only if that promisor remote is also listed here. An
+explicitly set <code>GIT_NO_LAZY_FETCH</code> takes precedence over this setting.</p>
+</div>
+<div class="paragraph">
+<p>Note that this allows lazy fetching from any promisor remote
+configured in the served repository, not only from the promisor
+remotes that the client accepted using the "promisor-remote" protocol
+v2 capability (see <a href="gitprotocol-v2.html">gitprotocol-v2(5)</a>). The served repository
+is trusted as a whole, including its configuration, so the promisor
+remotes it configures are trusted too. It is the server operator&#8217;s
+responsibility to make sure that the promisor remotes of a trusted
+repository are also trustworthy. In particular, a trusted repository
+should not be configured as its own promisor remote, as <code>upload-pack</code>
+would then try to lazily fetch missing objects from the repository
+itself, which is pointless.</p>
+</div>
+<div class="paragraph">
+<p>As this is a multi-valued setting, you can add more than one
+repository via <code>git</code> <code>config</code> (<code>--global</code>|<code>--system</code>) <code>--add</code>. To reset the
+list of trusted repositories (e.g., to override any such repositories
+specified in the system config), add an <code>uploadpack.lazyFetchTrusted</code>
+entry with an empty value.</p>
+</div>
+<div class="paragraph">
+<p>Note that this configuration variable is only respected when it is
+specified in protected configuration (see <a href="#SCOPES">SCOPES</a>). This prevents
+untrusted repositories from tampering with this value.</p>
+</div>
+</dd>
 <dt class="hdlist1">url.&lt;base&gt;.insteadOf</dt>
 <dd>
 <p>Any URL that starts with this value will be rewritten to
@@ -11093,7 +11330,7 @@ looks like</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-11-30 16:54:08 UTC
+Last updated 2026-12-03 15:19:50 UTC
 </div>
 </div>
 </body>
