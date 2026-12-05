@@ -1,4 +1,4 @@
-*insert.txt*	For Vim version 9.2.  Last change: 2026 Oct 25
+*insert.txt*	For Vim version 9.2.  Last change: 2026 Dec 01
 
 
 		  VIM REFERENCE MANUAL	  by Bram Moolenaar
@@ -1222,11 +1222,24 @@ that contains the List.  The Dict can have these items:
 			(optional).
 			The only value currently recognized is "always", the
 			effect is that the function is called whenever the
-			leading text is changed.
+			leading text is changed.  For a function source in
+			'complete' it is also called when
+			|complete_refresh()| is used.
+			The item must be present in the returned Dict for
+			every call, also when there are no matches.  When it
+			is missing, or when a List or |v:none| is returned,
+			the function is no longer called for this completion.
+
+When a function source in 'complete' produces matches asynchronously,
+call |complete_refresh()| when the matches are available to update the
+popup without waiting for the user to type another character.  A match
+that was selected stays selected and inserted when it is still in the
+new list, otherwise the text that was typed is restored.
 
 If you want to suppress the warning message for an empty result, return
 |v:none|.  This is useful to implement asynchronous completion with
-|complete()|.
+|complete()|.  Note that returning |v:none| means the function is not
+called again for this completion, see the "refresh" item above.
 
 Other items are ignored.
 
@@ -2108,27 +2121,38 @@ too long when appending characters a line break is automatically inserted.
 9. Ex insert commands					*inserting-ex*
 
 							*:a* *:append*
-:{range}a[ppend][!]	Insert several lines of text below the specified
-			line.  If the {range} is missing, the text will be
-			inserted after the current line.
+:[range]a[ppend][!]
+{text}
+.
+			Insert several lines of text after the specified line.
+			A line containing only "." terminates the inserted
+			text.
+			If [range] is not given, the text will be inserted
+			after the current line.
 			Adding [!] toggles 'autoindent' for the time this
 			command is executed.
-			This command is not supported in |Vim9| script,
-			because it is too easily confused with a variable
-			name.
+			This command is not supported in |Vim9| script, because
+			it is too easily confused with a variable name.
+			See |ex-text-input|.
 
 							*:i* *:in* *:insert*
-:{range}i[nsert][!]	Insert several lines of text above the specified
-			line.  If the {range} is missing, the text will be
-			inserted before the current line.
+:[range]i[nsert][!]
+{text}
+.
+			Insert several lines of text before the specified
+			line.  A line containing only "." terminates the
+			inserted text.
+			If [range] is not given, the text will be inserted
+			before the current line.
 			Adding [!] toggles 'autoindent' for the time this
 			command is executed.
-			This command is not supported in |Vim9| script,
-			because it is too easily confused with a variable
-			name.
+			This command is not supported in |Vim9| script, because
+			it is too easily confused with a variable name.
+			See |ex-text-input|.
 
-These two commands will keep on asking for lines, until you type a line
-containing only a ".".  Watch out for lines starting with a backslash, see
+							*ex-text-input*
+When the `:append`, `:change` and `:insert` commands are used in a script,
+input lines starting with a backslash are joined to the previous line, see
 |line-continuation|.
 
 Text typed after a "|" command separator is used first.  So the following
@@ -2141,7 +2165,7 @@ appends the following text, after the cursor line: >
 	one
 	two
 <
-In |Ex-mode|, when these commands are used with |:global| or |:vglobal| then
+In |Ex-mode|, when these commands are used with `:global` or `:vglobal` then
 the lines are obtained from the text following the command.  Separate lines
 with a NL escaped with a backslash: >
 	:global/abc/insert\
@@ -2149,8 +2173,8 @@ with a NL escaped with a backslash: >
 	another line
 The final "." is not needed then.
 
-NOTE: ":append" and ":insert" don't work properly in between ":if" and
-":endif", ":for" and ":endfor", ":while" and ":endwhile".
+NOTE: `:append`, `:change` and `:insert` don't work properly in between `:if` and
+`:endif`, `:for` and `:endfor`, `:while` and `:endwhile`.
 
 							*:start* *:startinsert*
 :star[tinsert][!]	Start Insert mode just after executing this command.
@@ -2168,7 +2192,8 @@ NOTE: ":append" and ":insert" don't work properly in between ":if" and
 			Can be used in an autocommand, example: >
 				:au BufEnter scratch stopinsert
 <
-					*replacing-ex* *:startreplace*
+							*replacing-ex*
+							*:startr* *:startreplace*
 :startr[eplace][!]	Start Replace mode just after executing this command.
 			Works just like typing "R" in Normal mode.  When the
 			! is included it acts just like "$R" had been typed
@@ -2178,7 +2203,7 @@ NOTE: ":append" and ":insert" don't work properly in between ":if" and
 			script that the replacement will only start after
 			the function or script is finished.
 
-							*:startgreplace*
+							*:startg* *:startgreplace*
 :startg[replace][!]	Just like |:startreplace|, but use Virtual Replace
 			mode, like with |gR|.
 

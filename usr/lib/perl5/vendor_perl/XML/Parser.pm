@@ -17,7 +17,7 @@ use Carp;
 
 BEGIN {
     require XML::Parser::Expat;
-    $VERSION = '2.59';
+    $VERSION = '2.61';
     die "Parser.pm and Expat.pm versions don't match"
       unless $VERSION eq $XML::Parser::Expat::VERSION;
 }
@@ -131,14 +131,16 @@ sub setHandlers {
     return @ret;
 }
 
+sub _expat_options {
+    my ($self) = @_;
+    map { $_ => $self->{$_} }
+      grep { !exists $self->{Non_Expat_Options}{$_} }
+      keys %{$self};
+}
+
 sub parse_start {
     my $self          = shift;
-    my @expat_options = ();
-
-    for my $key ( keys %{$self} ) {
-        push( @expat_options, $key, $self->{$key} )
-          unless exists $self->{Non_Expat_Options}->{$key};
-    }
+    my @expat_options = $self->_expat_options;
 
     my %handlers = %{ $self->{Handlers} };
     my $init     = delete $handlers{Init};
@@ -166,11 +168,7 @@ sub parse_start {
 sub parse {
     my $self          = shift;
     my $arg           = shift;
-    my @expat_options = ();
-    for my $key ( keys %{$self} ) {
-        push( @expat_options, $key, $self->{$key} )
-          unless exists $self->{Non_Expat_Options}->{$key};
-    }
+    my @expat_options = $self->_expat_options;
 
     my $expat    = XML::Parser::Expat->new( @expat_options, @_ );
     my %handlers = %{ $self->{Handlers} };
@@ -388,7 +386,9 @@ They can also be given as extra arguments to the parse methods, in which
 case they override options given at XML::Parser creation time.
 
 The behavior of the parser is controlled either by C<L</STYLES>> and/or
-C<L</HANDLERS>> options, or by L</setHandlers> method. These all provide
+C<L</HANDLERS>> options, or by the
+L<setHandlers|/"setHandlers(TYPE, HANDLER [, TYPE, HANDLER [...]])"> method.
+These all provide
 mechanisms for XML::Parser to set the handlers needed by XML::Parser::Expat.
 If neither C<Style> nor C<Handlers> are specified, then parsing just
 checks the document for being well-formed.
@@ -488,11 +488,33 @@ is activated. In this mode, PE references are resolved by expat (via the
 B<ExternEnt> handler) and subsequent declarations are routed to their
 dedicated declaration handlers instead of the Default handler.
 
+=item * MaxEntitySize
+
+Sets the maximum size (in bytes) for each external entity fetched via the
+LWP handler.  When an entity exceeds this limit, the fetch is aborted and
+a parse error is raised.  Defaults to 10,485,760 (10 MB).  Set to C<0> to
+disable the size limit entirely.
+
+The LWP handler fetches every external entity through L<LWP::UserAgent>,
+not only C<http:> and C<https:> ones.  A SYSTEM identifier that is a
+relative or absolute local path is resolved to a C<file:> URI, so the limit
+applies to local entity files (including an external DTD) as well as to
+network responses.  The limit applies to each entity separately, not to
+the total size of all entities in a document.
+
+This option only affects the built-in LWP external entity handler.  It has
+no effect when using a custom ExternEnt handler or the file-based handler
+(NoLWP).
+
 =item * NoLWP
 
 This option has no effect if the ExternEnt or ExternEntFin handlers are
 directly set. Otherwise, if true, it forces the use of a file based external
 entity handler.
+
+Note that the file based handler still reads any local file named by an
+external entity, so C<NoLWP> alone is not sufficient for untrusted input.
+See L<"External Entities and Untrusted Input"> below.
 
 =item * BillionLaughsAttackProtectionMaximumAmplification
 
@@ -705,6 +727,12 @@ handler for external entities. Even without the NoLWP option, if the
 URI or LWP modules are missing, the file based handler ends up being used
 after giving a warning on the first external entity reference.
 
+B<Security note:> with the default LWP handler, an external entity in the
+document (for example C<< <!ENTITY e SYSTEM "http://host/path"> >>) causes the
+parser to make a network request to whatever URL the document names. Do not
+rely on the default handler when parsing untrusted XML. See
+L<"External Entities and Untrusted Input">.
+
 The LWP external entity handler will use proxies defined in the environment
 (http_proxy, ftp_proxy, etc.).
 
@@ -899,6 +927,15 @@ looks for a file in the path list @XML::Parser::Expat::Encoding_Path, that
 matches the lower-cased name with a '.enc' extension. The first one it
 finds, it loads.
 
+As a security measure, the default @XML::Parser::Expat::Encoding_Path
+contains only the directories where this distribution's encoding maps are
+installed. It does not include the current working directory, so a
+document cannot cause an encoding map to be loaded from there. See
+L<"Encoding Maps and the Working Directory"> under L<"SECURITY">. To use
+your own encoding maps, add their directory to the path list:
+
+  push @XML::Parser::Expat::Encoding_Path, '/path/to/my/encodings';
+
 If you wish to build your own encoding maps, check out the XML::Encoding
 module from CPAN.
 
@@ -943,6 +980,76 @@ C<parsefile>, or C<parse_start> call on the parser instance.
 
 All of these options will C<croak> at runtime if the underlying libexpat does
 not support them.
+
+=head2 External Entities and Untrusted Input
+
+By default, XML::Parser resolves external entities declared in the document.
+When L<LWP::UserAgent> and L<URI> are installed and no B<ExternEnt> handler or
+B<NoLWP> option is given, the default handler fetches the entity's system
+identifier with LWP. A document such as:
+
+  <!DOCTYPE d [ <!ENTITY e SYSTEM "http://169.254.169.254/latest/meta-data/"> ]>
+  <d>&e;</d>
+
+will cause the parser to request that URL and splice the response into the
+parsed content. This allows a document author to make the parsing process
+reach internal network services or cloud metadata endpoints (Server-Side
+Request Forgery), and to read their responses if the parsed output is
+returned to them. LWP follows redirects and honours proxy environment
+variables, so the URL that is ultimately contacted may differ from the one in
+the document.
+
+With B<NoLWP>, or when LWP is not installed, the file based handler is used
+instead. It makes no network requests, but it will open and read any local
+file the document names (for example C</etc/passwd>), which is equally
+dangerous for untrusted input.
+
+B<NoExpand> does not prevent external entities from being resolved.
+
+When parsing XML from an untrusted source, install your own B<ExternEnt>
+handler. To reject documents that reference external entities, return
+C<undef>, which makes the parse fail:
+
+  my $parser = XML::Parser->new(
+    Style    => 'Tree',
+    Handlers => { ExternEnt => sub { return undef } },
+  );
+
+To silently ignore them instead, return an empty string:
+
+  my $parser = XML::Parser->new(
+    Style    => 'Tree',
+    Handlers => { ExternEnt => sub { return '' } },
+  );
+
+If some external entities are legitimately needed, write a handler that
+resolves only an explicit allowlist of known system identifiers (for
+example, a local copy of a DTD) and returns C<undef> for everything else.
+
+=head2 Encoding Maps and the Working Directory
+
+The encoding named in a document's XML declaration is chosen by whoever
+wrote the document. When expat doesn't know that encoding, XML::Parser
+looks for a matching F<.enc> encoding map file and loads it (see
+L<"ENCODINGS">). Encoding map files are binary data parsed by C code, so
+they must come from a trusted location.
+
+To prevent a document from loading an encoding map that an attacker has
+placed on disk, XML::Parser only searches the directories listed in
+@XML::Parser::Expat::Encoding_Path for encodings named in a document. By
+default that list contains only the directories where this distribution's
+own encoding maps are installed. B<The current working directory is not
+searched.> Earlier versions searched it, so a process parsing untrusted XML
+in a directory that also held untrusted files (for example, uploads) could
+be made to load a crafted encoding map.
+
+If you add directories to @XML::Parser::Expat::Encoding_Path, add only
+directories that untrusted users cannot write to. In particular, don't add
+the current directory (C<.>) back to the list when parsing untrusted input.
+
+Calling C<XML::Parser::Expat::load_encoding()> directly with a path that
+includes a directory part (for example C<./myenc>) still loads that file.
+That is the application's explicit choice, and a document cannot trigger it.
 
 =head2 Billion Laughs Attack Protection
 

@@ -1,14 +1,12 @@
 package XML::Parser::Expat;
 
 use strict;
-
-# warnings not enabled globally: namespace methods use int() on strings
-# that may not be numeric and rely on 'no warnings "numeric"' locally.
+use warnings;
 
 use XSLoader;
 use Carp;
 
-our $VERSION = '2.59';
+our $VERSION = '2.61';
 
 our ( %Encoding_Table, @Encoding_Path );
 
@@ -24,7 +22,6 @@ eval { $_share_dir = File::ShareDir::dist_dir('XML-Parser') };
     ( defined $_share_dir && -d $_share_dir ? ($_share_dir) : () ),
     grep( -d $_,
         map( File::Spec->catdir( $_, qw(XML Parser Encodings) ), @INC ) ),
-    File::Spec->curdir
 );
 
 XSLoader::load( 'XML::Parser::Expat', $VERSION );
@@ -101,13 +98,28 @@ sub load_encoding {
 
     $file =~ s!([^/]+)$!\L$1\E!;
     $file .= '.enc' unless $file =~ /\.enc$/;
+
+    # A bare name (no directory part) is what expat passes for an encoding
+    # named in a document's XML declaration.  Only look for those in
+    # @Encoding_Path; never fall back to the current working directory,
+    # which may contain files an attacker can control.
+    my ( $vol, $dir ) = File::Spec->splitpath($file);
+    my $bare = ( $vol eq '' && $dir eq '' );
+
     unless ( $file =~ m!^/! ) {
+        my $found;
         foreach (@Encoding_Path) {
             my $tmp = File::Spec->catfile( $_, $file );
             if ( -e $tmp ) {
-                $file = $tmp;
+                $found = $tmp;
                 last;
             }
+        }
+        if ( defined $found ) {
+            $file = $found;
+        }
+        elsif ($bare) {
+            croak("Couldn't open encmap $file:\nnot found in \@Encoding_Path\n");
         }
     }
 
@@ -433,14 +445,9 @@ sub xml_escape {
             $text =~ s/\'/\&apos;/g;
         }
         else {
-            my $rep = '&#' . sprintf( 'x%X', ord($_) ) . ';';
-            if (/\W/) {
-                my $ptrn = "\\$_";
-                $text =~ s/$ptrn/$rep/g;
-            }
-            else {
-                $text =~ s/$_/$rep/g;
-            }
+            my $rep  = '&#' . sprintf( 'x%X', ord($_) ) . ';';
+            my $ptrn = quotemeta($_);
+            $text =~ s/$ptrn/$rep/g;
         }
     }
     $text;
@@ -1494,6 +1501,27 @@ the name of a file. The basename is converted to lowercase and a '.enc'
 extension is appended unless there's one already there. Then, unless
 it's an absolute pathname (i.e. begins with '/'), the first file by that
 name discovered in the @Encoding_Path path list is used.
+
+B<Security:> the encoding name in a document's XML declaration is
+controlled by the document's author, and expat passes it to this function
+as a bare name with no directory part. To stop a document from loading an
+encoding map an attacker has placed on disk, a bare name is looked up
+B<only> in @Encoding_Path, and this function croaks if no match is found.
+It does B<not> fall back to the current working directory.
+
+A name that includes a directory part, such as C<./myenc> or
+C<encodings/myenc>, can only come from application code. It is still
+opened relative to the current working directory if it isn't found in
+@Encoding_Path.
+
+The default @Encoding_Path contains only the encoding maps installed with
+this distribution; it does not include the current working directory. To
+load encoding maps from another directory automatically, add it to the
+list. Add only directories that untrusted users cannot write to:
+
+  push @XML::Parser::Expat::Encoding_Path, '/path/to/my/encodings';
+
+See L<XML::Parser/"Encoding Maps and the Working Directory"> for details.
 
 The encoding in the file is loaded and kept in the %Encoding_Table
 table. Earlier encodings of the same name are replaced.

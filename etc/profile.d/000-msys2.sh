@@ -1,14 +1,16 @@
 # Setting XDG_DATA_DIRS allows bash-completion to find completion files
 # installed in the mingw package prefixes as well
-if [ ! "${MINGW_PREFIX}" = "" ]; then
+if [ ! "${MINGW_PREFIX:-}" = "" ]; then
     XDG_DATA_DIRS="/usr/local/share/:/usr/share/"
     export XDG_DATA_DIRS="$MINGW_PREFIX/share/:$XDG_DATA_DIRS"
+else
+    unset XDG_DATA_DIRS # Avoid leaking the variable from a MINGW shell into MSYS2 shell
 fi
 
 # Warn the user on the first login shell in case we detect a too old Windows version
 _warn_deprecated_winver()
 {
-    if [ "$__MSYS2_WINDOWS_VERSION_WARNING_DONE" = "true" ]; then
+    if [ "${__MSYS2_WINDOWS_VERSION_WARNING_DONE:-}" = "true" ]; then
         return;
     fi
 
@@ -25,4 +27,10 @@ _warn_deprecated_winver()
 
 _warn_deprecated_winver;
 unset _warn_deprecated_winver;
+
+
+# Default to removing the write permission for group and other
+#  (files normally created with mode 777 become 755; files created with
+#  mode 666 become 644)
+umask 022
 

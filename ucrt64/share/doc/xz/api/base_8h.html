@@ -22,7 +22,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">liblzma (XZ Utils)<span id="projectnumber">&#160;5.8.4</span>
+   <div id="projectname">liblzma (XZ Utils)<span id="projectnumber">&#160;5.8.5</span>
    </div>
   </td>
  </tr>
@@ -517,6 +517,10 @@ Functions</h2></td></tr>
 <p>Get the memory usage of decoder filter chain. </p>
 <p>This function is currently supported only when *strm has been initialized with a function that takes a memlimit argument. With other functions, you should use e.g. <a class="el" href="filter_8h.html#a730f9391e85a5979bcd1b32643ae7176" title="Calculate approximate memory requirements for raw encoder.">lzma_raw_encoder_memusage()</a> or <a class="el" href="filter_8h.html#a58511249ae9206d7de7c5d1f05842297" title="Calculate approximate memory requirements for raw decoder.">lzma_raw_decoder_memusage()</a> to estimate the memory requirements.</p>
 <p>This function is useful e.g. after LZMA_MEMLIMIT_ERROR to find out how big the memory usage limit should have been to decode the input. Note that this may give misleading information if decoding .xz Streams that have multiple Blocks, because each Block can have different memory requirements.</p>
+<p>Bugs in liblzma 5.8.4 and older:</p><ul>
+<li><a class="el" href="container_8h.html#a7179d178e6430c10e2006a467921e98e" title="Initialize multithreaded .xz Stream decoder.">lzma_stream_decoder_mt()</a>: If <a class="el" href="#a28cc09bc422d5ba1e0187c9f2af5d957" title="Encode or decode data.">lzma_code()</a> returned LZMA_MEMLIMIT_ERROR, then <a class="el" href="#a418b210cf206782a73cd9de7dc27f670" title="Get the memory usage of decoder filter chain.">lzma_memusage()</a> returned a bogus value that was smaller than the required amount of memory. <a class="el" href="#afc49d4cf75b73128a167df3407505f7b" title="Set the memory usage limit.">lzma_memlimit_set()</a> accepted the value, but continuing with <a class="el" href="#a28cc09bc422d5ba1e0187c9f2af5d957" title="Encode or decode data.">lzma_code()</a> kept failing with LZMA_MEMLIMIT_ERROR.</li>
+<li><a class="el" href="container_8h.html#a02b7683ef98d8049788961370a8b28c0" title="Initialize .xz Stream decoder.">lzma_stream_decoder()</a>, <a class="el" href="container_8h.html#a5f43c3a1035e5a226dcd298f4162b861" title="Initialize .lzma decoder (legacy file format).">lzma_alone_decoder()</a>, and <a class="el" href="container_8h.html#a97689f5709e0db1e2dac450f5ce4e5eb" title="Initialize .lz (lzip) decoder (a foreign file format).">lzma_lzip_decoder()</a>: If <a class="el" href="#a418b210cf206782a73cd9de7dc27f670" title="Get the memory usage of decoder filter chain.">lzma_memusage()</a> was called immediately after a <a class="el" href="structlzma__stream.html" title="Passing data to and from liblzma.">lzma_stream</a> had been reinitialized, <a class="el" href="#a418b210cf206782a73cd9de7dc27f670" title="Get the memory usage of decoder filter chain.">lzma_memusage()</a> didn't account for the memory that was cached from the previous initialization. <a class="el" href="#a418b210cf206782a73cd9de7dc27f670" title="Get the memory usage of decoder filter chain.">lzma_memusage()</a> returned correct information once at least one output byte was produced.</li>
+</ul>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">strm</td><td>Pointer to <a class="el" href="structlzma__stream.html" title="Passing data to and from liblzma.">lzma_stream</a> that is at least initialized with LZMA_STREAM_INIT.</td></tr>

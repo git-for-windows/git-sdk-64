@@ -22,7 +22,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">liblzma (XZ Utils)<span id="projectnumber">&#160;5.8.4</span>
+   <div id="projectname">liblzma (XZ Utils)<span id="projectnumber">&#160;5.8.5</span>
    </div>
   </td>
  </tr>
@@ -121,6 +121,7 @@ Functions</h2></td></tr>
 
 <p>Get the total amount of physical memory (RAM) in bytes. </p>
 <p>This function may be useful when determining a reasonable memory usage limit for decompressing or how much memory it is OK to use for compressing.</p>
+<p>Since liblzma 5.8.5: On Linux, if cgroup v2 memory.max is lower than the amount of physical memory, the memory.max value is returned.</p>
 <dl class="section return"><dt>Returns</dt><dd>On success, the total amount of physical memory in bytes is returned. If the amount of RAM cannot be determined, zero is returned. This can happen if an error occurs or if there is no code in liblzma to detect the amount of RAM on the specific operating system. </dd></dl>
 
 </div>
@@ -150,6 +151,7 @@ Functions</h2></td></tr>
 
 <p>Get the number of processor cores or threads. </p>
 <p>This function may be useful when determining how many threads to use. If the hardware supports more than one thread per CPU core, the number of hardware threads is returned if that information is available.</p>
+<p>Since liblzma 5.8.5: On Linux, if cgroup v2 cpu.max is lower than the available hardware threads, the return value is the number of threads that can be fully utilitized without being throttled or at least 1 (in case cpu.max is less than 100 % of one core).</p>
 <dl class="section return"><dt>Returns</dt><dd>On success, the number of available CPU threads or cores is returned. If this information isn't available or an error occurs, zero is returned. </dd></dl>
 
 </div>
