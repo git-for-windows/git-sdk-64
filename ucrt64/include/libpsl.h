@@ -1,5 +1,5 @@
 /*
- * Copyright(c) 2014-2024 Tim Ruehsen
+ * Copyright (C) 2014-2026 Tim Rühsen and Libpsl Contributors.
  *
  * Permission is hereby granted, free of charge, to any person obtaining a
  * copy of this software and associated documentation files (the "Software"),
@@ -23,9 +23,6 @@
  *
  * Header file for libpsl library routines
  *
- * Changelog
- * 20.03.2014  Tim Ruehsen  created
- *
  */
 
 #ifndef LIBPSL_LIBPSL_H
@@ -34,11 +31,11 @@
 #include <stdio.h>
 #include <time.h>
 
-#define PSL_VERSION "0.21.5"
+#define PSL_VERSION "0.23.3"
 #define PSL_VERSION_MAJOR 0
-#define PSL_VERSION_MINOR 21
-#define PSL_VERSION_PATCH 5
-#define PSL_VERSION_NUMBER 0x001505
+#define PSL_VERSION_MINOR 23
+#define PSL_VERSION_PATCH 3
+#define PSL_VERSION_NUMBER 0x001703
 
 /* support clang's __has_declspec_attribute attribute */
 #ifndef __has_declspec_attribute
