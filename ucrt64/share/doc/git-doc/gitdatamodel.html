@@ -579,7 +579,12 @@ It lists, for each item in the tree:</p>
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p>The <strong>filename</strong>, for example <code>hello.py</code></p>
+<p>The <strong>filename</strong>, for example <code>hello.py</code>. The tree format itself imposes
+no fixed limit on the filename length, but such names are not portable
+across all systems: the <code>largePathname</code> check of <a href="git-fsck.html">git-fsck(1)</a>
+warns about names longer than 4096 bytes by default, and operating
+systems impose lower limits (POSIX <code>NAME_MAX</code> is 255 bytes on Linux,
+and Windows limits full paths to 260 characters by default).</p>
 </li>
 <li>
 <p>The <strong>file type</strong>, which must be one of these five types:</p>
@@ -1005,7 +1010,7 @@ For example, here&#8217;s the reflog for a <code>main</code> branch which has ch
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-03 15:19:50 UTC
+Last updated 2026-12-09 09:24:15 UTC
 </div>
 </div>
 </body>

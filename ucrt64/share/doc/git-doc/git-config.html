@@ -3864,7 +3864,8 @@ variable when it is set, and the environment variable
 <p>Commands such as <code>commit</code> and <code>tag</code> that let you edit
 messages consider a line that begins with this character
 commented, and removes them after the editor returns
-(default <em>#</em>).</p>
+(default <em>#</em>). Scripts can query the comment string with
+<code>git</code> <code>var</code> <code>GIT_COMMENT_STRING</code>.</p>
 <div class="paragraph">
 <p>If set to "auto", <code>git-commit</code> will select a character that is not
 the beginning character of any line in existing commit messages.
@@ -6871,32 +6872,74 @@ unset, curl&#8217;s default value is used. Can be overridden by the
 </dd>
 <dt class="hdlist1">http.retryAfter</dt>
 <dd>
-<p>Default wait time in seconds before retrying when a server returns
-HTTP 429 (Too Many Requests) without a Retry-After header.
-Defaults to 0 (retry immediately). When a Retry-After header is
-present, its value takes precedence over this setting; however,
-automatic use of the server-provided <code>Retry-After</code> header requires
-libcurl 7.66.0 or later. On older versions, configure this setting
-manually to control the retry delay. Can be overridden by the
+<p>Initial wait time in seconds before retrying when a server returns
+a retryable HTTP status code without a Retry-After header. The
+set of retryable status codes is configured by
+<code>http.retryStatusCodes</code>, which includes only HTTP 429 (Too Many
+Requests) by default.
+Defaults to 10. When positive and no Retry-After header is
+present, the first retry waits <code>http.retryAfter</code> seconds and the
+delay doubles on each subsequent retry attempt
+(<code>http.retryAfter</code> <code>*</code> <code>2^</code>(<code>attempt</code> <code>-</code> <code>1</code>)), capped at
+<code>http.maxRetryTime</code>. Set to 0 to retry immediately without waiting
+on every attempt (unless a Retry-After header is present). When a
+Retry-After header is present, its value takes precedence over
+this setting; however, automatic use of the server-provided
+<code>Retry-After</code> header requires libcurl 7.66.0 or later (7.84.0 or
+later for <code>Retry-After:</code> <code>0</code>). On versions older than 7.66.0,
+<code>Retry-After</code> headers are ignored and <code>http.retryAfter</code> is always
+used. Can be overridden by the
 <code>GIT_HTTP_RETRY_AFTER</code> environment variable.
-See also <code>http.maxRetries</code> and <code>http.maxRetryTime</code>.</p>
+See also <code>http.maxRetries</code>, <code>http.maxRetryTime</code>, and
+<code>http.retryStatusCodes</code>.</p>
 </dd>
 <dt class="hdlist1">http.maxRetries</dt>
 <dd>
-<p>Maximum number of times to retry after receiving HTTP 429 (Too Many
-Requests) responses. Set to 0 (the default) to disable retries.
+<p>Maximum number of times to retry after receiving a retryable HTTP
+status code. The set of retryable status codes is configured by
+<code>http.retryStatusCodes</code>, which includes only HTTP 429 (Too Many
+Requests) by default. Retries apply to HTTP GET requests and
+read-only smart-HTTP POST requests (<code>git-upload-pack</code> and
+<code>git-upload-archive</code>). Set to 0 (the default) to disable retries.
 Can be overridden by the <code>GIT_HTTP_MAX_RETRIES</code> environment variable.
-See also <code>http.retryAfter</code> and <code>http.maxRetryTime</code>.</p>
+See also <code>http.retryAfter</code>, <code>http.maxRetryTime</code>, and
+<code>http.retryStatusCodes</code>.</p>
 </dd>
 <dt class="hdlist1">http.maxRetryTime</dt>
 <dd>
 <p>Maximum time in seconds to wait for a single retry attempt when
-handling HTTP 429 (Too Many Requests) responses. If the server
-requests a delay (via Retry-After header) or if <code>http.retryAfter</code>
-is configured with a value that exceeds this maximum, Git will fail
-immediately rather than waiting. Default is 300 seconds (5 minutes).
+handling a retryable HTTP status code. The set of retryable
+status codes is configured by <code>http.retryStatusCodes</code>, which
+includes only HTTP 429 (Too Many Requests) by default.
+If the server requests a delay (via Retry-After header) or if
+<code>http.retryAfter</code> itself exceeds this maximum,
+Git will fail immediately rather than waiting. Exponentially
+backed-off delays computed from <code>http.retryAfter</code>, however, are
+capped at this maximum rather than causing an immediate failure.
+Default is 300 seconds (5 minutes).
 Can be overridden by the <code>GIT_HTTP_MAX_RETRY_TIME</code> environment
-variable. See also <code>http.retryAfter</code> and <code>http.maxRetries</code>.</p>
+variable. See also <code>http.retryAfter</code>, <code>http.maxRetries</code>, and
+<code>http.retryStatusCodes</code>.</p>
+</dd>
+<dt class="hdlist1">http.retryStatusCodes</dt>
+<dd>
+<p>Comma- or whitespace-separated list of HTTP status codes (in the
+400..599 range) that should be retried up to <code>http.maxRetries</code>
+times. Defaults to <code>429</code> (Too Many Requests). Can be overridden by
+the <code>GIT_HTTP_RETRY_STATUS_CODES</code> environment variable.
+An empty value, whether from the configuration or from the
+environment variable, disables retries for all status codes; it
+does not restore the default. HTTP 401 and 404 are handled
+separately (as authentication and "not found" responses), so
+listing them has no effect.
+See also <code>http.maxRetries</code>, <code>http.retryAfter</code>, and
+<code>http.maxRetryTime</code>.</p>
+<div class="paragraph">
+<p>Service providers are expected to return HTTP 429 when rate-limiting or
+overloaded. Configuring additional status codes (for example,
+<code>429,502,503,504</code>) is intended only as a temporary workaround while the
+underlying provider or proxy infrastructure is fixed.</p>
+</div>
 </dd>
 <dt class="hdlist1">http.noEPSV</dt>
 <dd>
@@ -11330,7 +11373,7 @@ looks like</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-03 15:19:50 UTC
+Last updated 2026-12-09 09:24:15 UTC
 </div>
 </div>
 </body>
