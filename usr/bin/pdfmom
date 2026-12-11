@@ -66,7 +66,7 @@ sub autopsy
     my $finding;
 
     if ($waitstatus == -1) {
-	$finding = "unable to run groff: $!\n";
+	$finding = "unable to run $groff: $!\n";
     }
     elsif ($? & 127) {
 	$finding = sprintf("$groff died with signal %d, %s core dump\n",
@@ -151,7 +151,7 @@ while (my $c=Clean(shift))
     }
     elsif ($c eq '-v' or $c eq '--version')
     {
-	print "GNU pdfmom (groff) version 1.24.2\n";
+	print "GNU pdfmom (groff) version 1.25.0\n";
 	my $waitstatus = system("$groff -T$dev --version");
 	abort(autopsy($?)) unless $waitstatus == 0;
 	exit;
@@ -217,7 +217,10 @@ if ($dev eq 'pdf')
 }
 elsif ($dev eq 'ps')
 {
-	$waitstatus = system("$groff -Tpdf -dLABEL.REFS=1 $mom -z $cmdstring 2>&1 | LC_ALL=C grep '^\\. *ds' | pdfroff -mpdfmark $mom --no-toc - $preconv $cmdstring");
+        my $pdfroff=`which pdfroff 2>/dev/null`;
+        chomp($pdfroff);
+        abort("Since version 1.24.0 of groff, the pdfmark files (including pdfroff)\nare no longer included with groff. They can be seprately downloaded from:\n\nhttps://savannah.nongnu.org/projects/groff-pdfmark\n\n") if !$pdfroff;
+	$waitstatus = system("$groff -Tpdf -dLABEL.REFS=1 $mom -z $cmdstring 2>&1 | LC_ALL=C grep '^\\. *ds' | $pdfroff -mpdfmark $mom --no-toc - $preconv $cmdstring");
 	abort(autopsy($?)) unless $waitstatus == 0;
 }
 elsif ($dev eq '-z') # pseudo dev - just compile for warnings

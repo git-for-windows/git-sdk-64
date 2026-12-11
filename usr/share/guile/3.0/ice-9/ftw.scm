@@ -1,6 +1,6 @@
 ;;;; ftw.scm --- file system tree walk
 
-;;;; 	Copyright (C) 2002, 2003, 2006, 2011, 2012, 2014, 2016, 2018 Free Software Foundation, Inc.
+;;;; 	Copyright (C) 2002, 2003, 2006, 2011, 2012, 2014, 2016, 2018, 2026 Free Software Foundation, Inc.
 ;;;;
 ;;;; This library is free software; you can redistribute it and/or
 ;;;; modify it under the terms of the GNU Lesser General Public
@@ -340,7 +340,7 @@
          (odev (let ((s (false-if-exception (lstat filename))))
                  (if s (stat:dev s) -1)))
          (same-dev? (if (memq 'mount control-flags)
-                        (lambda (s) (= (stat:dev s) odev))
+                        (lambda (s) (or (not s) (= (stat:dev s) odev)))
                         (lambda (s) #t)))
          (base-sub (lambda (name base) (substring name 0 base)))
          (maybe-cd (if (memq 'chdir control-flags)

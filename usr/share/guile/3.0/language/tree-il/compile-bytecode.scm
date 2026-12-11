@@ -1,6 +1,6 @@
 ;;; Lightweight compiler directly from Tree-IL to bytecode
 
-;; Copyright (C) 2020-2021,2023 Free Software Foundation, Inc.
+;; Copyright (C) 2020-2021,2023,2026 Free Software Foundation, Inc.
 
 ;;; This library is free software; you can redistribute it and/or modify it
 ;;; under the terms of the GNU Lesser General Public License as published by
@@ -395,6 +395,9 @@
        ;; Reify primitives.
        (($ <primitive-ref> src name) (reify-primref src name))
 
+       (($ <primcall> src 'neg (a))
+        (make-primcall src '- (list (make-const src 0) a)))
+
        ;; Invert >= and >.
        (($ <primcall> src '>= (a b)) (reify-branch src '<= (list b a)))
        (($ <primcall> src '>  (a b)) (reify-branch src '<  (list b a)))
@@ -699,37 +702,37 @@ in the frame with for the lambda-case clause @var{clause}."
          ((maybe-unused) meta)
          (else (acons k v meta)))))))
 
+(define-record-type <env>
+  (make-env prev name id idx closure? boxed? next-local)
+  env?
+
+  ;; Outer <env>, or #f.
+  (prev env-prev)
+
+  ;; Pretty name of the binding, or #f.
+  (name env-name)
+
+  ;; For a lexical (local or closure), its sym.  For temporaries, #f.
+  (id env-id)
+
+  ;; For temporary or local, index from SP at which this value can be
+  ;; loaded.  Otherwise index from closure.
+  (idx env-idx)
+
+  ;; True for closure vars, false otherwise.
+  (closure? env-closure?)
+
+  ;; True for boxed vars, false otherwise.  Only lexicals can be boxed.
+  (boxed? env-boxed?)
+
+  ;; If another local is pushed on inside this lexical environment,
+  ;; where it should be written.  Usually the same as (1- idx) except
+  ;; in the case of lexical aliases.  Invariant: no binding in the
+  ;; <env> chain has an idx of next-local or lower.  For closure
+  ;; bindings, #f.
+  (next-local env-next-local))
+
 (define (compile-closure asm closure assigned? lookup-closure)
-  (define-record-type <env>
-    (make-env prev name id idx closure? boxed? next-local)
-    env?
-
-    ;; Outer <env>, or #f.
-    (prev env-prev)
-
-    ;; Pretty name of the binding, or #f.
-    (name env-name)
-
-    ;; For a lexical (local or closure), its sym.  For temporaries, #f.
-    (id env-id)
-
-    ;; For temporary or local, index from SP at which this value can be
-    ;; loaded.  Otherwise index from closure.
-    (idx env-idx)
-
-    ;; True for closure vars, false otherwise.
-    (closure? env-closure?)
-
-    ;; True for boxed vars, false otherwise.  Only lexicals can be boxed.
-    (boxed? env-boxed?)
-
-    ;; If another local is pushed on inside this lexical environment,
-    ;; where it should be written.  Usually the same as (1- idx) except
-    ;; in the case of lexical aliases.  Invariant: no binding in the
-    ;; <env> chain has an idx of next-local or lower.  For closure
-    ;; bindings, #f.
-    (next-local env-next-local))
-
   (define (lookup-lexical sym env)
     (match env
       (($ <env> prev _ id)

@@ -6,10 +6,11 @@ package Date::Language::Italian;
 
 use strict;
 use warnings;
+use utf8;
 use Date::Language ();
 use base 'Date::Language';
 
-our $VERSION = '2.35'; # VERSION: generated
+our $VERSION = '2.36'; # VERSION: generated
 # ABSTRACT: Italian localization for Date::Format
 
 our (@DoW, @DoWs, @MoY, @MoYs, @AMPM, @Dsuf, %MoY, %DoW);
@@ -17,7 +18,7 @@ our (@DoW, @DoWs, @MoY, @MoYs, @AMPM, @Dsuf, %MoY, %DoW);
 @MoY  = qw(Gennaio Febbraio Marzo Aprile Maggio Giugno
        Luglio Agosto Settembre Ottobre Novembre Dicembre);
 @MoYs = qw(Gen Feb Mar Apr Mag Giu Lug Ago Set Ott Nov Dic);
-@DoW  = qw(Domenica Lunedi Martedi Mercoledi Giovedi Venerdi Sabato);
+@DoW  = qw(Domenica Lunedì Martedì Mercoledì Giovedì Venerdì Sabato);
 @DoWs = qw(Dom Lun Mar Mer Gio Ven Sab);
 
 use Date::Language::English ();
@@ -49,7 +50,7 @@ Date::Language::Italian - Italian localization for Date::Format
 
 =head1 VERSION
 
-version 2.35
+version 2.36
 
 =head1 AUTHOR
 

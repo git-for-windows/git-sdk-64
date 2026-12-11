@@ -1,5 +1,5 @@
 ;;; Scheme reader
-;;; Copyright (C) 1995-1997,1999-2001,2003-2004,2006-2012,2014-2021
+;;; Copyright (C) 1995-1997,1999-2001,2003-2004,2006-2012,2014-2021,2026
 ;;;   Free Software Foundation, Inc.
 ;;;
 ;;; This library is free software: you can redistribute it and/or modify
@@ -100,6 +100,115 @@
                                        read-options-inherit-all)
                                    field value)))
 
+;;; Lazily load (srfi srfi-207 internal) to avoid loading (ice-9
+;;; exceptions) before it is done in boot-9.
+(define bytestring-error
+  (let ((%bytestring-error #f))
+    (lambda (message . irritants)
+      (unless %bytestring-error
+        (set! %bytestring-error (module-ref (resolve-interface '(srfi srfi-207 internal))
+                                            'bytestring-error)))
+      (apply %bytestring-error message irritants))))
+
+(define (read-bytestring-content port)
+  ;; Must use port, not (peek)/(next).
+  (let ((ch (read-char port)))
+    (when (eof-object? ch)
+      (bytestring-error "end of input instead of bytestring opening #\\\""))
+    (unless (eqv? ch #\")
+      (bytestring-error "expected bytestring opening #\\\"" ch)))
+  (let lp ((out '()))
+    (let ((ch (read-char port)))
+      (cond
+       ((eof-object? ch)
+        (bytestring-error "unexpected end of input while reading bytestring"))
+       ((eqv? ch #\")
+        (list->typed-array 'vu8 1 (reverse! out)))
+       ((eqv? ch #\\)
+        (let* ((ch (read-char port)))
+          (when (eof-object? ch)
+            (bytestring-error "unexpected end of input within escape sequence"))
+          (case ch
+            ((#\a) (lp (cons 7 out)))
+            ((#\b) (lp (cons 8 out)))
+            ((#\t) (lp (cons 9 out)))
+            ((#\n) (lp (cons 10 out)))
+            ((#\r) (lp (cons 13 out)))
+            ((#\") (lp (cons 34 out)))
+            ((#\\) (lp (cons 92 out)))
+            ((#\|) (lp (cons 124 out)))
+            ((#\x)
+             (define (skip-prefix-zeros)
+               ;; Leave one zero before a ; to handle \x0;
+               (let ((ch (peek-char port)))
+                 (cond
+                  ((eof-object? ch) ch)
+                  ((char=? ch #\0)
+                   (let ((zero (read-char port)))
+                     (if (char=? (peek-char port) #\;)
+                         (unread-char zero port)
+                         (skip-prefix-zeros)))))))
+             (define (read-hex which)
+               (let* ((h (read-char port)))
+                 (when (eof-object? h)
+                   (bytestring-error
+                    (format #f "end of input at ~s bytestring hex escape char" which)))
+                 (case h
+                   ((#\;) h)
+                   ((#\0) 0)
+                   ((#\1) 1)
+                   ((#\2) 2)
+                   ((#\3) 3)
+                   ((#\4) 4)
+                   ((#\5) 5)
+                   ((#\6) 6)
+                   ((#\7) 7)
+                   ((#\8) 8)
+                   ((#\9) 9)
+                   ((#\a #\A) 10)
+                   ((#\b #\B) 11)
+                   ((#\c #\C) 12)
+                   ((#\d #\D) 13)
+                   ((#\e #\E) 14)
+                   ((#\f #\F) 15)
+                   (else
+                    (bytestring-error
+                     (format #f "non-hex ~a character in bytestring hex escape" which)
+                     h)))))
+             (skip-prefix-zeros)
+             (let* ((h1 (read-hex "first"))
+                    (h2 (read-hex "second")))
+               (if (eqv? h2 #\;)
+                   (lp (cons h1 out))
+                   (let ((term (read-char port)))
+
+                     (unless (char=? term #\;)
+                       (bytestring-error "not bytestring hex escape semicolon" term))
+                     (lp (cons (+ (* 16 h1) h2) out))))))
+            (else ;; newline surrounded by optional interline blanks
+             (define (intraline? ch)
+               (and (char-whitespace? ch) (not (char=? ch #\newline))))
+             (define (skip-intraline)
+               (let ((ch (peek-char port)))
+                 (when (and (not (eof-object? ch)) (intraline? ch))
+                   (read-char port)
+                   (skip-intraline))))
+             (cond
+              ((char=? ch #\newline) (skip-intraline) (lp out))
+              ((char-whitespace? ch)
+               (skip-intraline)
+               (unless (char=? (read-char port) #\newline)
+                 (bytestring-error "expected newline after backslash and optional spaces" ch))
+               (skip-intraline)
+               (lp out))
+              (else
+               (bytestring-error "unexpected character after bytesstring backslash" ch)))))))
+       (else
+        (let ((i (char->integer ch)))
+          (unless (<= 20 i 127)
+            (bytestring-error "bytestring char not in valid ASCII range" ch))
+          (lp (cons i out))))))))
+
 (define (%read port annotate strip-annotation)
   ;; init read options
   (define opts (compute-reader-options port))
@@ -121,16 +230,41 @@
   (define (next) (read-char port))
   (define (peek) (peek-char port))
   (define filename (port-filename port))
-  (define (get-pos) (cons (port-line port) (port-column port)))
   ;; We are only ever interested in whether an object is a char or not.
   (define (eof-object? x) (not (char? x)))
+
+  (define linum (port-line port))
+  (define column (port-column port))
+
+  (define (maybe-1+ x)
+    (and x (1+ x)))
+
+    (define (maybe-1- x)
+    (and x (1- x)))
+
+  ;; We keep track of the location of the currently read expression with
+  ;; global variables because they are only read on error path and so we
+  ;; want to avoid register allocation pressure for the happy path.
+  ;;
+  ;; Be careful, BODY should return a single value.
+  (define-syntax-rule (with-position l c body)
+    (let ((l* linum)
+          (c* column))
+      (set! linum l)
+      (set! column c)
+      (let ((v body))
+        (set! linum l*)
+        (set! column c*)
+        v)))
 
   (define (input-error msg args)
     (scm-error 'read-error #f
                (format #f "~A:~S:~S: ~A"
                        (or filename "#<unknown port>")
-                       (1+ (port-line port))
-                       (1+ (port-column port))
+                       (maybe-1+ linum)
+                       column           ;no 1+ because it is always
+                                        ;sampled after reading a
+                                        ;character
                        msg)
                args #f))
 
@@ -153,6 +287,7 @@
             (begin
               (next)
               (lp (cons ch out)))))))
+
   (define-syntax-rule (take-while first pred)
     (take-until first (lambda (ch) (not (pred ch)))))
 
@@ -378,11 +513,11 @@
                        (lp (cdr alist))))))
           (cond
            ((= len 1) ch)
-           ((and (= len 2) (eqv? (string-ref tok 1) dotted-circle))
+           ((and (= len 2) (eqv? (string-ref tok 0) dotted-circle))
             ;; Ignore dotted circles, which may be used to keep
             ;; combining characters from combining with the backslash in
             ;; #\charname.
-            ch)
+            (string-ref tok 1))
            ((and (<= (char->integer #\0) (char->integer ch) (char->integer #\7))
                  (string->number tok 8))
             ;; Specifying a codepoint as an octal value.
@@ -401,7 +536,24 @@
             (error "unknown character name ~a" tok))))))))
 
   (define (read-vector)
-    (list->vector (map strip-annotation (read-parenthesized #\)))))
+    (parse-proper-list
+     (read-parenthesized #\))
+     (lambda (elements count)
+       (let ((v (make-vector count)))
+         (let loop ((k 0)
+                    (elements elements))
+           (cond
+            ((= k count)
+             v)
+            (else
+             (vector-set! v (- count k 1) (car elements))
+             (loop (1+ k) (cdr elements)))))))
+     (lambda (elements rest)
+       (error "bad literal vector `#(~{~a ~}. ~a)'.  Did you mean `#~a'?"
+              (syntax->datum (reverse elements))
+              (syntax->datum rest)
+              (syntax->datum (reverse (cons rest elements)))))
+     identity))
 
   (define (read-srfi-4-vector ch)
     (read-array ch))
@@ -441,121 +593,66 @@
             (maybe-read-boolean-tail "alse")
             #f))))
 
-  (define bytestring-error
-    (hashq-ref %boot-9-shared-internal-state 'bytestring-error))
+  (define (parse-proper-list l success failure strip-annotation)
 
-  (define (read-bytestring-content port)
-    ;; Must use port, not (peek)/(next).
-    (let ((ch (read-char port)))
-      (when (eof-object? ch)
-        (bytestring-error "end of input instead of bytestring opening #\\\""))
-      (unless (eqv? ch #\")
-        (bytestring-error "expected bytestring opening #\\\"" ch)))
-    (let lp ((out '()))
-      (let ((ch (read-char port)))
-        (cond
-         ((eof-object? ch)
-          (bytestring-error "unexpected end of input while reading bytestring"))
-         ((eqv? ch #\")
-          (list->typed-array 'vu8 1 (reverse! out)))
-         ((eqv? ch #\\)
-          (let* ((ch (read-char port)))
-            (when (eof-object? ch)
-              (bytestring-error "unexpected end of input within escape sequence"))
-            (case ch
-              ((#\a) (lp (cons 7 out)))
-              ((#\b) (lp (cons 8 out)))
-              ((#\t) (lp (cons 9 out)))
-              ((#\n) (lp (cons 10 out)))
-              ((#\r) (lp (cons 13 out)))
-              ((#\") (lp (cons 34 out)))
-              ((#\\) (lp (cons 92 out)))
-              ((#\|) (lp (cons 124 out)))
-              ((#\x)
-               (define (skip-prefix-zeros)
-                 ;; Leave one zero before a ; to handle \x0;
-                 (let ((ch (peek-char port)))
-                   (cond
-                    ((eof-object? ch) ch)
-                    ((char=? ch #\0)
-                     (let ((zero (read-char port)))
-                       (if (char=? (peek-char port) #\;)
-                           (unread-char zero port)
-                           (skip-prefix-zeros)))))))
-               (define (read-hex which)
-                 (let* ((h (read-char port)))
-                   (when (eof-object? h)
-                     (bytestring-error
-                      (format #f "end of input at ~s bytestring hex escape char" which)))
-                   (case h
-                     ((#\;) h)
-                     ((#\0) 0)
-                     ((#\1) 1)
-                     ((#\2) 2)
-                     ((#\3) 3)
-                     ((#\4) 4)
-                     ((#\5) 5)
-                     ((#\6) 6)
-                     ((#\7) 7)
-                     ((#\8) 8)
-                     ((#\9) 9)
-                     ((#\a #\A) 10)
-                     ((#\b #\B) 11)
-                     ((#\c #\C) 12)
-                     ((#\d #\D) 13)
-                     ((#\e #\E) 14)
-                     ((#\f #\F) 15)
-                     (else
-                      (bytestring-error
-                       (format #f "non-hex ~a character in bytestring hex escape" which)
-                       h)))))
-               (skip-prefix-zeros)
-               (let* ((h1 (read-hex "first"))
-                      (h2 (read-hex "second")))
-                 (if (eqv? h2 #\;)
-                     (lp (cons h1 out))
-                     (let ((term (read-char port)))
+    (define (%parse-proper-list l elements count)
+      (cond
+       ((null? l)
+        (success elements count))
+       ((pair? l)
+        (%parse-proper-list (cdr l)
+                            (cons (strip-annotation (car l)) elements)
+                            (1+ count)))
+       ((syntax? l)
+        ;; Here we need to handle a edge case.
+        ;;
+        ;; Indeed, read-parenthesized of the following:
+        ;;
+        ;;  (1 2 . (3 4))
+        ;;
+        ;; yield an improper list at the syntax level, as expected.  But
+        ;; the actual underlying datum is a proper list.  This is not a
+        ;; problem when the reader is `read', but only when the reader
+        ;; is `read-syntax'.
+        (let ((rest (syntax->datum l)))
+          (if (or (null? rest) (pair? rest))
+              (%parse-proper-list rest elements count)
+              (failure elements rest))))
+       (else
+        (failure elements l))))
 
-                       (unless (char=? term #\;)
-                         (bytestring-error "not bytestring hex escape semicolon" term))
-                       (lp (cons (+ (* 16 h1) h2) out))))))
-              (else ;; newline surrounded by optional interline blanks
-               (define (intraline? ch)
-                 (and (char-whitespace? ch) (not (char=? ch #\newline))))
-               (define (skip-intraline)
-                 (let ((ch (peek-char port)))
-                   (when (and (not (eof-object? ch)) (intraline? ch))
-                     (read-char port)
-                     (skip-intraline))))
-               (cond
-                ((char=? ch #\newline) (skip-intraline) (lp out))
-                ((char-whitespace? ch)
-                 (skip-intraline)
-                 (unless (char=? (read-char port) #\newline)
-                   (bytestring-error "expected newline after backslash and optional spaces" ch))
-                 (skip-intraline)
-                 (lp out))
-                (else
-                 (bytestring-error "unexpected character after bytesstring backslash" ch)))))))
-         (else
-          (let ((i (char->integer ch)))
-            (unless (<= 20 i 127)
-              (bytestring-error "bytestring char not in valid ASCII range" ch))
-            (lp (cons i out))))))))
-
-  ;; For srfi-207
-  (hashq-set! %boot-9-shared-internal-state
-              'read-bytestring-content read-bytestring-content)
+    (%parse-proper-list l '() 0))
 
   (define (read-bytevector)
-    (define (expect ch)
-      (unless (eqv? (next) ch)
-        (error "invalid bytevector prefix" ch)))
-    (expect #\u)
-    (expect #\8)
-    (expect #\()
-    (list->typed-array 'vu8 1
-                       (map strip-annotation (read-parenthesized #\)))))
+
+    (define saw-parens?
+      (let ((saw? #f))
+        (lambda (ch)
+          (cond
+           (saw? #t)
+           (else
+            (when (char=? ch #\()
+              (set! saw? #t))
+            #f)))))
+
+    (define prefix
+      (take-until #\v saw-parens?))
+
+    (cond
+     ((string=? prefix "vu8(")
+      (parse-proper-list
+       (read-parenthesized #\))
+       (lambda (elements count)
+         (list->typed-array 'vu8 1 (reverse elements)))
+       (lambda (elements rest)
+         (error "bad literal bytevector `#vu8(~{~a ~}. ~a)'.  Did you mean `#vu8~a'?"
+                (reverse elements)
+                rest
+                (reverse (cons rest elements))))
+       strip-annotation))
+     (else
+      (error "invalid bytevector syntax `#~a'.  Did you mean `#vu8('?"
+             prefix))))
 
   ;; FIXME: We should require a terminating delimiter.
   (define (read-bitvector)
@@ -582,7 +679,8 @@
   (define (read-keyword)
     (let ((expr (strip-annotation (read-subexpression "keyword"))))
       (unless (symbol? expr)
-        (error "keyword prefix #: not followed by a symbol: ~a" expr))
+        (error "bad keyword `#:~a' form.  Prefix `#:' must be followed by a symbol"
+               expr))
       (symbol->keyword expr)))
 
   (define (read-array ch)
@@ -666,7 +764,7 @@
   (define (read-number-and-radix ch)
     (let ((tok (string-append "#" (read-token ch))))
       (or (string->number tok)
-          (error "unknown # object: ~S" tok))))
+          (error "invalid number syntax `~a'" tok))))
 
   (define (read-extended-symbol)
     (define (next-not-eof)
@@ -750,11 +848,12 @@
            (error "Unknown # object: ~S" (string #\# ch))))))))
 
   (define (read-number ch)
-    (let* ((str (read-token ch)))
+    (let ((str (read-token ch)))
       (or (string->number str)
-          (string->symbol (if (case-insensitive?)
-                              (string-downcase str)
-                              str)))))
+          (string->symbol
+           (if (case-insensitive?)
+               (string-downcase str)
+               str)))))
 
   (define (read-expr* ch)
     (case ch
@@ -831,30 +930,32 @@
       ;; intervening whitespace), we use it to construct a new
       ;; expression, and loop.  For example:
       ;; f{n - 1}(x) => ((f (- n 1)) x).
-      (case (peek)
-        ((#\() ;; e(...) => (e ...)
-         (next)
-         (lp (cons expr (read-parenthesized #\)))))
-        ((#\[) ;; e[...] => ($bracket-apply$ e ...)
-         (next)
-         (lp (cons* '$bracket-apply$ expr (read-parenthesized #\]))))
-        ((#\{) ;; e{} => (e); e{...} => (e {...})
-         (next)
-         (let ((args (read-parenthesized #\})))
-           (lp (if (null? args)
-                   (list expr)
-                   (list expr args)))))
-        (else
-         expr))))
+      (with-position (port-line port) (port-column port)
+       (case (peek)
+         ((#\() ;; e(...) => (e ...)
+          (next)
+          (lp (cons expr (read-parenthesized #\)))))
+         ((#\[) ;; e[...] => ($bracket-apply$ e ...)
+          (next)
+          (lp (cons* '$bracket-apply$ expr (read-parenthesized #\]))))
+         ((#\{) ;; e{} => (e); e{...} => (e {...})
+          (next)
+          (let ((args (read-parenthesized #\})))
+            (lp (if (null? args)
+                    (list expr)
+                    (list expr args)))))
+         (else
+          expr)))))
 
   (define (read-expr ch)
     (let ((line (port-line port))
           (column (port-column port)))
-      (annotate line
-                column
-                (if (zero? neoteric)
-                    (read-expr* ch)
-                    (read-neoteric ch)))))
+      (with-position line column
+        (annotate line
+                  (maybe-1- column)
+                  (if (zero? neoteric)
+                      (read-expr* ch)
+                      (read-neoteric ch))))))
 
   (define (read-directive)
     (define (directive-char? ch)
@@ -913,13 +1014,6 @@
        (else
         (skip-scsh-comment)))))
 
-  (define (skip-eol-comment)
-    (let ((ch (next)))
-      (cond
-       ((eof-object? ch) ch)
-       ((eq? ch #\newline) (next))
-       (else (skip-eol-comment)))))
-
   ;; Unlike SCSH-style block comments, SRFI-30/R6RS block comments may be
   ;; nested.
   (define (skip-r6rs-block-comment)
@@ -931,45 +1025,69 @@
        ((and (eqv? ch #\|) (eqv? (peek) #\#))
         ;; Done.
         (next)
-        (values))
+        #t)
        ((and (eqv? ch #\#) (eqv? (peek) #\|))
         ;; A nested comment.
         (next)
-        (skip-r6rs-block-comment)
+        (with-position (port-line port) (maybe-1- (port-column port))
+          (skip-r6rs-block-comment))
         (skip-r6rs-block-comment))
        (else
         (skip-r6rs-block-comment)))))
 
   (define (read-subexpression what)
-    (let ((ch (next-non-whitespace)))
-      (when (eof-object? ch)
-        (error (string-append "unexpected end of input while reading " what)))
-      (read-expr ch)))
+    (let ((linum* linum)
+          (column* column))
+     (let ((ch (next-non-whitespace)))
+       (when (eof-object? ch)
+         (with-position linum* column*
+           (error (string-append "unexpected end of input while reading " what))))
+       (read-expr ch))))
 
   (define (next-non-whitespace)
-    (let lp ((ch (next)))
+    (let lp ((ch (next))
+             (linum* (port-line port))
+             (column* (port-column port)))
       (case ch
         ((#\;)
-         (lp (skip-eol-comment)))
+         (let skip-eol-comment ()
+           (let ((ch (next)))
+             (cond
+              ((eof-object? ch))
+              ((eq? ch #\newline)
+               (lp (next) (maybe-1+ linum) 0))
+              (else
+               (skip-eol-comment))))))
         ((#\#)
          (case (peek)
            ((#\!)
             (next)
-            (lp (process-shebang)))
+            (lp (with-position linum* (maybe-1+ column*)
+                  (process-shebang))
+                (port-line port)
+                (port-column port)))
            ((#\;)
             (next)
-            (read-subexpression "#; comment")
-            (next-non-whitespace))
+            (with-position linum* (maybe-1+ column*)
+              (read-subexpression "#; comment"))
+            (lp (next) (port-line port) (port-column port)))
            ((#\|)
             (if (read-hash-procedure #\|)
                 ch
                 (begin
                   (next)
-                  (skip-r6rs-block-comment)
-                  (next-non-whitespace))))
+                  (with-position linum* (maybe-1+ column*)
+                    (skip-r6rs-block-comment))
+                  (lp (next) (port-line port) (port-column port)))))
            (else ch)))
-        ((#\space #\return #\ff #\newline #\tab)
-         (next-non-whitespace))
+        ((#\newline)
+         (lp (next) (maybe-1+ linum*) 0))
+        ((#\space #\return #\ff)
+         (lp (next) linum* (maybe-1+ column*)))
+        ((#\tab)
+         (lp (next) linum* (and column*
+                                (- (+ column* 8)
+                                   (modulo column* 8)))))
         (else ch))))
 
   (let ((ch (next-non-whitespace)))
@@ -986,14 +1104,12 @@
                      ;; Line or column can be invalid via
                      ;; set-port-column! or ungetting chars beyond start
                      ;; of line.
-                     (<= 0 line)
-                     (<= 1 column))
-            ;; We always capture the column after one char of lookahead;
-            ;; subtract off that lookahead value.
+                     (and line (<= 0 line))
+                     (and column (<= 0 column)))
             (set-source-properties! datum
                                     `((filename . ,filename)
                                       (line . ,line)
-                                      (column . ,(1- column)))))
+                                      (column . ,column))))
           datum)
         (lambda (line column datum)
           datum)))
@@ -1014,5 +1130,9 @@
         datum
         (datum->syntax #f ; No lexical context.
                        datum
-                       #:source (vector filename line (1- column)))))
+                       #:source (vector filename line column))))
   (%read port annotate syntax->datum))
+
+;;; Local Variables:
+;;; eval: (put 'with-position 'scheme-indent-function 2)
+;;; End:

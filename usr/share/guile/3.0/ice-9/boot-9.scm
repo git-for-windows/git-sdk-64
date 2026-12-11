@@ -1,6 +1,6 @@
 ;;; -*- mode: scheme; coding: utf-8; -*-
 
-;;;; Copyright (C) 1995-2014, 2016-2025  Free Software Foundation, Inc.
+;;;; Copyright (C) 1995-2014, 2016-2026  Free Software Foundation, Inc.
 ;;;;
 ;;;; This library is free software; you can redistribute it and/or
 ;;;; modify it under the terms of the GNU Lesser General Public
@@ -43,15 +43,6 @@
 ;; doesn't make sense!
 (if (current-module)
     (error "re-loading ice-9/boot-9.scm not allowed"))
-
-
-
-;;; {Shared internal state}
-;;;
-;;; Avoids namespace clutter for things that currently can't go in a
-;;; module.
-
-(define %boot-9-shared-internal-state (make-hash-table))
 
 
 
@@ -191,6 +182,13 @@ This is handy for tracing function calls, e.g.:
   (car (last-pair stuff)))
 
 (define pk peek)
+
+(define (peek-error . stuff)
+  "Like PEEK (PK), writing to (CURRENT-ERROR-PORT)."
+  (with-output-to-port (current-error-port)
+    (lambda _ (apply peek stuff))))
+
+(define pke peek-error)
 
 (define (warn . stuff)
   (newline (current-warning-port))
@@ -609,11 +607,9 @@ If returning early, return the return value of F."
   (lambda (orig-form)
     (syntax-case orig-form ()
       ((_ () expr)
-       ;; XXX Work around the lack of hygienic top-level identifiers
-       (with-syntax (((dummy) (generate-temporaries '(dummy))))
-         #`(define dummy
-             (call-with-values (lambda () expr)
-               (lambda () #f)))))
+       #`(define dummy
+           (call-with-values (lambda () expr)
+             (lambda () #f))))
       ((_ (var) expr)
        (identifier? #'var)
        #`(define var
@@ -621,23 +617,21 @@ If returning early, return the return value of F."
              (lambda (v) v))))
       ((_ (var0 ... varn) expr)
        (and-map identifier? #'(var0 ... varn))
-       ;; XXX Work around the lack of hygienic toplevel identifiers
-       (with-syntax (((dummy) (generate-temporaries '(dummy))))
-         #`(begin
-             ;; Avoid mutating the user-visible variables
-             (define dummy
-               (call-with-values (lambda () expr)
-                 (lambda (var0 ... varn)
-                   (list var0 ... varn))))
-             (define var0
-               (let ((v (car dummy)))
-                 (set! dummy (cdr dummy))
-                 v))
-             ...
-             (define varn
-               (let ((v (car dummy)))
-                 (set! dummy #f)  ; blackhole dummy
-                 v)))))
+       #`(begin
+           ;; Avoid mutating the user-visible variables
+           (define dummy
+             (call-with-values (lambda () expr)
+               (lambda (var0 ... varn)
+                 (list var0 ... varn))))
+           (define var0
+             (let ((v (car dummy)))
+               (set! dummy (cdr dummy))
+               v))
+           ...
+           (define varn
+             (let ((v (car dummy)))
+               (set! dummy #f)          ; blackhole dummy
+               v))))
       ((_ var expr)
        (identifier? #'var)
        #'(define var
@@ -645,23 +639,21 @@ If returning early, return the return value of F."
              list)))
       ((_ (var0 ... . varn) expr)
        (and-map identifier? #'(var0 ... varn))
-       ;; XXX Work around the lack of hygienic toplevel identifiers
-       (with-syntax (((dummy) (generate-temporaries '(dummy))))
-         #`(begin
-             ;; Avoid mutating the user-visible variables
-             (define dummy
-               (call-with-values (lambda () expr)
-                 (lambda (var0 ... . varn)
-                   (list var0 ... varn))))
-             (define var0
-               (let ((v (car dummy)))
-                 (set! dummy (cdr dummy))
-                 v))
-             ...
-             (define varn
-               (let ((v (car dummy)))
-                 (set! dummy #f)  ; blackhole dummy
-                 v))))))))
+       #`(begin
+           ;; Avoid mutating the user-visible variables
+           (define dummy
+             (call-with-values (lambda () expr)
+               (lambda (var0 ... . varn)
+                 (list var0 ... varn))))
+           (define var0
+             (let ((v (car dummy)))
+               (set! dummy (cdr dummy))
+               v))
+           ...
+           (define varn
+             (let ((v (car dummy)))
+               (set! dummy #f)          ; blackhole dummy
+               v)))))))
 
 (define-syntax-rule (delay exp)
   (make-promise (lambda () exp)))
@@ -1384,6 +1376,14 @@ CONV is not applied to the initial value."
 
 
 
+;;; {Compiler}
+;;;
+
+;; The file currently being compiled.
+(define %current-compiled-file (make-fluid #f))
+
+
+
 ;;; {Languages}
 ;;;
 
@@ -1560,26 +1560,6 @@ exception that is an instance of @var{rtd}."
     (make-exception-type '&programming-error &error '()))
   (define &non-continuable
     (make-exception-type '&non-continuable &programming-error '()))
-
-  ;; These need to be shared by read.scm, (ice-9 exceptions), and
-  ;; srfi-207, and for now, for example, we can't load exceptions here.
-  (let* ((&message (make-exception-type '&message &exception '(message)))
-         (&irritants (make-exception-type '&irritants &exception '(irritants)))
-         (&bytestring-error (make-exception-type '&bytestring-error &error '()))
-         (make-bytestring (record-constructor &bytestring-error))
-         (make-message (record-constructor &message))
-         (make-irritants (record-constructor &irritants)))
-    (define (bytestring-error message . irritants)
-      (raise-exception (make-exception (make-bytestring)
-                                       (make-message message)
-                                       (make-irritants irritants))))
-    ;; Needed by (ice-9 exceptions)
-    (hashq-set! %boot-9-shared-internal-state '&message &message)
-    (hashq-set! %boot-9-shared-internal-state '&irritants &irritants)
-    ;; Needed by srfi-207
-    (hashq-set! %boot-9-shared-internal-state '&bytestring-error &bytestring-error)
-    ;; Needed by read.scm and srfi-207
-    (hashq-set! %boot-9-shared-internal-state 'bytestring-error bytestring-error))
 
   ;; Boot definition; overridden later.
   (define-values* (make-exception-from-throw)
@@ -2166,20 +2146,29 @@ non-locally, that exit determines the continuation."
                (file-name-separator-at-index? 2)
                (file-name-separator-at-index? 0)))))))
 
-(define (in-vicinity directory file)
-  "Concatenate @var{directory} and @var{file}, adding
+(define (in-vicinity directory file-name . rest)
+  "Concatenate @var{directory} and @var{file-name}, adding
 @code{file-name-separator-string} (by default slash) in between if it is
-not already present.  This helps create file names."
-  (let ((tail (let ((len (string-length directory)))
-                (if (zero? len)
-                    #f
-                    (string-ref directory (- len 1))))))
-    (string-append directory
-                   (if (or (not tail) (file-name-separator? tail))
-                       ""
-                       file-name-separator-string)
-                   file)))
-
+not already present.  If the optional @var{rest} is non-@code{null}
+set, assume more file-name parts and concatenate them too.  This helps
+create file names."
+  (let* ((tail (let ((len (string-length directory)))
+                 (if (zero? len)
+                     #f
+                     (string-ref directory (- len 1)))))
+         (file-name (string-append
+                     directory
+                     (if (or (not tail)
+                             (file-name-separator? tail)
+                             (and (not (string-null? file-name))
+                                  (file-name-separator?
+                                   (string-ref file-name 0))))
+                         ""
+                         file-name-separator-string)
+                     file-name)))
+    (if (null? rest)
+        file-name
+        (apply in-vicinity file-name (car rest) (cdr rest)))))
 
 
 
@@ -2514,6 +2503,30 @@ name extensions listed in %load-extensions."
                                      (apply string-append slots))))
                  ((_ . rest) (lp #'rest (cons "pw" slots))))))
 
+           ;; For every field, set corresponding bit to 1 if the field
+           ;; is not specified with either #:no-setter or
+           ;; #:no-accessors.
+           (define (make-mutable-bits)
+             (let lp ((bits 0)
+                      (k 0)
+                      (fields fields))
+               (cond
+                ((null? fields)
+                 bits)
+                (else
+                 (let ((head (car fields))
+                       (tail (cdr fields)))
+                   (lp
+                    (logior bits
+                            (ash
+                             (syntax-case head ()
+                               ((field #:no-accessors) 0)
+                               ((field #:no-setter) 0)
+                               (_ 1))
+                             k))
+                    (1+ k)
+                    tail))))))
+
            (let ((rtd (make-id type-name type-name '-type)))
              (constructor rtd type-name fields
                           #`(begin
@@ -2526,7 +2539,8 @@ name extensions listed in %load-extensions."
                                  '#,(field-list fields)
                                  #f ; constructor; set later
                                  '() ; properties
-                                 #())) ; parents
+                                 #() ; parent
+                                 #,(make-mutable-bits))) ; mutable bits
                               (set-struct-vtable-name! #,rtd '#,type-name)))))
 
          (syntax-case x ()
@@ -2959,14 +2973,14 @@ uses)."
 
 (define (module-use-interfaces! module interfaces)
   "Same as MODULE-USE!, but only notifies module observers after all
-interfaces are added to the inports list."
+interfaces are added to the imports list."
   (let* ((cur (module-uses module))
          (new (let lp ((in interfaces) (out '()))
                 (if (null? in)
                     (reverse out)
                     (lp (cdr in)
                         (let ((iface (car in)))
-                          (if (or (memq iface cur) (memq iface out))
+                          (if (or (memq iface cur) (memq iface out) (eq? module iface))
                               out
                               (cons iface out))))))))
     (set-module-uses! module (append cur new))
@@ -3209,20 +3223,28 @@ interfaces are added to the inports list."
                (nested-define-module! (resolve-module '() #f) name mod)))
             (accessor mod))))))
 
-(define* (module-gensym #:optional (id " mg") (m (current-module)))
-  "Return a fresh symbol in the context of module M, based on ID (a
+(define module-gensym
+  (let ()
+    (define (uid m)
+      (number->string (module-generate-unique-id! m) 16))
+    (define (mid m)
+      (number->string (hash (module-name m) most-positive-fixnum) 16))
+    (case-lambda
+     "Return a fresh symbol in the context of module M, based on ID (a
 string or symbol).  As long as M is a valid module, this procedure is
 deterministic."
-  (define (->string number)
-    (number->string number 16))
-
-  (if m
-      (string->symbol
-       (string-append id "-"
-                      (->string (hash (module-name m) most-positive-fixnum))
-                      "-"
-                      (->string (module-generate-unique-id! m))))
-      (gensym id)))
+     ;; Note that (current-module) cannot be false at this point; see
+     ;; set-current-module above.
+     (()
+      (let ((m (current-module)))
+        (string->symbol (string-append " mg-" (mid m) "-" (uid m)))))
+     ((id)
+      (let ((m (current-module)))
+        (string->symbol (string-append id "-" (mid m) "-" (uid m)))))
+     ((id m)
+      (if m
+          (string->symbol (string-append id "-" (mid m) "-" (uid m)))
+          (gensym id))))))
 
 (define (make-modules-in module name)
   (or (nested-ref-module module name)
@@ -3314,8 +3336,88 @@ deterministic."
                       (make-modules-in root name)))))))))))
 
 
-(define (try-load-module name version)
-  (try-module-autoload name version))
+(define try-load-module
+  (let ((module-loading-stack (make-parameter '())))
+    (lambda (name version)
+
+      (define loading-stack (module-loading-stack))
+
+      (define (try-it)
+        (parameterize ((module-loading-stack (cons name loading-stack)))
+          (try-module-autoload name version)))
+
+      ;; We only set the exception handler for the first
+      ;; `try-load-module', i.e. the first `resolve-module'.
+      ;;
+      ;; This is not strictly necessary but it imposes less performance
+      ;; penalty on loading module tree.
+      (if (null? loading-stack)
+          (with-exception-handler
+              (lambda (exn)
+
+                ;; The module in which the exception happened.  We know
+                ;; that VNAME is not bound in it.
+                (define module (current-module))
+
+                (define (unbound-variable?)
+                  (eq? (exception-kind exn) 'unbound-variable))
+
+                ;; Arguments to unbound-variable exceptions are:
+                ;;
+                ;;  (subr message message-args data)
+                ;;
+                ;; Unfortunatelly, DATA does not contain the variable
+                ;; name so we need to extract it from MESSAGE-ARGS.  It
+                ;; should a symbol and be the head of it.
+                ;;
+                ;; We are being paranoid here and assume the worst.
+                (define (unbound-variable-exception-variable-name)
+                  (and (unbound-variable?)
+                       (let* ((x (exception-args exn))
+                              (x (and (pair? x) (cdr x)))
+                              (x (and (pair? x) (cdr x)))
+                              (x (and (pair? x) (car x)))
+                              (x (and (pair? x) (car x))))
+                         (and (symbol? x) x))))
+
+                (define vname
+                  (unbound-variable-exception-variable-name))
+
+                (define (raise-circular-references-exception chain)
+                  (let ((chain (string-join (map object->string chain) " -> ")))
+                    (raise-exception
+                     (make-exception
+                      (make-exception-from-throw
+                       (exception-kind exn)
+                       `(#f "Circular references (~A) leads to unbound variable: ~S"
+                            ,(list chain vname)
+                            #f))))))
+
+                ;; Walk the loading stack up until we find a module that
+                ;; has a variable defined with VNAME but that is not
+                ;; bound.
+                (define (find-circular-references up down)
+                  (unless (null? up)
+                    (let* ((next (car up))
+                           (next-m (resolve-module next #f #:ensure #f))
+                           (up (cdr up))
+                           (down (cons next down)))
+                      (when (and (module? next-m) (not (eq? next-m module)))
+                        (and=> (module-variable next-m vname)
+                               (lambda (v)
+                                 ;; Can the variable be actually bound
+                                 ;; here?  That would be surprising.
+                                 (unless (variable-bound? v)
+                                   (raise-circular-references-exception down)))))
+                      (find-circular-references up down))))
+
+                (when (and (module? module) (symbol? vname))
+                  (find-circular-references (module-loading-stack) '()))
+
+                ;; Re-raise the original exception if the above failed.
+                (raise-exception exn))
+            try-it)
+          (try-it)))))
 
 (define (reload-module m)
   "Revisit the source file corresponding to the module @var{m}."
@@ -3764,6 +3866,7 @@ but it fails to load."
 (define after-read-hook (make-hook))
 (define before-eval-hook (make-hook 1))
 (define after-eval-hook (make-hook 1))
+(define before-print-with-exp-hook (make-hook 2))
 (define before-print-hook (make-hook 1))
 (define after-print-hook (make-hook 1))
 
@@ -4112,23 +4215,32 @@ but it fails to load."
            (module-add! public-i external-name var)))))
      names)))
 
+(define (%export names )
+  (call-with-deferred-observers
+   (lambda ()
+     (module-export! (current-module) names))))
+
 (define-syntax-rule (export name ...)
   (eval-when (expand load eval)
-    (call-with-deferred-observers
+    (%export '(name ...))))
+
+(define (%re-export names)
+  (call-with-deferred-observers
      (lambda ()
-       (module-export! (current-module) '(name ...))))))
+       (module-re-export! (current-module) names))))
 
 (define-syntax-rule (re-export name ...)
   (eval-when (expand load eval)
-    (call-with-deferred-observers
-     (lambda ()
-       (module-re-export! (current-module) '(name ...))))))
+    (%re-export '(name ...))))
+
+(define (%export! names)
+  (call-with-deferred-observers
+   (lambda ()
+     (module-replace! (current-module) names))))
 
 (define-syntax-rule (export! name ...)
   (eval-when (expand load eval)
-    (call-with-deferred-observers
-     (lambda ()
-       (module-replace! (current-module) '(name ...))))))
+    (%export! '(name ...))))
 
 (define-syntax-rule (export-syntax name ...)
   (export name ...))
@@ -4707,9 +4819,9 @@ R7RS."
 ;;;
 
 ;; Allow code in (guile) to use port bindings.
-(module-use! the-root-module (resolve-interface '(ice-9 ports)))
-;; Allow users of (guile) to see port bindings.
-(module-use! the-scm-module (resolve-interface '(ice-9 ports)))
+(let ((iports (resolve-interface '(ice-9 ports))))
+  (module-use! the-root-module iports)
+  (module-use! the-scm-module iports))
 
 
 
@@ -4722,10 +4834,14 @@ R7RS."
                     ;; module.
                     (let ((syntax? syntax?))
                       (include-from-path "ice-9/read.scm")
-                      (values read read-syntax)))
-  (lambda (read* read-syntax*)
+                      (values read read-syntax read-bytestring-content)))
+  (lambda (read* read-syntax* read-bytestring-content)
     (set! read read*)
-    (set! read-syntax read-syntax*)))
+    (set! read-syntax read-syntax*)
+    (let ((m (save-module-excursion
+              (lambda () (define-module (ice-9 read internal))))))
+      (module-define! m 'read-bytestring-content read-bytestring-content)
+      (module-export! m '(read-bytestring-content)))))
 
 
 
@@ -4770,7 +4886,9 @@ R7RS."
 ;;; modules, removing them from the (guile) module.
 ;;;
 
-(define-module (system syntax internal))
+(save-module-excursion
+ (lambda ()
+   (define-module (system syntax internal))))
 
 (let ()
   (define (steal-bindings! from to ids)
@@ -4792,7 +4910,8 @@ R7RS."
                      syntax-expression
                      syntax-wrap
                      syntax-module
-                     syntax-sourcev)))
+                     syntax-sourcev
+                     syntax-empty-wrap)))
 
 
 

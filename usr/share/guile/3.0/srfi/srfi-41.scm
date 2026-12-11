@@ -256,9 +256,12 @@
   (stream-let recur ((strms strms))
     (if (null? strms) stream-null
         (let ((strm (car strms)))
-          (if (stream-null? strm) (recur (cdr strms))
-              (stream-cons (stream-car strm)
-                           (recur (cons (stream-cdr strm) (cdr strms)))))))))
+          (cond
+           ((null? (cdr strms)) strm)
+           ((stream-null? strm) (recur (cdr strms)))
+           (else
+            (stream-cons (stream-car strm)
+                         (recur (cons (stream-cdr strm) (cdr strms))))))))))
 
 (define (stream-concat strms)
   (must stream? strms 'stream-concat "non-stream argument")

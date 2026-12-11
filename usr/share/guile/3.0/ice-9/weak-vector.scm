@@ -23,6 +23,7 @@
             list->weak-vector
             weak-vector
             weak-vector?
+            weak-vector-length
             weak-vector-ref
             weak-vector-set!))
 

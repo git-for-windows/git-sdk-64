@@ -10,7 +10,7 @@ use utf8;
 
 use Date::Language ();
 
-our $VERSION = '2.35'; # VERSION: generated
+our $VERSION = '2.36'; # VERSION: generated
 # ABSTRACT: Brazilian localization for Date::Format
 
 use base 'Date::Language';
@@ -22,7 +22,7 @@ our @DoWs = map { substr($_,0,3) } @DoW;
 our @MoYs = map { substr($_,0,3) } @MoY;
 our @AMPM = qw(AM PM);
 
-our @Dsuf = (qw(mo ro do ro to to to mo vo no)) x 3;
+our @Dsuf = ((qw(mo ro do ro to to to mo vo no)) x 3, qw(mo ro));
 
 our ( %MoY, %DoW );
 Date::Language::_build_lookups();
@@ -50,7 +50,7 @@ Date::Language::Brazilian - Brazilian localization for Date::Format
 
 =head1 VERSION
 
-version 2.35
+version 2.36
 
 =head1 AUTHOR
 

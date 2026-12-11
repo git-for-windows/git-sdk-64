@@ -1,5 +1,6 @@
 #!/usr/bin/perl
-# Copyright 1989-2025 Free Software Foundation, Inc.
+# Copyright      2000 Free Software Foundation, Inc.
+#           2023-2026 G. Branden Robinson
 #
 # This file is part of mm, a reimplementation of the Documenter's
 # Workbench (DWB) troff memorandum macro package for use with GNU troff.
@@ -29,6 +30,36 @@ use Config;
 
 (my $progname = $0) =~s @.*/@@;
 
+# Locate groff executable.
+my $groff = "groff";
+$groff=$ENV{GROFF_COMMAND} if exists ($ENV{GROFF_COMMAND});
+
+sub abort
+{
+    my $message=shift(@_);
+    print STDERR "$progname: fatal error: $message";
+    exit 1;
+}
+
+sub autopsy
+{
+    my $waitstatus=shift(@_);
+    my $finding;
+
+    if ($waitstatus == -1) {
+	$finding = "cannot run $groff: $!\n";
+    }
+    elsif ($? & 127) {
+	$finding = sprintf("$groff died with signal %d, %s core dump\n",
+	    ($? & 127),  ($? & 128) ? 'with' : 'without');
+    }
+    else {
+	$finding = sprintf("$groff exited with status %d\n", $? >> 8);
+    }
+
+    return $finding;
+}
+
 # runs groff in safe mode, that seems to be the default
 # installation now. That means that I have to fix all nice
 # features outside groff. Sigh.
@@ -54,7 +85,7 @@ EOF
 }
 
 if (grep(/^--version$/, @ARGV)) {
-	print "mmroff (groff) 1.24.2\n";
+	print "mmroff (groff) 1.25.0\n";
 	exit;
 }
 
@@ -64,22 +95,6 @@ if (grep(/^-x$/, @ARGV)) {
 	@ARGV = grep(!/^-x$/, @ARGV);
 }
 
-# Locate groff executable.
-my $path = $ENV{'GROFF_BIN_PATH'};
-my $groff;
-
-if ($path) {
-	for my $dir (split($Config{path_sep}, $path)) {
-		my $candidate = "$dir/groff";
-		if (-x $candidate) {
-			$groff = $candidate;
-			last;
-		}
-	}
-}
-
-$groff = "groff" if (!$groff);
-
 # mmroff should always have -mm, but not twice
 @ARGV = grep(!/^-mm$/, @ARGV);
 my $first_pass = "$groff -rRef=1 -z -mm @ARGV";
@@ -88,7 +103,8 @@ my $second_pass = "$groff -mm @ARGV";
 my (%cur, $rfilename, $imacro, @out, @indi);
 my $max_height = 0;
 my $max_width = 0;
-open(MACRO, "$first_pass 2>&1 |") || die "run $first_pass:$!";
+open(MACRO, "$first_pass 2>&1 |")
+	or abort("cannot run pipeline \"$first_pass\": $!");
 while(<MACRO>) {
 	if (m#^\.\\" Rfilename: (\S+)#) {
 		# remove all directories just to be more secure
@@ -133,19 +149,18 @@ while(<MACRO>) {
 	s#\\ \\ $##;
 	push(@out, $_);
 }
-close(MACRO);
+my $waitstatus = close(MACRO);
+abort(autopsy($?)) unless $waitstatus == 1; # roughly `WIFEXITED()`
 
-sub Die {
-	print STDERR "$progname: fatal error: @_\n";
-	exit 1;
-}
+# TODO: We should write out references only if there are any; a document
+# that uses only `PIC` might lack them.
 
 if ($rfilename) {
 	push(@out, ".nr pict*max-height $max_height\n") if defined $max_height;
 	push(@out, ".nr pict*max-width $max_width\n") if defined $max_width;
 
 	open(OUT, ">$rfilename")
-		or &Die("unable to create $rfilename:$!");
+		or abort("cannot create file \"$rfilename\": $!");
 	print OUT '.\" references', "\n";
 	my $i;
 	for $i (@out) {
@@ -160,7 +175,7 @@ exit system($second_pass);
 sub print_index {
 	my ($f, $ind, $macro) = @_;
 
-	open(OUT, ">$f") or &Die("unable to create $f:$!");
+	open(OUT, ">$f") or abort("cannot create file \"$f\": $!");
 	my $i;
 	for $i (sort @$ind) {
 		if ($macro) {

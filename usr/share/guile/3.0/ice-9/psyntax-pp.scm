@@ -6,7 +6,8 @@
       (syntax-expression (module-ref (current-module) 'syntax-expression))
       (syntax-wrap (module-ref (current-module) 'syntax-wrap))
       (syntax-module (module-ref (current-module) 'syntax-module))
-      (syntax-sourcev (module-ref (current-module) 'syntax-sourcev)))
+      (syntax-sourcev (module-ref (current-module) 'syntax-sourcev))
+      (empty-wrap (module-ref (current-module) 'syntax-empty-wrap)))
   (letrec* ((make-void (lambda (src) (make-struct/simple (vector-ref %expanded-vtables 0) src)))
             (make-const (lambda (src exp) (make-struct/simple (vector-ref %expanded-vtables 1) src exp)))
             (make-primitive-ref (lambda (src name) (make-struct/simple (vector-ref %expanded-vtables 2) src name)))
@@ -284,7 +285,6 @@
             (set-ribcage-symnames! (lambda (ribcage x) (vector-set! ribcage 1 x)))
             (set-ribcage-marks! (lambda (ribcage x) (vector-set! ribcage 2 x)))
             (set-ribcage-labels! (lambda (ribcage x) (vector-set! ribcage 3 x)))
-            (empty-wrap '(()))
             (top-wrap '((top)))
             (the-anti-mark #f)
             (anti-mark (lambda (w) (make-wrap (cons the-anti-mark (wrap-marks w)) (cons 'shift (wrap-subst w)))))
@@ -340,7 +340,7 @@
             (id-var-name
              (lambda (id w mod)
                (letrec* ((search
-                          (lambda (sym subst marks)
+                          (lambda (sym subst marks mod)
                             (let* ((v subst)
                                    (fk (lambda ()
                                          (let ((fk (lambda ()
@@ -426,7 +426,7 @@
                                                                                                                  (fk))))
                                                                                                          (fk))))))
                                                                                         (if (null? v)
-                                                                                            (search sym subst marks)
+                                                                                            (search sym subst marks mod)
                                                                                             (fk))))))
                                                                                  (search-vector-rib
                                                                                   (lambda ()
@@ -434,7 +434,7 @@
                                                                                       (let lp ((i 0))
                                                                                         (cond
                                                                                           ((= i n)
-                                                                                           (search sym subst marks))
+                                                                                           (search sym subst marks mod))
                                                                                           ((and (eq? (vector-ref
                                                                                                       rsymnames
                                                                                                       i)
@@ -477,17 +477,17 @@
                                                             (fk (lambda () (error "value failed to match" v))))
                                                        (if (pair? v)
                                                            (let ((vx (car v)) (vy (cdr v)))
-                                                             (let ((marks vy)) (search sym subst marks)))
+                                                             (let ((marks vy)) (search sym subst marks mod)))
                                                            (fk)))
                                                      (fk)))
                                                (fk))))))
                               (if (null? v) #f (fk))))))
                  (cond
-                   ((symbol? id) (or (search id (wrap-subst w) (wrap-marks w)) id))
+                   ((symbol? id) (or (search id (wrap-subst w) (wrap-marks w) mod) id))
                    ((syntax? id)
                     (let ((id (syntax-expression id)) (w1 (syntax-wrap id)) (mod (or (syntax-module id) mod)))
                       (let ((marks (join-marks (wrap-marks w) (wrap-marks w1))))
-                        (or (search id (wrap-subst w) marks) (search id (wrap-subst w1) marks) id))))
+                        (or (search id (wrap-subst w) marks mod) (search id (wrap-subst w1) marks mod) id))))
                    (else (syntax-violation 'id-var-name "invalid id" id))))))
             (locally-bound-identifiers
              (lambda (w mod)
@@ -1141,11 +1141,11 @@
                                 (source-wrap e w (wrap-subst w) mod)
                                 x))
                               (else (decorate-source x))))))
-                 (let* ((t-680b775fb37a463-c45 transformer-environment)
-                        (t-680b775fb37a463-c46 (lambda (k) (k e r w s rib mod))))
+                 (let* ((t-680b775fb37a463-c49 transformer-environment)
+                        (t-680b775fb37a463-c4a (lambda (k) (k e r w s rib mod))))
                    (with-fluid*
-                    t-680b775fb37a463-c45
-                    t-680b775fb37a463-c46
+                    t-680b775fb37a463-c49
+                    t-680b775fb37a463-c4a
                     (lambda () (rebuild-macro-output (p (source-wrap e (anti-mark w) s mod)) (new-mark))))))))
             (expand-body
              (lambda (body outer-form r w mod)
@@ -1299,6 +1299,268 @@
                (let ((p (local-eval expanded mod)))
                  (if (not (procedure? p)) (syntax-violation #f "nonprocedure transformer" p))
                  p)))
+            (expand-with-modules
+             (lambda (e r w s mod)
+               (letrec* ((key->keyword
+                          (lambda (key)
+                            (let ((key (syntax->datum key)))
+                              (cond
+                                ((memv key '(#:select :select)) #:select)
+                                ((memv key '(#:hide :hide)) #:hide)
+                                ((memv key '(#:prefix :prefix)) #:prefix)
+                                ((memv key '(#:renamer :renamer)) #:renamer)
+                                (else #f)))))
+                         (check-spec-arguments
+                          (lambda (arguments)
+                            (letrec* ((valid-select-spec?
+                                       (lambda (spec)
+                                         (let* ((tmp-1 spec) (tmp (list tmp-1)))
+                                           (if (and tmp (apply (lambda (symbol) (id? symbol)) tmp))
+                                               (apply (lambda (symbol) #t) tmp)
+                                               (let ((tmp ($sc-dispatch tmp-1 '(any . any))))
+                                                 (and (and tmp
+                                                           (apply (lambda (orig seen) (and (id? orig) (id? seen))) tmp))
+                                                      (apply (lambda (orig seen) #t) tmp))))))))
+                              (let* ((tmp-1 arguments) (tmp ($sc-dispatch tmp-1 '())))
+                                (if tmp
+                                    (apply (lambda () #t) tmp)
+                                    (let ((tmp ($sc-dispatch tmp-1 '(any any . any))))
+                                      (and tmp
+                                           (apply (lambda (key value rest)
+                                                    (let ((key (key->keyword key)))
+                                                      (cond
+                                                        ((memv key '(#:select))
+                                                         (let* ((tmp value) (tmp ($sc-dispatch tmp 'each-any)))
+                                                           (and tmp
+                                                                (apply (lambda (spec)
+                                                                         (and (and-map valid-select-spec? spec)
+                                                                              (check-spec-arguments rest)))
+                                                                       tmp))))
+                                                        ((memv key '(#:hide))
+                                                         (let* ((tmp value) (tmp ($sc-dispatch tmp 'each-any)))
+                                                           (and tmp
+                                                                (apply (lambda (id)
+                                                                         (and (and-map id? id)
+                                                                              (check-spec-arguments rest)))
+                                                                       tmp))))
+                                                        ((memv key '(#:prefix))
+                                                         (and (id? value) (check-spec-arguments rest)))
+                                                        ((memv key '(#:renamer)) (check-spec-arguments rest))
+                                                        (else #f))))
+                                                  tmp))))))))
+                         (get-kw-argument
+                          (lambda (arguments transform kw)
+                            (let extract ((arguments arguments) (last-value #f))
+                              (let* ((tmp arguments) (tmp-1 ($sc-dispatch tmp '(any any . any))))
+                                (if tmp-1
+                                    (apply (lambda (key value rest)
+                                             (extract
+                                              rest
+                                              (if (eq? (key->keyword key) kw) (transform value) last-value)))
+                                           tmp-1)
+                                    (let ((tmp-1 ($sc-dispatch tmp '())))
+                                      (if tmp-1
+                                          (apply (lambda () last-value) tmp-1)
+                                          (syntax-violation #f "source expression failed to match any pattern" tmp))))))))
+                         (make-selection
+                          (lambda (select-specs)
+                            (map (lambda (sym-or-pair)
+                                   (if (symbol? sym-or-pair) (cons sym-or-pair sym-or-pair) sym-or-pair))
+                                 select-specs)))
+                         (validate-select-specs
+                          (lambda (module-name interface specs)
+                            (let* ((tmp-1 specs) (tmp ($sc-dispatch tmp-1 'each-any)))
+                              (if tmp
+                                  (apply (lambda (spec)
+                                           (for-each
+                                            (lambda (spec)
+                                              (let* ((tmp-1 spec) (tmp (list tmp-1)))
+                                                (if (and tmp (apply (lambda (id) (id? id)) tmp))
+                                                    (apply (lambda (id)
+                                                             (if (not (module-local-variable
+                                                                       interface
+                                                                       (syntax->datum id)))
+                                                                 (syntax-violation
+                                                                  'with-modules
+                                                                  (simple-format
+                                                                   #f
+                                                                   "no binding `~A' in module ~A"
+                                                                   (syntax->datum id)
+                                                                   module-name)
+                                                                  id)))
+                                                           tmp)
+                                                    (let ((tmp ($sc-dispatch tmp-1 '(any . any))))
+                                                      (if (and tmp
+                                                               (apply (lambda (orig seen) (and (id? orig) (id? seen)))
+                                                                      tmp))
+                                                          (apply (lambda (orig seen)
+                                                                   (if (not (module-local-variable
+                                                                             interface
+                                                                             (syntax->datum orig)))
+                                                                       (syntax-violation
+                                                                        'with-modules
+                                                                        (simple-format
+                                                                         #f
+                                                                         "no binding `~A' in module ~A"
+                                                                         (syntax->datum orig)
+                                                                         module-name)
+                                                                        orig)))
+                                                                 tmp)
+                                                          (syntax-violation
+                                                           'with-modules
+                                                           "bad with-modules form"
+                                                           (source-wrap e w s mod)
+                                                           spec))))))
+                                            spec))
+                                         tmp)
+                                  (syntax-violation #f "source expression failed to match any pattern" tmp-1)))))
+                         (validate-hide-specs
+                          (lambda (module-name interface ids)
+                            (let* ((tmp-1 ids) (tmp ($sc-dispatch tmp-1 'each-any)))
+                              (if tmp
+                                  (apply (lambda (id)
+                                           (for-each
+                                            (lambda (id)
+                                              (if (not (module-local-variable interface (syntax->datum id)))
+                                                  (syntax-violation
+                                                   'with-modules
+                                                   (simple-format
+                                                    #f
+                                                    "no binding `~A' to hide in module ~A"
+                                                    (syntax->datum id)
+                                                    module-name)
+                                                   id)))
+                                            id))
+                                         tmp)
+                                  (syntax-violation #f "source expression failed to match any pattern" tmp-1)))))
+                         (collect-module-bindings
+                          (lambda (module-name interface select hide prefix renamer)
+                            (letrec* ((selector
+                                       (if select
+                                           (let ((selection (make-selection select)))
+                                             (lambda (x) (assq-ref selection x)))
+                                           identity))
+                                      (hide? (if hide (lambda (x) (and (memq x hide) #t)) (const #f)))
+                                      (rename
+                                       (cond
+                                         (renamer (eval-local-transformer (expand renamer r w mod) mod))
+                                         (prefix
+                                          (let ((prefix (symbol->string prefix)))
+                                            (lambda (x) (string->symbol (string-append prefix (symbol->string x))))))
+                                         (else identity)))
+                                      (core-@ (make-syntax '@ top-wrap '(hygiene guile) #f))
+                                      (make-module-ref
+                                       (lambda (id module-name orig) (datum->syntax id (list core-@ module-name orig))))
+                                      (make-module-variable-transformer
+                                       (lambda (module-name orig)
+                                         (make-variable-transformer
+                                          (lambda (x)
+                                            (let* ((tmp x)
+                                                   (tmp-1 ($sc-dispatch
+                                                           tmp
+                                                           (list (vector
+                                                                  'free-id
+                                                                  (make-syntax 'set! '((top)) '(hygiene guile)))
+                                                                 'any
+                                                                 'any))))
+                                              (if tmp-1
+                                                  (apply (lambda (id val)
+                                                           (syntax-violation
+                                                            'set!
+                                                            "cannot assign to a binding imported via with-modules"
+                                                            (source-wrap e w s mod)
+                                                            x))
+                                                         tmp-1)
+                                                  (let ((tmp-1 ($sc-dispatch tmp '(any . any))))
+                                                    (if tmp-1
+                                                        (apply (lambda (id args)
+                                                                 (let* ((tmp (make-module-ref id module-name orig))
+                                                                        (ref tmp))
+                                                                   (cons ref args)))
+                                                               tmp-1)
+                                                        (let ((tmp-1 (list tmp)))
+                                                          (if (and tmp-1 (apply (lambda (id) (identifier? id)) tmp-1))
+                                                              (apply (lambda (id) (make-module-ref id module-name orig))
+                                                                     tmp-1)
+                                                              (syntax-violation
+                                                               #f
+                                                               "source expression failed to match any pattern"
+                                                               tmp))))))))))))
+                              (let ((bindings '()))
+                                (module-for-each
+                                 (lambda (orig var)
+                                   (let ((seen (selector orig)))
+                                     (if (and seen (not (hide? orig)))
+                                         (let ((id (make-syntax (rename seen) empty-wrap mod #f))
+                                               (binding
+                                                (cons 'macro
+                                                      (if (and (variable-bound? var) (macro? (variable-ref var)))
+                                                          (macro-binding (variable-ref var))
+                                                          (make-module-variable-transformer module-name orig)))))
+                                           (set! bindings (cons (cons id binding) bindings))))))
+                                 interface)
+                                bindings))))
+                         (valid-module-name?
+                          (lambda (stx)
+                            (let* ((tmp stx) (tmp ($sc-dispatch tmp '(any . each-any))))
+                              (and tmp
+                                   (apply (lambda (part parts)
+                                            (and (and-map id? (cons part parts))
+                                                 (and-map symbol? (syntax->datum (cons part parts)))))
+                                          tmp)))))
+                         (normalize-spec
+                          (lambda (spec)
+                            (let* ((tmp-1 spec) (tmp ($sc-dispatch tmp-1 '(any . each-any))))
+                              (if (and tmp (apply (lambda (part parts) (valid-module-name? spec)) tmp))
+                                  (apply (lambda (part parts) (datum->syntax spec (list spec))) tmp)
+                                  (let ((tmp ($sc-dispatch tmp-1 '(any . any))))
+                                    (and (and tmp
+                                              (apply (lambda (module-name arguments) (valid-module-name? module-name))
+                                                     tmp))
+                                         (apply (lambda (module-name arguments)
+                                                  (and (check-spec-arguments arguments) spec))
+                                                tmp)))))))
+                         (collect-all-bindings
+                          (lambda (module-specs)
+                            (let loop ((specs module-specs) (all-bindings '()))
+                              (if (null? specs)
+                                  all-bindings
+                                  (let* ((tmp-1 (normalize-spec (car specs))) (tmp ($sc-dispatch tmp-1 '(any . any))))
+                                    (if tmp
+                                        (apply (lambda (module-name arguments)
+                                                 (let* ((module-name (syntax->datum module-name))
+                                                        (interface (resolve-interface module-name))
+                                                        (select-stx (get-kw-argument arguments identity #:select))
+                                                        (hide-stx (get-kw-argument arguments identity #:hide))
+                                                        (select (and select-stx (syntax->datum select-stx)))
+                                                        (hide (and hide-stx (syntax->datum hide-stx))))
+                                                   (if select-stx
+                                                       (validate-select-specs module-name interface select-stx))
+                                                   (if hide-stx (validate-hide-specs module-name interface hide-stx))
+                                                   (loop (cdr specs)
+                                                         (append
+                                                          (collect-module-bindings
+                                                           module-name
+                                                           interface
+                                                           select
+                                                           hide
+                                                           (get-kw-argument arguments syntax->datum #:prefix)
+                                                           (get-kw-argument arguments identity #:renamer))
+                                                          all-bindings))))
+                                               tmp)
+                                        (syntax-violation #f "source expression failed to match any pattern" tmp-1))))))))
+                 (let* ((tmp e) (tmp ($sc-dispatch tmp '(_ each-any any . each-any))))
+                   (if (and tmp (apply (lambda (module-spec body body*) (and-map normalize-spec module-spec)) tmp))
+                       (apply (lambda (module-spec body body*)
+                                (let* ((bindings (collect-all-bindings module-spec))
+                                       (ids (map car bindings))
+                                       (vals (map cdr bindings))
+                                       (labels (gen-labels ids))
+                                       (new-w (make-binding-wrap ids labels w))
+                                       (new-r (extend-env labels vals r)))
+                                  (expand-body (cons body body*) (source-wrap e new-w s mod) new-r new-w mod)))
+                              tmp)
+                       (syntax-violation 'with-modules "bad with-modules form" (source-wrap e w s mod)))))))
             (expand-void (lambda () (build-void no-source)))
             (ellipsis?
              (lambda (e r mod)
@@ -1676,11 +1938,11 @@
                                                 s
                                                 mod
                                                 get-formals
-                                                (map (lambda (tmp-680b775fb37a463-ece
-                                                              tmp-680b775fb37a463-ecd
-                                                              tmp-680b775fb37a463-ecc)
-                                                       (cons tmp-680b775fb37a463-ecc
-                                                             (cons tmp-680b775fb37a463-ecd tmp-680b775fb37a463-ece)))
+                                                (map (lambda (tmp-680b775fb37a463-2
+                                                              tmp-680b775fb37a463-1
+                                                              tmp-680b775fb37a463)
+                                                       (cons tmp-680b775fb37a463
+                                                             (cons tmp-680b775fb37a463-1 tmp-680b775fb37a463-2)))
                                                      e2*
                                                      e1*
                                                      args*)))
@@ -1953,8 +2215,11 @@
                        (apply (lambda (args e1 e2)
                                 (build-it
                                  '()
-                                 (map (lambda (tmp-680b775fb37a463-2 tmp-680b775fb37a463-1 tmp-680b775fb37a463)
-                                        (cons tmp-680b775fb37a463 (cons tmp-680b775fb37a463-1 tmp-680b775fb37a463-2)))
+                                 (map (lambda (tmp-680b775fb37a463-128d
+                                               tmp-680b775fb37a463-128c
+                                               tmp-680b775fb37a463-128b)
+                                        (cons tmp-680b775fb37a463-128b
+                                              (cons tmp-680b775fb37a463-128c tmp-680b775fb37a463-128d)))
                                       e2
                                       e1
                                       args)))
@@ -1964,9 +2229,11 @@
                              (apply (lambda (docstring args e1 e2)
                                       (build-it
                                        (list (cons 'documentation (syntax->datum docstring)))
-                                       (map (lambda (tmp-680b775fb37a463-2 tmp-680b775fb37a463-1 tmp-680b775fb37a463)
-                                              (cons tmp-680b775fb37a463
-                                                    (cons tmp-680b775fb37a463-1 tmp-680b775fb37a463-2)))
+                                       (map (lambda (tmp-680b775fb37a463-12a3
+                                                     tmp-680b775fb37a463-12a2
+                                                     tmp-680b775fb37a463-12a1)
+                                              (cons tmp-680b775fb37a463-12a1
+                                                    (cons tmp-680b775fb37a463-12a2 tmp-680b775fb37a463-12a3)))
                                             e2
                                             e1
                                             args)))
@@ -1984,8 +2251,11 @@
                        (apply (lambda (args e1 e2)
                                 (build-it
                                  '()
-                                 (map (lambda (tmp-680b775fb37a463-2 tmp-680b775fb37a463-1 tmp-680b775fb37a463)
-                                        (cons tmp-680b775fb37a463 (cons tmp-680b775fb37a463-1 tmp-680b775fb37a463-2)))
+                                 (map (lambda (tmp-680b775fb37a463-12c3
+                                               tmp-680b775fb37a463-12c2
+                                               tmp-680b775fb37a463-12c1)
+                                        (cons tmp-680b775fb37a463-12c1
+                                              (cons tmp-680b775fb37a463-12c2 tmp-680b775fb37a463-12c3)))
                                       e2
                                       e1
                                       args)))
@@ -1995,11 +2265,11 @@
                              (apply (lambda (docstring args e1 e2)
                                       (build-it
                                        (list (cons 'documentation (syntax->datum docstring)))
-                                       (map (lambda (tmp-680b775fb37a463-117f
-                                                     tmp-680b775fb37a463-117e
-                                                     tmp-680b775fb37a463-117d)
-                                              (cons tmp-680b775fb37a463-117d
-                                                    (cons tmp-680b775fb37a463-117e tmp-680b775fb37a463-117f)))
+                                       (map (lambda (tmp-680b775fb37a463-12d9
+                                                     tmp-680b775fb37a463-12d8
+                                                     tmp-680b775fb37a463-12d7)
+                                              (cons tmp-680b775fb37a463-12d7
+                                                    (cons tmp-680b775fb37a463-12d8 tmp-680b775fb37a463-12d9)))
                                             e2
                                             e1
                                             args)))
@@ -2212,7 +2482,11 @@
                (let* ((tmp e) (tmp-1 ($sc-dispatch tmp '(_ any any))))
                  (if tmp-1
                      (apply (lambda (test then)
-                              (build-conditional s (expand test r w mod) (expand then r w mod) (build-void no-source)))
+                              (build-conditional
+                               s
+                               (expand test r w mod)
+                               (expand (list (make-syntax 'let '((top)) '(hygiene guile)) '() then) r w mod)
+                               (build-void no-source)))
                             tmp-1)
                      (let ((tmp-1 ($sc-dispatch tmp '(_ any any any))))
                        (if tmp-1
@@ -2220,8 +2494,8 @@
                                     (build-conditional
                                      s
                                      (expand test r w mod)
-                                     (expand then r w mod)
-                                     (expand else r w mod)))
+                                     (expand (list (make-syntax 'let '((top)) '(hygiene guile)) '() then) r w mod)
+                                     (expand (list (make-syntax 'let '((top)) '(hygiene guile)) '() else) r w mod)))
                                   tmp-1)
                            (syntax-violation #f "source expression failed to match any pattern" tmp)))))))
             (expand-syntax-case
@@ -2434,6 +2708,7 @@
     (global-extend 'core 'case-lambda expand-case-lambda)
     (global-extend 'core 'case-lambda* expand-case-lambda*)
     (global-extend 'core 'with-ellipsis expand-with-ellipsis)
+    (global-extend 'core 'with-modules expand-with-modules)
     (global-extend 'core 'let expand-let)
     (global-extend 'core 'letrec expand-letrec)
     (global-extend 'core 'letrec* expand-letrec*)
@@ -2822,9 +3097,9 @@
                            #f
                            k
                            '()
-                           (map (lambda (tmp-680b775fb37a463-145d tmp-680b775fb37a463-145c tmp-680b775fb37a463-145b)
-                                  (list (cons tmp-680b775fb37a463-145b tmp-680b775fb37a463-145c)
-                                        tmp-680b775fb37a463-145d))
+                           (map (lambda (tmp-680b775fb37a463-15b7 tmp-680b775fb37a463-15b6 tmp-680b775fb37a463-15b5)
+                                  (list (cons tmp-680b775fb37a463-15b5 tmp-680b775fb37a463-15b6)
+                                        tmp-680b775fb37a463-15b7))
                                 template
                                 pattern
                                 keyword)))
@@ -2839,8 +3114,11 @@
                                  #f
                                  k
                                  (list docstring)
-                                 (map (lambda (tmp-680b775fb37a463-2 tmp-680b775fb37a463-1 tmp-680b775fb37a463)
-                                        (list (cons tmp-680b775fb37a463 tmp-680b775fb37a463-1) tmp-680b775fb37a463-2))
+                                 (map (lambda (tmp-680b775fb37a463-15d0
+                                               tmp-680b775fb37a463-15cf
+                                               tmp-680b775fb37a463-15ce)
+                                        (list (cons tmp-680b775fb37a463-15ce tmp-680b775fb37a463-15cf)
+                                              tmp-680b775fb37a463-15d0))
                                       template
                                       pattern
                                       keyword)))
@@ -2852,11 +3130,11 @@
                                        dots
                                        k
                                        '()
-                                       (map (lambda (tmp-680b775fb37a463-148f
-                                                     tmp-680b775fb37a463-148e
-                                                     tmp-680b775fb37a463-148d)
-                                              (list (cons tmp-680b775fb37a463-148d tmp-680b775fb37a463-148e)
-                                                    tmp-680b775fb37a463-148f))
+                                       (map (lambda (tmp-680b775fb37a463-15e9
+                                                     tmp-680b775fb37a463-15e8
+                                                     tmp-680b775fb37a463-15e7)
+                                              (list (cons tmp-680b775fb37a463-15e7 tmp-680b775fb37a463-15e8)
+                                                    tmp-680b775fb37a463-15e9))
                                             template
                                             pattern
                                             keyword)))
@@ -2872,11 +3150,11 @@
                                              dots
                                              k
                                              (list docstring)
-                                             (map (lambda (tmp-680b775fb37a463-14ae
-                                                           tmp-680b775fb37a463-14ad
-                                                           tmp-680b775fb37a463-14ac)
-                                                    (list (cons tmp-680b775fb37a463-14ac tmp-680b775fb37a463-14ad)
-                                                          tmp-680b775fb37a463-14ae))
+                                             (map (lambda (tmp-680b775fb37a463-2
+                                                           tmp-680b775fb37a463-1
+                                                           tmp-680b775fb37a463)
+                                                    (list (cons tmp-680b775fb37a463 tmp-680b775fb37a463-1)
+                                                          tmp-680b775fb37a463-2))
                                                   template
                                                   pattern
                                                   keyword)))
@@ -3004,9 +3282,9 @@
                                                              (apply (lambda (p)
                                                                       (if (= lev 0)
                                                                           (quasilist*
-                                                                           (map (lambda (tmp-680b775fb37a463-155b)
+                                                                           (map (lambda (tmp-680b775fb37a463-16b5)
                                                                                   (list "value"
-                                                                                        tmp-680b775fb37a463-155b))
+                                                                                        tmp-680b775fb37a463-16b5))
                                                                                 p)
                                                                            (quasi q lev))
                                                                           (quasicons
@@ -3032,9 +3310,9 @@
                                                                    (apply (lambda (p)
                                                                             (if (= lev 0)
                                                                                 (quasiappend
-                                                                                 (map (lambda (tmp-680b775fb37a463)
+                                                                                 (map (lambda (tmp-680b775fb37a463-16ba)
                                                                                         (list "value"
-                                                                                              tmp-680b775fb37a463))
+                                                                                              tmp-680b775fb37a463-16ba))
                                                                                       p)
                                                                                  (quasi q lev))
                                                                                 (quasicons
@@ -3070,8 +3348,8 @@
                                            (apply (lambda (p)
                                                     (if (= lev 0)
                                                         (quasilist*
-                                                         (map (lambda (tmp-680b775fb37a463)
-                                                                (list "value" tmp-680b775fb37a463))
+                                                         (map (lambda (tmp-680b775fb37a463-16d0)
+                                                                (list "value" tmp-680b775fb37a463-16d0))
                                                               p)
                                                          (vquasi q lev))
                                                         (quasicons
@@ -3091,8 +3369,8 @@
                                                  (apply (lambda (p)
                                                           (if (= lev 0)
                                                               (quasiappend
-                                                               (map (lambda (tmp-680b775fb37a463-157b)
-                                                                      (list "value" tmp-680b775fb37a463-157b))
+                                                               (map (lambda (tmp-680b775fb37a463-16d5)
+                                                                      (list "value" tmp-680b775fb37a463-16d5))
                                                                     p)
                                                                (vquasi q lev))
                                                               (quasicons
@@ -3174,8 +3452,8 @@
                                        (let ((tmp-1 ls))
                                          (let ((tmp ($sc-dispatch tmp-1 'each-any)))
                                            (if tmp
-                                               (apply (lambda (t-680b775fb37a463-15c4)
-                                                        (cons "vector" t-680b775fb37a463-15c4))
+                                               (apply (lambda (t-680b775fb37a463-171e)
+                                                        (cons "vector" t-680b775fb37a463-171e))
                                                       tmp)
                                                (syntax-violation
                                                 #f
@@ -3185,8 +3463,8 @@
                               (let ((tmp-1 ($sc-dispatch tmp '(#(atom "quote") each-any))))
                                 (if tmp-1
                                     (apply (lambda (y)
-                                             (k (map (lambda (tmp-680b775fb37a463-15d0)
-                                                       (list "quote" tmp-680b775fb37a463-15d0))
+                                             (k (map (lambda (tmp-680b775fb37a463-172a)
+                                                       (list "quote" tmp-680b775fb37a463-172a))
                                                      y)))
                                            tmp-1)
                                     (let ((tmp-1 ($sc-dispatch tmp '(#(atom "list") . each-any))))
@@ -3197,8 +3475,8 @@
                                                 (apply (lambda (y z) (f z (lambda (ls) (k (append y ls))))) tmp-1)
                                                 (let ((else tmp))
                                                   (let ((tmp x))
-                                                    (let ((t-680b775fb37a463-15df tmp))
-                                                      (list "list->vector" t-680b775fb37a463-15df)))))))))))))))))
+                                                    (let ((t-680b775fb37a463 tmp))
+                                                      (list "list->vector" t-680b775fb37a463)))))))))))))))))
                (emit (lambda (x)
                        (let ((tmp x))
                          (let ((tmp-1 ($sc-dispatch tmp '(#(atom "quote") any))))
@@ -3210,9 +3488,9 @@
                                               (let ((tmp-1 (map emit x)))
                                                 (let ((tmp ($sc-dispatch tmp-1 'each-any)))
                                                   (if tmp
-                                                      (apply (lambda (t-680b775fb37a463-15ee)
+                                                      (apply (lambda (t-680b775fb37a463)
                                                                (cons (make-syntax 'list '((top)) '(hygiene guile))
-                                                                     t-680b775fb37a463-15ee))
+                                                                     t-680b775fb37a463))
                                                              tmp)
                                                       (syntax-violation
                                                        #f
@@ -3228,13 +3506,14 @@
                                                           (let ((tmp-1 (list (emit (car x*)) (f (cdr x*)))))
                                                             (let ((tmp ($sc-dispatch tmp-1 '(any any))))
                                                               (if tmp
-                                                                  (apply (lambda (t-680b775fb37a463-1 t-680b775fb37a463)
+                                                                  (apply (lambda (t-680b775fb37a463-175c
+                                                                                  t-680b775fb37a463-175b)
                                                                            (list (make-syntax
                                                                                   'cons
                                                                                   '((top))
                                                                                   '(hygiene guile))
-                                                                                 t-680b775fb37a463-1
-                                                                                 t-680b775fb37a463))
+                                                                                 t-680b775fb37a463-175c
+                                                                                 t-680b775fb37a463-175b))
                                                                          tmp)
                                                                   (syntax-violation
                                                                    #f
@@ -3247,12 +3526,12 @@
                                                           (let ((tmp-1 (map emit x)))
                                                             (let ((tmp ($sc-dispatch tmp-1 'each-any)))
                                                               (if tmp
-                                                                  (apply (lambda (t-680b775fb37a463-160e)
+                                                                  (apply (lambda (t-680b775fb37a463)
                                                                            (cons (make-syntax
                                                                                   'append
                                                                                   '((top))
                                                                                   '(hygiene guile))
-                                                                                 t-680b775fb37a463-160e))
+                                                                                 t-680b775fb37a463))
                                                                          tmp)
                                                                   (syntax-violation
                                                                    #f
@@ -3265,12 +3544,12 @@
                                                                 (let ((tmp-1 (map emit x)))
                                                                   (let ((tmp ($sc-dispatch tmp-1 'each-any)))
                                                                     (if tmp
-                                                                        (apply (lambda (t-680b775fb37a463-161a)
+                                                                        (apply (lambda (t-680b775fb37a463)
                                                                                  (cons (make-syntax
                                                                                         'vector
                                                                                         '((top))
                                                                                         '(hygiene guile))
-                                                                                       t-680b775fb37a463-161a))
+                                                                                       t-680b775fb37a463))
                                                                                tmp)
                                                                         (syntax-violation
                                                                          #f
@@ -3306,7 +3585,12 @@
   (let ((syntax-dirname
          (lambda (stx)
            (letrec* ((src (syntax-source stx)) (filename (if src (assq-ref src 'filename) #f)))
-             (if (string? filename) (dirname filename) #f)))))
+             (if (string? filename)
+                 (let ((t (if (not (absolute-file-name? filename))
+                              (and=> (fluid-ref %current-compiled-file) dirname)
+                              #f)))
+                   (if t t (dirname filename)))
+                 #f)))))
     (lambda* (filename proc #:key (dirname (syntax-dirname filename) #:dirname))
       "Like @code{call-with-input-file}, except relative paths are\nsearched relative to the @var{dirname} instead of the current working\ndirectory.  Also, @var{filename} can be a syntax object; in that case,\nand if @var{dirname} is not specified, the @code{syntax-source} of\n@var{filename} is used to obtain a base directory for relative file\nnames."
       (let ((filename (syntax->datum filename)))

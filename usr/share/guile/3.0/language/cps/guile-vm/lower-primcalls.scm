@@ -416,11 +416,24 @@
       ($continue kassume src
         ($primcall 'word-ref/immediate '(string . 3) (str))))))
 
+;; precondition: none
+(define-primcall-lowerer (neg cps k src #f (a))
+  (with-cps cps
+    (letv zero)
+    (letk kop
+          ($kargs ('zero) (zero)
+            ($continue k src
+              ($primcall 'sub #f (zero a)))))
+    (build-term
+      ($continue kop src
+        ($const 0)))))
+
 ;; precondition: s a string, uidx in range.  result unboxed.
 (define-primcall-lowerer (string-ref cps k src #f (s uidx))
   (define stringbuf-f-wide #x400)
+  (define stringbuf-shared-tag #x115)
   (with-cps cps
-    (letv start upos buf ptr tag bits uwpos u32)
+    (letv start upos buf buf-obj ptr tag bits uwpos u32 header)
     (letk kassume
           ($kargs ('u32) (u32)
             ($continue k src
@@ -452,9 +465,23 @@
           ($kargs ('buf) (buf)
             ($continue kptr src
               ($primcall 'tail-pointer-ref/immediate '(stringbuf . 2) (buf)))))
+    (letk kderef
+          ($kargs () ()
+            ($continue kwidth src
+              ($primcall 'scm-ref/immediate '(stringparent . 1) (buf-obj)))))
+    (letk kidentity
+          ($kargs () ()
+            ($continue kwidth src ($values (buf-obj)))))
+    (letk kcmp-header
+          ($kargs ('header) (header)
+            ($branch kidentity kderef src 'u64-imm-= stringbuf-shared-tag (header))))
+    (letk kheader
+          ($kargs ('buf-obj) (buf-obj)
+            ($continue kcmp-header src
+              ($primcall 'word-ref/immediate '(string . 0) (s)))))
     (letk kbuf
           ($kargs ('upos) (upos)
-            ($continue kwidth src
+            ($continue kheader src
               ($primcall 'scm-ref/immediate '(string . 1) (s)))))
     (letk kadd
           ($kargs ('start) (start)

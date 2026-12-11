@@ -18,7 +18,11 @@
 ;;;; A simple value history support
 
 (define-module (ice-9 history)
-  #:export (value-history-enabled? enable-value-history! disable-value-history!
+  #:autoload (system syntax) (syntax?)
+  #:use-module (ice-9 match)
+  #:export (value-history-enabled?
+            enable-value-history!
+            disable-value-history!
             clear-value-history!))
 
 (define-module* '(value-history))
@@ -30,6 +34,78 @@
 (define (use-value-history x)
   (module-use! (current-module)
 	       (resolve-interface '(value-history))))
+
+;;; Similar to Common Lisp REPL:
+;;;
+;;;  $+ $++ $+++: Are inputs history that are shifted on each expression
+;;;  evaluated.  These are transformed to datum if the expression was a
+;;;  syntax.
+;;;
+;;;  $* $** $***: Are individual outputs history that are shifted on
+;;;  each returned value.  An expression returning multiple values will
+;;;  shift the output history by the amount of returned values.
+;;;
+;;;  $/ $// $///: Are group outputs history that are shift on each
+;;;  expression evaluted.
+;;;
+;;; Example:
+;;;   scheme@(guile-user)> 1
+;;;   $1 = 1
+;;;   scheme@(guile-user)> (values $+ $* $/)
+;;;   $2 = 1
+;;;   $3 = 1
+;;;   $4 = (1)
+;;;   scheme@(guile-user)> (values 1 2 3 4 5)
+;;;   $5 = 1
+;;;   $6 = 2
+;;;   $7 = 3
+;;;   $8 = 4
+;;;   $9 = 5
+;;;   scheme@(guile-user)> (values $+ $* $/ $++ $** $//)
+;;;   $10 = (values 1 2 3 4 5)
+;;;   $11 = 5
+;;;   $12 = (1 2 3 4 5)
+;;;   $13 = (values $+ $* $/)
+;;;   $14 = 4
+;;;   $15 = (1 1 (1))
+(define shift-recent-history-variables
+  (let ((nothing (list 'nothing))
+        (history (resolve-module '(value-history))))
+    (lambda (exp values)
+      "Shift the recent history variables by pushing an expression EXP and a
+list of VALUES,
+
+EXP is used to shift the recent history variables $+, $++, and $+++.
+
+Each value in VALUES is used to shift the recent variables $*, $**, and
+$***.
+
+The list VALUES is used to hift the recent variables $/, $//, and $///.
+"
+      (define (shift! value chain)
+        (match chain
+          ((head . tail)
+           (let ((old (module-ref history head nothing)))
+             (cond
+              ((eq? old nothing)
+               (module-define! history head value)
+               (module-export! history (list head)))
+              (else
+               (module-set! history head value)
+               (shift! old tail)))))
+          (() #f)))
+
+      (let ((exp (if (syntax? exp)
+                     (syntax->datum exp)
+                     exp)))
+        (shift! exp '($+ $++ $+++)))
+
+      (for-each
+       (lambda (value)
+         (shift! value '($* $** $***)))
+       values)
+
+      (shift! values '($/ $// $///)))))
 
 (define save-value-history
   (let ((count 0)
@@ -48,6 +124,7 @@
       (begin
         (add-hook! before-eval-hook use-value-history)
         (add-hook! before-print-hook save-value-history)
+        (add-hook! before-print-with-exp-hook shift-recent-history-variables)
         (set! *value-history-enabled?* #t))))
 
 (define (disable-value-history!)
@@ -55,6 +132,7 @@
       (begin
         (remove-hook! before-eval-hook use-value-history)
         (remove-hook! before-print-hook save-value-history)
+        (remove-hook! before-print-with-exp-hook shift-recent-history-variables)
         (set! *value-history-enabled?* #f))))
 
 (define (clear-value-history!)

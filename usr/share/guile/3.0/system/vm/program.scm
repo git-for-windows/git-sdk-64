@@ -143,6 +143,9 @@ of integers."
 (define (arity:allow-other-keys? a)
   (match a ((_ _ nreq nopt rest? (aok . kw)) aok) (_ #f)))
 
+(define (program-arities prog)
+  (find-program-arities (program-code prog)))
+
 (define (program-arity prog ip)
   (let ((arities (program-arities prog)))
     (and arities

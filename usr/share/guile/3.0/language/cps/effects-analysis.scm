@@ -1,6 +1,6 @@
 ;;; Effects analysis on CPS
 
-;; Copyright (C) 2011-2015,2017-2021,2023 Free Software Foundation, Inc.
+;; Copyright (C) 2011-2015,2017-2021,2023,2026 Free Software Foundation, Inc.
 
 ;;;; This library is free software; you can redistribute it and/or
 ;;;; modify it under the terms of the GNU Lesser General Public
@@ -232,12 +232,18 @@ is or might be a read or a write to the same location as A."
   (define (locations-same?)
     (let ((a (ash a (- &effect-kind-bits)))
           (b (ash b (- &effect-kind-bits))))
-      (or (eqv? &unknown-memory-kinds (logand a &memory-kind-mask))
-          (eqv? &unknown-memory-kinds (logand b &memory-kind-mask))
-          (and (eqv? (logand a &memory-kind-mask) (logand b &memory-kind-mask))
+      (define a-memory-kind (logand a &memory-kind-mask))
+      (define b-memory-kind (logand b &memory-kind-mask))
+      (or (and (eqv? a-memory-kind b-memory-kind)
                ;; A negative field indicates "the whole object".
                ;; Non-negative fields indicate only part of the object.
-               (or (< a 0) (< b 0) (= a b))))))
+               (or (< a 0) (< b 0) (= a b)))
+          ;; Headers are immutable once initialized.  Only a header init
+          ;; (write) can clobber a header access, and we've already
+          ;; proven that A and B are of distinct memory kinds.
+          (and (not (eqv? &header b-memory-kind))
+               (or (eqv? &unknown-memory-kinds a-memory-kind)
+                   (eqv? &unknown-memory-kinds b-memory-kind))))))
   (and (logtest a &write)
        (logtest b (logior &read &write))
        (locations-same?)))
@@ -271,8 +277,9 @@ loads from objects created at known allocation sites."
        ((logtest fx &allocation) out)
        ((logtest fx (logior &read &write))
         (match (intmap-ref conts label)
-          ;; Assume that instructions which cause a known set of effects
-          ;; and which
+          ;; Link primcalls with known read/write effects back to the
+          ;; label that allocated the object, if we know it.  Assume the
+          ;; first operand is the object.
           (($ $kargs names vars
               ($ $continue k src
                  ($ $primcall name param (obj . args))))
@@ -314,7 +321,6 @@ the LABELS that are clobbered by the effects of LABEL."
 
   (define (make-clobber-vector) (make-vector &memory-kind-mask empty-intset))
 
-  (define clobbered-by-write-to-unknown empty-intset)
   (define clobbered-by-write-to-any-field (make-clobber-vector))
   (define clobbered-by-write-to-all-fields (make-clobber-vector))
   (define clobbered-by-write-to-specific-field (make-hash-table))
@@ -352,8 +358,10 @@ the LABELS that are clobbered by the effects of LABEL."
          (add-clobbered-by-write-to-all-fields! kind label)
          (add-clobbered-by-write-to-specific-field! kind+field label)))           
 
-       ;; Also clobbered by write to any field of unknown memory kinds.
-       (add-clobbered-by-write-to-any-field! &unknown-memory-kinds label))
+       ;; Also clobbered by write to any field of unknown memory kinds,
+       ;; unless this is a &header, which is only clobbered by &header.
+       (unless (eqv? kind &header)
+         (add-clobbered-by-write-to-any-field! &unknown-memory-kinds label)))
      (values))
    effects)
   (define (lookup-clobbers fx)
@@ -408,6 +416,8 @@ the LABELS that are clobbered by the effects of LABEL."
   ((bignum? arg))
   ((bitvector? arg))
   ((bytevector? arg))
+  ((immutable-bytevector? arg))
+  ((mutable-bytevector? arg))
   ((char? arg))
   ((compnum? arg))
   ((eq-constant? arg))
@@ -504,7 +514,7 @@ the LABELS that are clobbered by the effects of LABEL."
 (define-primitive-effects* param
   ((allocate-vector size)          (&allocate &vector))
   ((allocate-vector/immediate)     (&allocate &vector))
-  ((vector-length v))
+  ((vector-length v)               (&read-object &header))
   ((vector-ref/immediate v)        (&read-field &vector param))
   ((vector-ref v idx)              (&read-object &vector))
   ((vector-set!/immediate v val)   (&write-field &vector param))
@@ -521,21 +531,25 @@ the LABELS that are clobbered by the effects of LABEL."
   ((box-set! b val)                (&write-object &box))
 
   ((allocate-struct vtable)        (&allocate &struct))
-  ((vtable-size x))
-  ((vtable-has-unboxed-fields? x))
-  ((vtable-field-boxed? x))
-  ((struct-vtable x))
+  ;; This is a little sloppy: a vtable's fields could be initialized
+  ;; with struct-set!, but are not, because only the out-of-line
+  ;; make-struct/no-tail will actually inherit all the right vtable
+  ;; flags.  In this way, the compiler doesn't see the write to "size".
+  ((vtable-size x)                 (&read-object &header))
+  ((vtable-has-unboxed-fields? x)  (&read-object &header))
+  ((vtable-field-boxed? x)         (&read-object &header))
+  ((struct-vtable x)               (&read-object &header))
   ((struct-ref x)                  (&read-field &struct param))
   ((struct-set! x y)               (&write-field &struct param))
 
-  ((bv-contents bv))
-  ((bv-length bv))
+  ((bv-contents bv)                (&read-object &header))
+  ((bv-length bv)                  (&read-object &header))
 
-  ((string-length str))
+  ((string-length str)             (&read-object &header))
   ((string-ref str idx)            (&read-object &string))
   ((string-set! str idx cp)        (&write-object &string))
 
-  ((symbol-hash))
+  ((symbol-hash)                   (&read-object &header))
 
   ((make-closure code)             (&allocate &closure))
   ((closure-ref code)              (match param
@@ -697,6 +711,7 @@ the LABELS that are clobbered by the effects of LABEL."
   ((div . _)                       &type-check)
   ((fadd . _))
   ((fsub . _))
+  ((fneg . _))
   ((fmul . _))
   ((fdiv . _))
   ((uadd . _))

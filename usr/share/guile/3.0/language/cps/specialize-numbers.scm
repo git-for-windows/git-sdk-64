@@ -446,6 +446,10 @@ BITS indicating the significant bits needed for a variable.  BITS may be
         (and (type<=? (logior typea typeb) &real)
              (or (eqv? typea &flonum)
                  (eqv? typeb &flonum)))))
+    (define (f64-operand? var)
+      (let ((type (lookup-pre-type types label var)))
+        (and (type<=? type &real)
+             (or (eqv? type &flonum)))))
     (define (constant-arg arg)
       (let-values (((type min max) (lookup-pre-type types label arg)))
         (and (= min max) min)))
@@ -495,6 +499,10 @@ BITS indicating the significant bits needed for a variable.  BITS may be
                         ('atan2 'fatan2))))
               (specialize-binop cps k src op a b
                                 (unbox-f64 a) (unbox-f64 b) (box-f64 result))))
+
+           (('neg _ #f (? f64-operand? a))
+            (specialize-unop cps k src 'fneg #f a
+                             (unbox-f64 a) (box-f64 result)))
 
            (((or 'sqrt 'abs 'floor 'ceiling 'sin 'cos 'tan 'asin 'acos 'atan)
              (? f64-result?) #f a)

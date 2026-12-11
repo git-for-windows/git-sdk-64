@@ -1,4 +1,4 @@
-Produced by GNU Guile 3.0.11 from `./guile-procedures.texi'.
+Produced by GNU Guile 3.0.12 from `./guile-procedures.texi'.
 
 acons
 
@@ -1440,13 +1440,6 @@ conversion_strategy close_on_gc_p
 eval
 
 - Scheme Procedure: eval exp module_or_state
-     Evaluate EXP, a list representing a Scheme expression, in the
-     top-level environment specified by MODULE_OR_STATE.  While EXP is
-     evaluated (using `primitive-eval'), MODULE_OR_STATE is made the
-     current module when it is a module, or the current dynamic state
-     when it is a dynamic state.Example: (eval '(+ 1 2)
-     (interaction-environment))
-
 defined?
 
 - Scheme Procedure: defined? sym [module]
@@ -2273,8 +2266,8 @@ conversion_strategy close_on_gc_p
 - Scheme Procedure: alignof type
      Return the alignment of TYPE, in bytes.
 
-     TYPE should be a valid C type, like `int'.  Alternately TYPE may be
-     the symbol `*', in which case the alignment of a pointer is
+     TYPE should be a valid C type, like `int'.  Alternatively, TYPE may
+     be the symbol `*', in which case the alignment of a pointer is
      returned.  TYPE may also be a list of types, in which case the
      alignment of a `struct' with ABI-conventional packing is returned.
 
@@ -2283,8 +2276,8 @@ conversion_strategy close_on_gc_p
 - Scheme Procedure: sizeof type
      Return the size of TYPE, in bytes.
 
-     TYPE should be a valid C type, like `int'.  Alternately TYPE may be
-     the symbol `*', in which case the size of a pointer is returned.
+     TYPE should be a valid C type, like `int'.  Alternatively, TYPE may
+     be the symbol `*', in which case the size of a pointer is returned.
      TYPE may also be a list of types, in which case the size of a
      `struct' with ABI-conventional packing is returned.
 
@@ -6385,7 +6378,7 @@ interval_microseconds value_seconds value_microseconds
 
 string-xcopy!
 
-- Scheme Procedure: string-xcopy! target tstart s sfrom [sto [start
+- Scheme Procedure: string-xcopy! target tstart s from [to [start
 [end]]]
      Exactly the same as `xsubstring', but the extracted text is written
      into the string TARGET starting at index TSTART.  The operation is
@@ -7128,7 +7121,7 @@ interval_microseconds value_seconds value_microseconds
 
 substring
 
-- Scheme Procedure: substring str start [end]
+- Scheme Procedure: substring str [start [end]]
      Return a newly allocated string formed from the characters of STR
      beginning with index START (inclusive) and ending with index END
      (exclusive).  STR must be a string, START and END must be exact
@@ -7138,7 +7131,7 @@ interval_microseconds value_seconds value_microseconds
 
 substring/read-only
 
-- Scheme Procedure: substring/read-only str start [end]
+- Scheme Procedure: substring/read-only str [start [end]]
      Return a newly allocated string formed from the characters of STR
      beginning with index START (inclusive) and ending with index END
      (exclusive).  STR must be a string, START and END must be exact
@@ -7150,7 +7143,7 @@ interval_microseconds value_seconds value_microseconds
 
 substring/copy
 
-- Scheme Procedure: substring/copy str start [end]
+- Scheme Procedure: substring/copy str [start [end]]
      Return a newly allocated string formed from the characters of STR
      beginning with index START (inclusive) and ending with index END
      (exclusive).  STR must be a string, START and END must be exact
@@ -7160,7 +7153,7 @@ interval_microseconds value_seconds value_microseconds
 
 substring/shared
 
-- Scheme Procedure: substring/shared str start [end]
+- Scheme Procedure: substring/shared str [start [end]]
      Return string that indirectly refers to the characters of STR
      beginning with index START (inclusive) and ending with index END
      (exclusive).  STR must be a string, START and END must be exact

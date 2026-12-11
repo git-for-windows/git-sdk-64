@@ -132,11 +132,11 @@
     (match exps
       (() mod)
       ((exp . exps)
-       (let lp ((mod' (visit/mod exp mod)) (exps exps))
+       (let lp ((mod* (visit/mod exp mod)) (exps exps))
          (match exps
-           (() mod')
+           (() mod*)
            ((exp . exps)
-            (lp (and (equal? mod' (visit/mod exp mod)) mod')
+            (lp (and (equal? mod* (visit/mod exp mod)) mod*)
                 exps)))))))
   (define (visit/mod exp mod)
     (match exp
@@ -216,8 +216,8 @@
     (let lp ((args args))
       (match args
         (() (kf))
-        ((($ <const> _ (? keyword? kw')) val . args)
-         (if (eq? kw' kw)
+        ((($ <const> _ (? keyword? kw*)) val . args)
+         (if (eq? kw* kw)
              (kt val)
              (lp args)))
         ((_ _ . args)
@@ -226,13 +226,13 @@
     (kwarg-ref args kw
                (lambda (exp)
                  (match exp
-                   (($ <const> _ val') (kt val'))
+                   (($ <const> _ val*) (kt val*))
                    (_ (kf))))
                kf))
   (define (has-constant-initarg? args kw val)
     (kwarg-ref/const args kw
-                     (lambda (val')
-                       (equal? val val'))
+                     (lambda (val*)
+                       (equal? val val*))
                      (lambda () #f)))
 
   ;; Collect declarative modules defined once in this compilation unit.
@@ -254,8 +254,8 @@
            (define resolve
              (make-resolver mod
                             (filter-map (match-lambda
-                                          ((mod' . name)
-                                           (and (equal? mod mod') name)))
+                                          ((mod* . name)
+                                           (and (equal? mod mod*) name)))
                                         bindings)))
            (cons mod resolve))
          declarative-modules))

@@ -721,3 +721,17 @@
                     ((module-transformer (current-module)) exp)))))
         (env #f))
     (eval env)))
+
+(define (eval exp module-or-state)
+  "Evaluate @var{exp}, a list representing a Scheme expression,
+in the top-level environment specified by
+@var{module_or_state}.
+While @var{exp} is evaluated (using @code{primitive-eval}),
+@var{module_or_state} is made the current module when
+it is a module, or the current dynamic state when it is
+a dynamic state.
+Example: (eval '(+ 1 2) (interaction-environment))"
+  (save-module-excursion
+   (lambda ()
+     (set-current-module module-or-state)
+     (primitive-eval exp))))

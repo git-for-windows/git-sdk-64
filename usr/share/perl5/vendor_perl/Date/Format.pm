@@ -7,7 +7,7 @@ package Date::Format;
 use     strict;
 require Exporter;
 
-our $VERSION = '2.35'; # VERSION: generated
+our $VERSION = '2.36'; # VERSION: generated
 # ABSTRACT: Date formatting subroutines
 
 use Date::Format::Generic;
@@ -55,7 +55,7 @@ Date::Format - Date formatting subroutines
 
 =head1 VERSION
 
-version 2.35
+version 2.36
 
 =head1 SYNOPSIS
 
@@ -143,8 +143,9 @@ category of the program's locale.
 	%c	MM/DD/YY HH:MM:SS
 	%C 	ctime format: Sat Nov 19 21:05:57 1994
 	%d 	numeric day of the month, with leading zeros (eg 01..31)
-	%e 	like %d, but a leading zero is replaced by a space (eg  1..32)
+	%e 	like %d, but a leading zero is replaced by a space (eg  1..31)
 	%D 	MM/DD/YY
+	%F	ISO 8601 date format: YYYY-MM-DD
 	%G	GPS week number (weeks since January 6, 1980)
 	%h 	month abbr
 	%H 	hour, 24 hour clock, leading 0's)
@@ -166,7 +167,9 @@ category of the program's locale.
 	%S 	seconds, leading 0's
 	%t 	TAB
 	%T 	time format: 21:05:57
+	%u	day of the week, numerically, Monday == 1 (1..7)
 	%U 	week number, Sunday as first day of week
+	%V	ISO 8601 week number (01-53)
 	%w 	day of the week, numerically, Sunday == 0
 	%W 	week number, Monday as first day of week
 	%x 	date format: 11/19/94

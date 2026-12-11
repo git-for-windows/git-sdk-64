@@ -8,15 +8,7 @@
 
 #include <_mingw.h>
 
-#ifndef __WIDL__
-#undef _CRT_PACKING
-#define _CRT_PACKING 8
-#pragma pack(push,_CRT_PACKING)
-#endif
-
-#ifdef __cplusplus
-extern "C" {
-#endif
+_CRT_BEGIN_C_HEADER
 
 #if defined (__GNUC__)
 #ifndef __GNUC_VA_LIST
@@ -53,16 +45,8 @@ extern "C" {
 #elif defined(_MSC_VER)
 /* MSVC specific */
 
-#if defined(_M_IA64)
-#define _VA_ALIGN 8
-#define _SLOTSIZEOF(t) ((sizeof(t) + _VA_ALIGN - 1) & ~(_VA_ALIGN - 1))
-#define _VA_STRUCT_ALIGN 16
-#define _ALIGNOF(ap) ((((ap)+_VA_STRUCT_ALIGN - 1) & ~(_VA_STRUCT_ALIGN -1)) - (ap))
-#define _APALIGN(t,ap) (__alignof(t) > 8 ? _ALIGNOF((uintptr_t) ap) : 0)
-#else
 #define _SLOTSIZEOF(t) (sizeof(t))
 #define _APALIGN(t,ap) (__alignof(t))
-#endif
 
 #if defined(_M_IX86)
 
@@ -83,10 +67,6 @@ extern "C" {
 #define _crt_va_end(v)		((v) = (va_list)0)
 #define _crt_va_copy(d,s)	((d) = (s))
 
-#elif defined(_M_IA64)
-
-#error VARARGS not implemented for IA64
-
 #else
 
 #error VARARGS not implemented for this TARGET
@@ -95,13 +75,7 @@ extern "C" {
 
 #endif /* compiler ifdefs */
 
-#ifdef __cplusplus
-}
-#endif
-
-#ifndef __WIDL__
-#pragma pack(pop)
-#endif
+_CRT_END_C_HEADER
 
 #endif /* _INC_VADEFS */
 

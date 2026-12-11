@@ -1,5 +1,5 @@
 ##
-## Italian tables
+## Romanian tables
 ##
 
 package Date::Language::Romanian;
@@ -10,13 +10,13 @@ use warnings;
 use Date::Language ();
 use base 'Date::Language';
 
-our $VERSION = '2.35'; # VERSION: generated
+our $VERSION = '2.36'; # VERSION: generated
 # ABSTRACT: Romanian localization for Date::Format
 
 our (@DoW, @DoWs, @MoY, @MoYs, @AMPM, @Dsuf, %MoY, %DoW);
 
 @MoY  = qw(ianuarie februarie martie aprilie mai iunie
-        iulie august septembrie octombrie noembrie decembrie);
+        iulie august septembrie octombrie noiembrie decembrie);
 @DoW  = qw(duminica luni marti miercuri joi vineri sambata);
 @DoWs = map { substr($_,0,3) } @DoW;
 @MoYs = map { substr($_,0,3) } @MoY;
@@ -51,7 +51,7 @@ Date::Language::Romanian - Romanian localization for Date::Format
 
 =head1 VERSION
 
-version 2.35
+version 2.36
 
 =head1 AUTHOR
 

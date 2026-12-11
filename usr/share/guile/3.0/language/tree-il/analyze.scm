@@ -1,6 +1,6 @@
 ;;; Diagnostic warnings for Tree-IL
 
-;; Copyright (C) 2001,2008-2014,2016,2018-2023 Free Software Foundation, Inc.
+;; Copyright (C) 2001,2008-2014,2016,2018-2023,2026 Free Software Foundation, Inc.
 
 ;;;; This library is free software; you can redistribute it and/or
 ;;;; modify it under the terms of the GNU Lesser General Public
@@ -90,6 +90,15 @@ given `tree-il' element."
 
 
 ;;;
+;;; Helpers.
+;;;
+
+;;; Check if METADATA (of a lambda) has the `maybe-unused' property.
+(define (maybe-unused? metadata)
+  (assq 'maybe-unused metadata))
+
+
+;;;
 ;;; Unused variable analysis.
 ;;;
 
@@ -122,6 +131,43 @@ given `tree-il' element."
                inner-vars
                inner-names))
 
+       ;; Extend `vars' set with GENSYMS but also `refs' set for any
+       ;; gensym that is bound to a lambda with the `maybe-unused'
+       ;; property
+       ;;
+       ;; This is necessary in certain cases where lambdas are generated
+       ;; by macros, but not used.  For example:
+       ;;
+       ;;   scheme@(guile-user)> ,expand (match #t (_ #t))
+       ;;   $1 = (let* ((v #t)
+       ;;               (failure
+       ;;                (lambda ()
+       ;;                  ((@@ (ice-9 match) throw)
+       ;;                   'match-error
+       ;;                   "match"
+       ;;                   "no matching pattern"
+       ;;                   v)
+       ;;                  #f)))
+       ;;          #t)
+       ;;
+       ;; the `failure' lambda is always emitted by the `match' macro, but in
+       ;; this case it is never used.
+       (define (extend-and-check-lambda gensyms names vals)
+         (let ((vars (extend gensyms names)))
+           (let loop ((refs refs)
+                      (vals vals)
+                      (gensyms gensyms))
+             (match vals
+               (() (make-binding-info vars refs))
+               ((val . rest)
+                (loop
+                 (match val
+                   (($ <lambda> src (? maybe-unused?))
+                    (vhash-consq (car gensyms) #t refs ))
+                   (_ refs))
+                 rest
+                 (cdr gensyms)))))))
+
        (match x
          (($ <lexical-ref> src name gensym)
           (make-binding-info vars (vhash-consq gensym #t refs)))
@@ -133,12 +179,12 @@ given `tree-il' element."
                          ,@(if rest (list rest) '())
                          ,@(if kw (map cadr (cdr kw)) '()))))
             (make-binding-info (extend gensyms names) refs)))
-         (($ <let> src names gensyms)
-          (make-binding-info (extend gensyms names) refs))
-         (($ <letrec> src in-order? names gensyms)
-          (make-binding-info (extend gensyms names) refs))
-         (($ <fix> src names gensyms)
-          (make-binding-info (extend gensyms names) refs))
+         (($ <let> src names gensyms vals)
+          (extend-and-check-lambda gensyms names vals))
+         (($ <letrec> src in-order? names gensyms vals)
+          (extend-and-check-lambda gensyms names vals))
+         (($ <fix> src names gensyms vals)
+          (extend-and-check-lambda gensyms names vals))
          (_ info))))
 
    (lambda (x info env locs)
@@ -290,9 +336,6 @@ given `tree-il' element."
            (let ((var (module-variable env name)))
              (and var (variable-bound? var)
                   (macro? (variable-ref var))))))
-
-    (define (maybe-unused? metadata)
-      (assq 'maybe-unused metadata))
 
     (make-tree-analysis
      (lambda (x graph env locs)
@@ -684,12 +727,12 @@ given `tree-il' element."
           ((module-variable mod name)
            ;; The variable is an import.  At the time of use, the
            ;; name is bound to the import.
-           'import)
+           (cons 'import (module-import-interface mod name)))
           ((and=> (module-public-interface mod)
                   (lambda (interface)
                     (module-variable interface name)))
            ;; The variable is re-exported from another module.
-           'import)
+           (cons 'import (module-import-interface mod name)))
           (else
            ;; Variable unbound in the module.
            'unbound))))))
@@ -789,8 +832,8 @@ given `tree-il' element."
                (else
                 (let ((def-at-end (resolve mod name defs)))
                   (match (cons def-at-use def-at-end)
-                    (('import . 'import) #t)
-                    (('import . #(is-macro? def-depth def-loc))
+                    ((('import . imported-from-at-use) .  ('import . imported-from-at-end)) #t)
+                    ((('import . imported-from-at-used) . #(is-macro? def-depth def-loc))
                      ;; At use, the binding was an import, but later
                      ;; had a local definition.  Warn as this could
                      ;; pose a hazard when reloading the module, as the
@@ -800,7 +843,7 @@ given `tree-il' element."
                      ;; that case.
                      (when (and non-idempotent-definition-enabled
                                 (zero? use-depth) (zero? def-depth))
-                       (warning 'non-idempotent-definition use-loc name)))
+                       (warning 'non-idempotent-definition def-loc name imported-from-at-used)))
                     (('unbound . 'unbound)
                      ;; No binding at all; probably an error at
                      ;; run-time, but we just warn at compile-time.
@@ -814,7 +857,14 @@ given `tree-il' element."
                      ;; definitely occurs before the definition.
                      (when (and use-before-definition-enabled
                                 (zero? use-depth))
-                       (warning 'use-before-definition use-loc name)))
+                       (let* ((defs (use-before-def-info-defs info))
+                              (key (cons mod name))
+                              (def-src (and=> (vhash-assoc key defs)
+                                              (match-lambda
+                                                ((key . #(is-macro? depth src))
+                                                 src)))))
+
+                         (warning 'use-before-definition use-loc name def-src))))
                     (('unknown-module . _)
                      ;; Could issue a warning here that for whatever
                      ;; reason, we weren't able to reason about what
@@ -948,7 +998,16 @@ given `tree-il' element."
         (if (not matches?)
             (warning 'arity-mismatch src
                      (or name (with-output-to-string (lambda () (write proc))))
-                     lexical?)))))
+                     lexical?
+                     (match proc
+                       ((? procedure?)
+                        (false-if-exception
+                         (match (program-source proc 0)
+                           ((ip filename linum . column)
+                            (vector filename linum column)))))
+                       (($ <lambda> src)
+                        src)
+                       (_ #f)))))))
   #t)
 
 (define arity-analysis
@@ -988,11 +1047,11 @@ given `tree-il' element."
        (match x
          (($ <toplevel-define> src mod name exp)
           (match exp
-            (($ <lambda> src' meta body)
+            (($ <lambda> src* meta body)
              (make-arity-info toplevel-calls
                               lexical-lambdas
                               (vhash-consq name exp toplevel-lambdas)))
-            (($ <toplevel-ref> src' mod name)
+            (($ <toplevel-ref> src* mod name)
              ;; alias for another toplevel
              (let ((proc (vhash-assq name toplevel-lambdas)))
                (make-arity-info toplevel-calls
@@ -1012,18 +1071,18 @@ given `tree-il' element."
 
          (($ <call> src proc args)
           (match proc
-            (($ <lambda> src' meta body)
+            (($ <lambda> src* meta body)
              (validate-arity proc x #t)
              info)
-            (($ <toplevel-ref> src' mod name)
+            (($ <toplevel-ref> src* mod name)
              (make-arity-info (vhash-consq name x toplevel-calls)
                               lexical-lambdas
                               toplevel-lambdas))
-            (($ <lexical-ref> src' name gensym)
+            (($ <lexical-ref> src* name gensym)
              (match (vhash-assq gensym lexical-lambdas)
-               ((gensym . ($ <toplevel-ref> src'' mod name'))
+               ((gensym . ($ <toplevel-ref> src** mod name*))
                 ;; alias to toplevel
-                (make-arity-info (vhash-consq name' x toplevel-calls)
+                (make-arity-info (vhash-consq name* x toplevel-calls)
                                  lexical-lambdas
                                  toplevel-lambdas))
                ((gensym . proc)
@@ -1107,19 +1166,27 @@ given `tree-il' element."
   ;; `any' if the format string can be followed by any number of
   ;; arguments.
 
-  (define (drop-group chars end)
-    ;; Drop characters from CHARS until "~END" is encountered.
+  (define (drop-group chars begin end)
+    ;; Drop characters from CHARS until the matching END is encountered,
+    ;; accounting for nested iterations of BEGIN and END.
     (let loop ((chars  chars)
-               (tilde? #f))
-      (if (null? chars)
-          (throw &syntax-error 'unterminated-iteration)
-          (if tilde?
-              (if (eq? (car chars) end)
-                  (cdr chars)
-                  (loop (cdr chars) #f))
-              (if (eq? (car chars) #\~)
-                  (loop (cdr chars) #t)
-                  (loop (cdr chars) #f))))))
+               (tilde? #f)
+               (depth  0))
+      (match chars
+        (()
+         (throw &syntax-error 'unterminated-iteration))
+        ((head . tail)
+         (cond
+          ((not tilde?)
+           (loop tail (char=? head #\~) depth))
+          ((char=? head end)
+           (if (zero? depth)
+               tail
+               (loop tail #f (1- depth))))
+          ((char=? head begin)
+           (loop tail #f (1+ depth)))
+          (else
+           (loop tail #f depth)))))))
 
   (define (digit? char)
     ;; Return true if CHAR is a digit, #f otherwise.
@@ -1213,7 +1280,7 @@ given `tree-il' element."
                   (throw &syntax-error 'unexpected-conditional-termination)))
              ((#\{)     (if (memq #\@ params)
                             (values min-count 'any)
-                            (loop (drop-group (cdr chars) #\})
+                            (loop (drop-group (cdr chars) #\{ #\})
                                   'literal '()
                                   conditions end-group
                                   (+ 1 min-count) (+ 1 max-count))))

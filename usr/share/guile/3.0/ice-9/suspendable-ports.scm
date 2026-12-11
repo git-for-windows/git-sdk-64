@@ -727,37 +727,45 @@
       (flush-output port))))
 
 (define accept
-  (let ((%accept (@ (guile) accept)))
-    (lambda* (port #:optional (flags 0))
-      (let lp ()
-        (or (%accept port flags)
-            (begin
-              (wait-for-readable port)
-              (lp)))))))
+  (if (provided? 'networking)
+      (let ((%accept (@ (guile) accept)))
+        (lambda* (port #:optional (flags 0))
+          (let lp ()
+            (or (%accept port flags)
+                (begin
+                  (wait-for-readable port)
+                  (lp))))))
+      #f))
 
 (define connect
-  (let ((%connect (@ (guile) connect)))
-    (lambda (port sockaddr . args)
-      (unless (apply %connect port sockaddr args)
-        ;; Clownshoes semantics; see connect(2).
-        (wait-for-writable port)
-        (let ((err (getsockopt port SOL_SOCKET SO_ERROR)))
-          (unless (zero? err)
-            (scm-error 'system-error "connect" "~A"
-                       (list (strerror err)) #f)))))))
+  (if (provided? 'networking)
+      (let ((%connect (@ (guile) connect)))
+        (lambda (port sockaddr . args)
+          (unless (apply %connect port sockaddr args)
+            ;; Clownshoes semantics; see connect(2).
+            (wait-for-writable port)
+            (let ((err (getsockopt port SOL_SOCKET SO_ERROR)))
+              (unless (zero? err)
+                (scm-error 'system-error "connect" "~A"
+                           (list (strerror err)) #f))))
+          #t))
+      #f))
 
 (define saved-port-bindings #f)
 (define port-bindings
-  '(((guile)
-     read-char peek-char force-output close-port
-     accept connect)
-    ((ice-9 binary-ports)
-     get-u8 lookahead-u8 get-bytevector-n get-bytevector-n!
-     get-bytevector-some get-bytevector-some!
-     put-u8 put-bytevector)
-    ((ice-9 textual-ports)
-     put-char put-string)
-    ((ice-9 rdelim) %read-line read-line read-delimited)))
+  (let ((bindings
+         '(((guile)
+            read-char peek-char force-output close-port)
+           ((ice-9 binary-ports)
+            get-u8 lookahead-u8 get-bytevector-n get-bytevector-n!
+            get-bytevector-some get-bytevector-some!
+            put-u8 put-bytevector)
+           ((ice-9 textual-ports)
+            put-char put-string)
+           ((ice-9 rdelim) %read-line read-line read-delimited))))
+    (if (provided? 'networking)
+        (cons '((guile) accept connect) bindings)
+        bindings)))
 (define (install-suspendable-ports!)
   (unless saved-port-bindings
     (set! saved-port-bindings (make-hash-table))

@@ -11,14 +11,14 @@ use utf8;
 use Date::Language ();
 use Date::Language::English ();
 
-our $VERSION = '2.35'; # VERSION: generated
+our $VERSION = '2.36'; # VERSION: generated
 # ABSTRACT: Austrian localization for Date::Format
 
 use base 'Date::Language';
 
 our @MoY  = qw(Jänner Feber März April Mai Juni
        Juli August September Oktober November Dezember);
-our @MoYs = qw(Jän Feb Mär Apr Mai Jun Jul Aug Sep Oct Nov Dez);
+our @MoYs = qw(Jän Feb Mär Apr Mai Jun Jul Aug Sep Okt Nov Dez);
 our @DoW  = qw(Sonntag Montag Dienstag Mittwoch Donnerstag Freitag Samstag);
 our @DoWs = qw(So Mo Di Mi Do Fr Sa);
 
@@ -62,7 +62,7 @@ Date::Language::Austrian - Austrian localization for Date::Format
 
 =head1 VERSION
 
-version 2.35
+version 2.36
 
 =head1 AUTHOR
 

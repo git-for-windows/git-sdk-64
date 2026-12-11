@@ -173,9 +173,6 @@
 (define current-ssax-error-port
   (make-parameter (current-error-port)))
 
-(define *current-ssax-error-port*
-  (parameter-fluid current-ssax-error-port))
-
 (define (with-ssax-error-to-port port thunk)
   (parameterize ((current-ssax-error-port port))
     (thunk)))

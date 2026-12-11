@@ -3,10 +3,12 @@
 .\" See groff_man(7).
 .
 .\" Copyright 1989-2024 Free Software Foundation, Inc.
-.\"           2020-2025 G. Branden Robinson
+.\"                2001 Ruslan Ermilov
+.\"           2020-2026 G. Branden Robinson
 .\"
 .\" Written by James Clark (jjc@jclark.com)
 .\" Enhanced by: Werner Lemberg <wl@gnu.org>
+.\"              Ruslan Ermilov <ru@FreeBSD.org>
 .\"              Larry Kollar <kollar@alltel.net>
 .\"              G. Branden Robinson <g.branden.robinson@gmail.com>
 .\"
@@ -50,9 +52,9 @@
 .\" it is undefined; the output is unchanged in appearance from earlier
 .\" releases.
 .if (\n[.x]\n[.y] < 118) \{\
-.  ds an-msg \*[an]: groff man macros require groff 1.18 or later,\"
-.  as an-msg " but found groff \n[.x].\n[.y]; aborting\"
-.  ab \*[an-msg]
+.  ds an*msg \*[an]: groff man macros require groff 1.18 or later,\"
+.  as an*msg " but found groff \n[.x].\n[.y]; aborting\"
+.  ab \*[an*msg]
 .\}
 .
 .\" === Define macros. ===
@@ -62,30 +64,40 @@
 .\" because they might be called from a context where compatibility mode
 .\" is enabled.  For other macros, `de` suffices.
 .
-.de an-warn
+.de an*warn
 .  tm \*[an]:\\n[.F]:\\n[.c]: warning: \\$*
 ..
 .
-.de an-style-warn
+.de an*style-warn
 .  if \\n[CHECKSTYLE] \
 .    tm \*[an]:\\n[.F]:\\n[.c]: style: \\$*
 ..
 .
-.de an-deprecation-warn
+.de an*deprecation-warn
 .  if (\\n[CHECKSTYLE] > 1) \
-.    an-style-warn use of deprecated macro: .\\$0
+.    an*style-warn use of deprecated macro: .\\$0
+..
+.
+.de an*check-legacy-argument-count
+.  nr an*arg-count \\$1
+.  shift
+.  if (\\n[CHECKSTYLE] > 99) \
+.    if (\\n[an*arg-count] > 6) \
+.      an*style-warn .\\$1 called with \\n[an*arg-count] arguments; \
+use of more than 6 is not portable to AT&T troff's man package
+.  rr an*arg-count
 ..
 .
 .de1 an-blank-line-trap
 .  if (\\n[CHECKSTYLE] > 2) \
-.    an-style-warn blank line in input
+.    an*style-warn blank line in input
 .  sp
 ..
 .
 .de1 an-leading-space-trap
 .  if (\\n[CHECKSTYLE] > 2) \
 .    if \\n[.u] \
-.      an-style-warn \\n[lsn] leading space(s) on input line
+.      an*style-warn \\n[lsn] leading space(s) on input line
 .  br
 .  nop \h'\\n[lss]u'\c
 ..
@@ -101,6 +113,8 @@
 .de1 an*end-document
 .  an*input-trap
 .  if '\\n[.z]'an*paragraph-tag' .an*TP-trap
+.  if \\n[DEBUG] .tm GBR: mark VALID01: \\$0
+.  an*list-close-all
 .  if \\n[cR] \{\
 .    sp 1v
 .    an-footer
@@ -234,11 +248,11 @@
 .
 .de an*reset-section-parameters
 .  fam \\*[an*body-family]
-.  nr an-inset-level 1
-.  nr an-margin \\n[BP]
-.  nr an-saved-margin!1 \\n[BP]
-.  nr an-prevailing-indent \\n[IN]
-.  nr an-saved-prevailing-indent!1 \\n[IN]
+.  nr an*inset-level 1
+.  nr an*margin \\n[BP]
+.  nr an*saved-margin!1 \\n[BP]
+.  nr an*prevailing-indent \\n[IN]
+.  nr an*saved-prevailing-indent!1 \\n[IN]
 ..
 .
 .\" We don't handle the line length here because its handling differs
@@ -299,6 +313,10 @@
 .  an*bookmark*\*[.T] \\$@
 ..
 .
+.ds an*bookmark*X100 \" empty
+.ds an*bookmark*X100-12 \" empty
+.ds an*bookmark*X75 \" empty
+.ds an*bookmark*X75-12 \" empty
 .ds an*bookmark*ascii \" empty
 .ds an*bookmark*dvi \" empty
 .ds an*bookmark*html \" empty
@@ -323,7 +341,7 @@
 .\" .TH identifier section[ extra1[ extra2[ extra3]]]
 .de1 TH
 .  if ((\\n[.$] < 2) : (\\n[.$] > 5)) \
-.    an-style-warn .\\$0 expects 2 to 5 arguments, got \\n[.$]
+.    an*style-warn .\\$0 expects 2 to 5 arguments, got \\n[.$]
 .
 .  blm an-blank-line-trap
 .  lsm an-leading-space-trap
@@ -358,6 +376,9 @@
 .  rr HY
 .  rm AD
 .
+.  \" ...and clear any hyphenation exception words (groff 1.25).
+.  if d rhw .rhw
+.
 .  an*reset-hyphenation-mode \\n[andoc*HY]
 .  an*reset-adjustment-mode \\*[andoc*AD]
 .  an*reset-section-parameters
@@ -376,39 +397,39 @@
 .  ds an*ident "\\$1\"
 .  if \\n[CT] .stringup an*ident
 .  ds an*section "\\$2\"
-.  ie (\\n[.$] > 4) .ds an-extra3 "\\$5\"
+.  ie (\\n[.$] > 4) .ds an*extra3 "\\$5\"
 .  el \{\
-.    ds an-extra3 \" empty
+.    ds an*extra3 \" empty
 .    if \B'\\$2' \{\
 .      if ((\\$2 > 0) & (\\$2 < 10)) \
-.        ds an-extra3 \\*[an*section\\$2]
+.        ds an*extra3 \\*[an*section\\$2]
 .    \}
 .  \}
 .
-.  ds an-extra1 "\\$3\"
-.  ie (\\n[.$] > 3)    .ds an-extra2 "\\$4\"
-.  el                  .ds an-extra2 \" empty; but .AT/.UC can override
+.  ds an*extra1 "\\$3\"
+.  ie (\\n[.$] > 3)    .ds an*extra2 "\\$4\"
+.  el                  .ds an*extra2 \" empty; but .AT/.UC can override
 .
-.  if '\\*[an-extra1]'' \{\
-.    ds an-msg .\\$0 missing third argument; consider document\"
-.    as an-msg " modification date in ISO 8601 format (YYYY-MM-DD)\"
-.    an-style-warn \\*[an-msg]
-.    rm an-msg
+.  if '\\*[an*extra1]'' \{\
+.    ds an*msg .\\$0 missing third argument; consider document\"
+.    as an*msg " modification date in ISO 8601 format (YYYY-MM-DD)\"
+.    an*style-warn \\*[an*msg]
+.    rm an*msg
 .  \}
 .
-.  if '\\*[an-extra2]'' \{\
-.    ds an-msg .\\$0 missing fourth argument; consider package/project\"
+.  if '\\*[an*extra2]'' \{\
+.    ds an*msg .\\$0 missing fourth argument; consider package/project\"
 .    \" Yes, that's one double quote, then three, then two.
-.    as an-msg " name and version (e.g., """groff 1.23.0"")\"
-.    an-style-warn \\*[an-msg]
-.    rm an-msg
+.    as an*msg " name and version (e.g., """groff 1.23.0"")\"
+.    an*style-warn \\*[an*msg]
+.    rm an*msg
 .  \}
 .
-.  if '\\$5\\*[an-extra3]'' \{\
-.    ds an-msg .\\$0 missing fifth argument and second argument '\\$2'\"
-.    as an-msg " not a recognized manual section; specify its title\"
-.    an-style-warn \\*[an-msg]
-.    rm an-msg
+.  if '\\$5\\*[an*extra3]'' \{\
+.    ds an*msg .\\$0 missing fifth argument and second argument '\\$2'\"
+.    as an*msg " not a recognized manual section; specify its title\"
+.    an*style-warn \\*[an*msg]
+.    rm an*msg
 .  \}
 .
 .  \" Initialize environment for headers and footers.
@@ -446,13 +467,13 @@
 .\" Designate an AT&T Unix man page.
 .\" .AT [system-id[ release-id]]
 .de1 AT
-.  nop \\*[an-deprecation-warn]\\
-.  ds an-extra2 7th Edition\"
-.  if '\\$1'3' .ds an-extra2 7th Edition\"
-.  if '\\$1'4' .ds an-extra2 System III\"
+.  nop \\*[an*deprecation-warn]\\
+.  ds an*extra2 7th Edition\"
+.  if '\\$1'3' .ds an*extra2 7th Edition\"
+.  if '\\$1'4' .ds an*extra2 System III\"
 .  if '\\$1'5' \{\
-.    ie '\\$2'' .ds an-extra2 System V\"
-.    el         .ds an-extra2 System V Release \\$2\"
+.    ie '\\$2'' .ds an*extra2 System V\"
+.    el         .ds an*extra2 System V Release \\$2\"
 .  \}
 .  ev an*env-header-and-footer
 .  an*abbreviate-inner-footer
@@ -462,13 +483,13 @@
 .\" Designate a BSD Unix man page.
 .\" .UC [system-id]
 .de1 UC
-.  nop \\*[an-deprecation-warn]\\
-.  ds an-extra2 3rd Berkeley Distribution\"
-.  if '\\$1'3' .ds an-extra2 3rd Berkeley Distribution\"
-.  if '\\$1'4' .ds an-extra2 4th Berkeley Distribution\"
-.  if '\\$1'5' .ds an-extra2 4.2 Berkeley Distribution\"
-.  if '\\$1'6' .ds an-extra2 4.3 Berkeley Distribution\"
-.  if '\\$1'7' .ds an-extra2 4.4 Berkeley Distribution\"
+.  nop \\*[an*deprecation-warn]\\
+.  ds an*extra2 3rd Berkeley Distribution\"
+.  if '\\$1'3' .ds an*extra2 3rd Berkeley Distribution\"
+.  if '\\$1'4' .ds an*extra2 4th Berkeley Distribution\"
+.  if '\\$1'5' .ds an*extra2 4.2 Berkeley Distribution\"
+.  if '\\$1'6' .ds an*extra2 4.3 Berkeley Distribution\"
+.  if '\\$1'7' .ds an*extra2 4.4 Berkeley Distribution\"
 .  ev an*env-header-and-footer
 .  an*abbreviate-inner-footer
 .  ev
@@ -476,14 +497,14 @@
 .
 .\" Restore tab stops to defaults.
 .de1 DT
-.  nop \\*[an-deprecation-warn]\\
+.  nop \\*[an*deprecation-warn]\\
 .  an*reset-tab-stops
 ..
 .
 .\" Restore inter-paragraph spacing to default (or set it to argument).
 .\" .PD [distance]
 .de1 PD
-.  nop \\*[an-deprecation-warn]\\
+.  nop \\*[an*deprecation-warn]\\
 .  nop \\*[an*reset-paragraph-spacing]\\
 ..
 .
@@ -498,7 +519,7 @@
 .    an*bookmark \\n[an*bookmark-level]  "\\*[an*page-ref-string]"
 .    ds an*previous-page-ref-string "\\*[an*page-ref-string]
 .  \}
-.  tl '\\*[an-pageref]'\\*[an-extra3]'\\*[an-pageref]'
+.  tl '\\*[an*pageref]'\\*[an*extra3]'\\*[an*pageref]'
 .  ie \\n[cR] .sp 1v
 .  el         .sp .5i
 ..
@@ -507,15 +528,15 @@
 .if d BT .ig
 .de1 BT
 .  ie \\n[D] \{\
-.    if o .tl '\\*[an*ifoot]'\\*[an-extra1]'\\*[an*ofoot]'
-.    if e .tl '\\*[an*ofoot]'\\*[an-extra1]'\\*[an*ifoot]'
+.    if o .tl '\\*[an*ifoot]'\\*[an*extra1]'\\*[an*ofoot]'
+.    if e .tl '\\*[an*ofoot]'\\*[an*extra1]'\\*[an*ifoot]'
 .  \}
 .  el \
-.    tl '\\*[an*ifoot]'\\*[an-extra1]'\\*[an*ofoot]'
+.    tl '\\*[an*ifoot]'\\*[an*extra1]'\\*[an*ofoot]'
 ..
 .
 .\" Abbreviate page identifier if it's too long for the header.  Leaves
-.\" string an-pageref defined for use in .PT and .an-footer.  Also
+.\" string an*pageref defined for use in .PT and .an-footer.  Also
 .\" leaves an*ident-abbv for possible use by .PT and .BT re-definers.
 .\" Call this only from within the header/footer environment.
 .de an*abbreviate-page-identifier
@@ -525,11 +546,11 @@
 .  \" an*page-ref-string is left unmodified for internal use, such as
 .  \" PDF bookmarks.
 .  ds an*page-ref-string \\*[an*ident](\\*[an*section])\"
-.  ds an-pageref \\*[an*ident-abbv](\\*[an*section])\"
+.  ds an*pageref \\*[an*ident-abbv](\\*[an*section])\"
 .  \" Computer width of title text, plus 2n for minimal spacing on
 .  \" either side of the center header.
 .  nr an-header-width \
-     (\\w'\\*[an-pageref]\\*[an-extra3]\\*[an-pageref]' + 2n)
+     (\\w'\\*[an*pageref]\\*[an*extra3]\\*[an*pageref]' + 2n)
 .  while (\\n[an-header-width] > \\n[.lt]) \{\
 .    \" The page topic is too long; trim some bits out of the middle.
 .    length an*ident-length \\*[an*ident-string]
@@ -551,12 +572,12 @@
 .    length an*ident-new-length \\*[an*ident-string]
 .    ie (\\n[an*ident-new-length] >= \\n[an*ident-length]) \
 .      break
-.    ds an-pageref \\*[an*ident-abbv](\\*[an*section])\"
+.    ds an*pageref \\*[an*ident-abbv](\\*[an*section])\"
 .    \" Recompute header width now that it's shorter.
 .    nr an-header-width \
-       (\\w'\\*[an-pageref]\\*[an-extra3]\\*[an-pageref]' + 2n)
+       (\\w'\\*[an*pageref]\\*[an*extra3]\\*[an*pageref]' + 2n)
 .  \}
-.  ds an-pageref \\*[an-lic]\f[\\*[MF]]\\*[an*ident-abbv]\\*[an-ic]\
+.  ds an*pageref \\*[an-lic]\f[\\*[MF]]\\*[an*ident-abbv]\\*[an-ic]\
 \f[R](\\*[an*section])\"
 .  rr an*ident-length-prev
 .  rr an-mark1
@@ -594,19 +615,19 @@
 .  rr an*index
 ..
 .
-.\" Abbreviate the `an-extra2` string (set by .TH) if it's too long for
+.\" Abbreviate the `an*extra2` string (set by .TH) if it's too long for
 .\" the footer.  The formatted width of the inner footer plus half that
 .\" of the center footer must be less than half the title width or we
-.\" must abbreviate.  By default, `an-extra2` is placed as the inner
+.\" must abbreviate.  By default, `an*extra2` is placed as the inner
 .\" footer.  We call its (potential) abbreviation `an*ifoot` here and
 .\" leave it defined for .BT use.  (`an*ofoot` is not treated the same
 .\" way.  `an-footer` regenerates it on every page because the page
 .\" number changes if present.)  Shorten the inner footer if necessary
 .\" by trimming characters off the end, replacing them with an ellipsis.
 .de an*abbreviate-inner-footer
-.  ds an*ifoot \\*[an-extra2]\"
+.  ds an*ifoot \\*[an*extra2]\"
 .  nr an*half-title-width (\\n[.lt] / 2u)
-.  nr an*half-cfoot-width (\w'\\*[an-extra1]' / 2u)
+.  nr an*half-cfoot-width (\w'\\*[an*extra1]' / 2u)
 .  nr an*half-footer-width \
      (\w'\\*[an*ifoot]' + \\n[an*half-cfoot-width])
 .  if (\\n[an*half-footer-width] < \\n[an*half-title-width]) \{\
@@ -617,7 +638,7 @@
 .  \}
 .  an*scan-string-for-backslash \\*[an*ifoot]
 .  if \\n[an*string-contains-backslash] \{\
-.    an-warn not abbreviating fourth argument to 'TH' '\\*[an*ifoot]': \
+.    an*warn not abbreviating fourth argument to 'TH' '\\*[an*ifoot]': \
 contains unsupported escape sequence
 .    rr an*string-contains-backslash
 .    rr an*half-footer-width
@@ -676,7 +697,7 @@ contains unsupported escape sequence
 .  if '\*[.T]'pdf' .pdfmarksuspend
 .  ev an*env-header-and-footer
 .  ie \\n[cR] \
-.    ds an*ofoot "\\*[an-pageref]\"
+.    ds an*ofoot "\\*[an*pageref]\"
 .  el \{\
 .    ds an*ofoot \\n[%]\"
 .    if r X \{\
@@ -700,20 +721,20 @@ contains unsupported escape sequence
 .  evc 0
 .  mc
 .  nf
-.  in \\n[an-margin]u
+.  in \\n[an*margin]u
 .  \" Prevent page break between the tag and the rest of the paragraph.
 .  ne (2v + 1u)
 .  \" Does the tag fit within the paragraph indentation?
 .  nr an-tag-fits \
      (\\n[dl] + (\\n[TS]*\\n[an*enforce-tag-separation]) \
-        <= \\n[an-prevailing-indent])
+        <= \\n[an*prevailing-indent])
 .  if \\n[an-tag-fits] .DEVTAG-COL 1
 .  an*paragraph-tag
 .  rm an*paragraph-tag
 .  nr an*have-paragraph-tag 0
 .  if \\n[an-tag-fits] .sp -1v
 .  ev
-.  in (\\n[an-margin]u + \\n[an-prevailing-indent]u)
+.  in (\\n[an*margin]u + \\n[an*prevailing-indent]u)
 .  if \\n[an-tag-fits] .DEVTAG-COL 2
 .  rr an-tag-fits
 ..
@@ -756,15 +777,30 @@ contains unsupported escape sequence
 ..
 .
 .\" Break a paragraph.  Restore defaults, except for indentation.
+.\" The presence of an argument means "check for a compact list".
 .de an*break-paragraph
 .  an*reset-paragraph-parameters
-.  sp \\n[PD]u
+.  if \\n[DEBUG] .tm GBR: mark VALID02: \\$0
+.  nr an*want-space 1
+.  if ((\\n[.$] > 0) & (\\n[an*list-depth] > 0)) \{\
+.    if \\n[an*list-is-compact!\\n[an*list-depth]] .nr an*want-space 0
+.    if \\n[DEBUG] .tm GBR: mark VALID03: \\$0 branch 1
+.  \}
+.  if \\n[an*want-space] \{\
+.    if \\n[DEBUG] .tm GBR: mark VALID04: \\$0 branch 2
+.    sp \\n[PD]u
+.  \}
 .  ns
+.  rr an*want-space
 ..
 .
 .\" Set arguments (or next input line producing written or drawn output
 .\" if none) as a section heading.
 .de1 SH
+.  an*check-legacy-argument-count \\n[.$] \\$0
+.  if \\n[.it] .an*warn cannot call .\\$0 while an input trap is pending
+.  if \\n[DEBUG] .tm GBR: mark VALID05: \\$0
+.  an*list-close-all
 .  an*reset-section-parameters
 .  an*break-paragraph
 .  fi
@@ -793,6 +829,10 @@ contains unsupported escape sequence
 .\" Set arguments (or next input line producing written or drawn output
 .\" if none) as a subsection heading.
 .de1 SS
+.  an*check-legacy-argument-count \\n[.$] \\$0
+.  if \\n[.it] .an*warn cannot call .\\$0 while an input trap is pending
+.  if \\n[DEBUG] .tm GBR: mark VALID06: \\$0
+.  an*list-close-all
 .  an*reset-section-parameters
 .  an*break-paragraph
 .  fi
@@ -819,6 +859,7 @@ contains unsupported escape sequence
 .\" Set arguments (or next input line producing written or drawn output
 .\" if none) in bold style.
 .de1 B
+.  an*check-legacy-argument-count \\n[.$] \\$0
 .  it 1 an*input-trap
 .  ft B
 .  if \\n[.$] \&\\$*
@@ -827,6 +868,7 @@ contains unsupported escape sequence
 .\" Set arguments (or next input line producing written or drawn output
 .\" if none) in italic style.
 .de1 I
+.  an*check-legacy-argument-count \\n[.$] \\$0
 .  it 1 an*input-trap
 .  ft I
 .  if \\n[.$] \,\\$*\/
@@ -835,6 +877,7 @@ contains unsupported escape sequence
 .\" Set arguments (or next input line producing written or drawn output
 .\" if none) at smaller type size.
 .de1 SM
+.  an*check-legacy-argument-count \\n[.$] \\$0
 .  it 1 an*input-trap
 .  ps -1
 .  if \\n[.$] \&\\$*
@@ -857,19 +900,24 @@ contains unsupported escape sequence
 .\"
 .\" .SB [text]
 .de1 SB
-.  nop \\*[an-deprecation-warn]\\
+.  nop \\*[an*deprecation-warn]\\
+.  an*check-legacy-argument-count \\n[.$] \\$0
 .  it 1 an*input-trap
 .  ps -1
 .  ft B
 .  if \\n[.$] \&\\$*
 ..
 .
+.de1 an*reset-paragraph
+.  ll \\n[LL]u
+.  in \\n[an*margin]u
+.  nr an*prevailing-indent \\n[IN]
+..
+.
 .\" Set an ordinary paragraph.
 .de1 P
 .  an*break-paragraph
-.  ll \\n[LL]u
-.  in \\n[an-margin]u
-.  nr an-prevailing-indent \\n[IN]
+.  an*reset-paragraph
 ..
 .
 .\" Accommodate ms(7) paragraphing refugees.
@@ -880,16 +928,25 @@ contains unsupported escape sequence
 .\" producing written or drawn output.
 .\" .TP [indent]
 .de1 TP
-.  an*break-paragraph
-.  if \\n[.$] .nr an-prevailing-indent (n;\\$1)
+.  if \\n[.it] .an*warn cannot call .\\$0 while an input trap is pending
+.  if \\n[DEBUG] .tm GBR: mark VALID07: \\$0
+.  an*break-paragraph 1
+.  if (\\n[an*list-depth] > 0) \{\
+.    if \\n[DEBUG] .tm GBR: mark VALID15: \\$0
+.    if !'\?\\*[an*list-indent!\\n[an*list-depth]]\?'\?\?' \{\
+.      if \\n[DEBUG] .tm GBR: mark VALID16: \\$0
+.      nr an*prevailing-indent \\*[an*list-indent!\\n[an*list-depth]]
+.    \}
+.  \}
+.  if \\n[.$] .nr an*prevailing-indent (n;\\$1)
 .  if '\\n[.z]'an*paragraph-tag' \{\
-.    an-warn cannot nest .\\$0 or .TQ inside .\\$0; supply a tag
+.    an*warn cannot nest .\\$0 or .TQ inside .\\$0; supply a tag
 .    return
 .  \}
 .  nr an*have-paragraph-tag 1
 .  itc 1 an*input-trap
 .  in 0
-.  ll -\\n[an-margin]u
+.  ll -\\n[an*margin]u
 .  nr an*saved-adjustment-mode \\n[.j]
 .  di an*paragraph-tag
 .  na
@@ -899,10 +956,18 @@ contains unsupported escape sequence
 .\" .IP [marker[ indentation-amount]]
 .de1 IP
 .  nr an*enforce-tag-separation 0
-.  an*break-paragraph
 .  ie !\\n[.$] \{\
+.    if \\n[DEBUG] .tm GBR: mark VALID08: \\$0
+.    an*break-paragraph
 .    ne (1v + 1u)
-.    in (\\n[an-margin]u + \\n[an-prevailing-indent]u)
+.    if (\\n[an*list-depth] > 0) \{\
+.      if \\n[DEBUG] .tm GBR: mark VALID17: \\$0
+.      if !'\?\\*[an*list-indent!\\n[an*list-depth]]\?'\?\?' \{\
+.        if \\n[DEBUG] .tm GBR: mark VALID18: \\$0
+.        nr an*prevailing-indent \\*[an*list-indent!\\n[an*list-depth]]
+.      \}
+.    \}
+.    in (\\n[an*margin]u + \\n[an*prevailing-indent]u)
 .  \}
 .  el \{\
 .    ie (\\n[.$] > 1) .TP "\\$2"
@@ -915,12 +980,19 @@ contains unsupported escape sequence
 .\" Set a paragraph with a hanging indentation.
 .\" .HP [indent]
 .de1 HP
-.  an*break-paragraph
+.  an*break-paragraph 1
 .  ll \\n[LL]u
 .  ne (1v + 1u)
-.  if \\n[.$] .nr an-prevailing-indent (n;\\$1)
-.  in (\\n[an-margin]u + \\n[an-prevailing-indent]u)
-.  ti \\n[an-margin]u
+.  if (\\n[an*list-depth] > 0) \{\
+.     if \\n[DEBUG] .tm GBR: mark VALID19: \\$0
+.    if !'\?\\*[an*list-indent!\\n[an*list-depth]]\?'\?\?' \{\
+.      if \\n[DEBUG] .tm GBR: mark VALID20: \\$0
+.      nr an*prevailing-indent \\*[an*list-indent!\\n[an*list-depth]]
+.    \}
+.  \}
+.  if \\n[.$] .nr an*prevailing-indent (n;\\$1)
+.  in (\\n[an*margin]u + \\n[an*prevailing-indent]u)
+.  ti \\n[an*margin]u
 .  DEVTAG-COL 1
 .  nr an-devtag-needs-second-column 1
 ..
@@ -958,16 +1030,17 @@ contains unsupported escape sequence
 .\" Set each argument in bold and italics, alternately.
 .de1 BI
 .  if (\\n[.$] < 2) \
-.    an-style-warn .\\$0 expects at least 2 arguments, got \\n[.$]
+.    an*style-warn .\\$0 expects at least 2 arguments, got \\n[.$]
+.  an*check-legacy-argument-count \\n[.$] \\$0
 .  if \\n[.$] \{\
-.    ds an-result \&\"
+.    ds an*result \&\"
 .    while (\\n[.$] >= 2) \{\
-.      as an-result \f[B]\\$1\,\f[I]\\$2\/\"
+.      as an*result \f[B]\\$1\,\f[I]\\$2\/\"
 .      shift 2
 .    \}
-.    if \\n[.$] .as an-result \f[B]\\$1\"
-.    nop \\*[an-result]
-.    rm an-result
+.    if \\n[.$] .as an*result \f[B]\\$1\"
+.    nop \\*[an*result]
+.    rm an*result
 .    ft R
 .  \}
 ..
@@ -975,16 +1048,17 @@ contains unsupported escape sequence
 .\" Set each argument in bold and roman, alternately.
 .de1 BR
 .  if (\\n[.$] < 2) \
-.    an-style-warn .\\$0 expects at least 2 arguments, got \\n[.$]
+.    an*style-warn .\\$0 expects at least 2 arguments, got \\n[.$]
+.  an*check-legacy-argument-count \\n[.$] \\$0
 .  if \\n[.$] \{\
-.    ds an-result \&\"
+.    ds an*result \&\"
 .    while (\\n[.$] >= 2) \{\
-.      as an-result \f[B]\\$1\f[R]\\$2\"
+.      as an*result \f[B]\\$1\f[R]\\$2\"
 .      shift 2
 .    \}
-.    if \\n[.$] .as an-result \f[B]\\$1\"
-.    nop \\*[an-result]
-.    rm an-result
+.    if \\n[.$] .as an*result \f[B]\\$1\"
+.    nop \\*[an*result]
+.    rm an*result
 .    ft R
 .  \}
 ..
@@ -992,16 +1066,17 @@ contains unsupported escape sequence
 .\" Set each argument in italics and bold, alternately.
 .de1 IB
 .  if (\\n[.$] < 2) \
-.    an-style-warn .\\$0 expects at least 2 arguments, got \\n[.$]
+.    an*style-warn .\\$0 expects at least 2 arguments, got \\n[.$]
+.  an*check-legacy-argument-count \\n[.$] \\$0
 .  if \\n[.$] \{\
-.    ds an-result \&\"
+.    ds an*result \&\"
 .    while (\\n[.$] >= 2) \{\
-.      as an-result \,\f[I]\\$1\/\f[B]\\$2\"
+.      as an*result \,\f[I]\\$1\/\f[B]\\$2\"
 .      shift 2
 .    \}
-.    if \\n[.$] .as an-result \,\f[I]\\$1\/\"
-.    nop \\*[an-result]
-.    rm an-result
+.    if \\n[.$] .as an*result \,\f[I]\\$1\/\"
+.    nop \\*[an*result]
+.    rm an*result
 .    ft R
 .  \}
 ..
@@ -1009,16 +1084,17 @@ contains unsupported escape sequence
 .\" Set each argument in italics and roman, alternately.
 .de1 IR
 .  if (\\n[.$] < 2) \
-.    an-style-warn .\\$0 expects at least 2 arguments, got \\n[.$]
+.    an*style-warn .\\$0 expects at least 2 arguments, got \\n[.$]
+.  an*check-legacy-argument-count \\n[.$] \\$0
 .  if \\n[.$] \{\
-.    ds an-result \&\"
+.    ds an*result \&\"
 .    while (\\n[.$] >= 2) \{\
-.      as an-result \,\f[I]\\$1\/\f[R]\\$2\"
+.      as an*result \,\f[I]\\$1\/\f[R]\\$2\"
 .      shift 2
 .    \}
-.    if \\n[.$] .as an-result \,\f[I]\\$1\/\"
-.    nop \\*[an-result]
-.    rm an-result
+.    if \\n[.$] .as an*result \,\f[I]\\$1\/\"
+.    nop \\*[an*result]
+.    rm an*result
 .    ft R
 .  \}
 ..
@@ -1026,16 +1102,17 @@ contains unsupported escape sequence
 .\" Set each argument in roman and bold, alternately.
 .de1 RB
 .  if (\\n[.$] < 2) \
-.    an-style-warn .\\$0 expects at least 2 arguments, got \\n[.$]
+.    an*style-warn .\\$0 expects at least 2 arguments, got \\n[.$]
+.  an*check-legacy-argument-count \\n[.$] \\$0
 .  if \\n[.$] \{\
-.    ds an-result \&\"
+.    ds an*result \&\"
 .    while (\\n[.$] >= 2) \{\
-.      as an-result \f[R]\\$1\f[B]\\$2\"
+.      as an*result \f[R]\\$1\f[B]\\$2\"
 .      shift 2
 .    \}
-.    if \\n[.$] .as an-result \f[R]\\$1\"
-.    nop \\*[an-result]
-.    rm an-result
+.    if \\n[.$] .as an*result \f[R]\\$1\"
+.    nop \\*[an*result]
+.    rm an*result
 .    ft R
 .  \}
 ..
@@ -1043,16 +1120,17 @@ contains unsupported escape sequence
 .\" Set each argument in roman and italics, alternately.
 .de1 RI
 .  if (\\n[.$] < 2) \
-.    an-style-warn .\\$0 expects at least 2 arguments, got \\n[.$]
+.    an*style-warn .\\$0 expects at least 2 arguments, got \\n[.$]
+.  an*check-legacy-argument-count \\n[.$] \\$0
 .  if \\n[.$] \{\
-.    ds an-result \&\"
+.    ds an*result \&\"
 .    while (\\n[.$] >= 2) \{\
-.      as an-result \f[R]\\$1\,\f[I]\\$2\/\"
+.      as an*result \f[R]\\$1\,\f[I]\\$2\/\"
 .      shift 2
 .    \}
-.    if \\n[.$] .as an-result \f[R]\\$1\"
-.    nop \\*[an-result]
-.    rm an-result
+.    if \\n[.$] .as an*result \f[R]\\$1\"
+.    nop \\*[an*result]
+.    rm an*result
 .    ft R
 .  \}
 ..
@@ -1060,42 +1138,42 @@ contains unsupported escape sequence
 .\" Start a relative inset level (by the amount given in the argument).
 .\" .RS [inset-amount]
 .de1 RS
-.  nr an-saved-margin!\\n[an-inset-level] \\n[an-margin]
-.  nr an-saved-prevailing-indent!\\n[an-inset-level] \
-     \\n[an-prevailing-indent]
-.  ie \\n[.$] .nr an-margin +(n;\\$1)
-.  el         .nr an-margin +\\n[an-prevailing-indent]
-.  in \\n[an-margin]u
-.  nr an-prevailing-indent \\n[IN]
-.  nr an-inset-level +1
+.  nr an*saved-margin!\\n[an*inset-level] \\n[an*margin]
+.  nr an*saved-prevailing-indent!\\n[an*inset-level] \
+     \\n[an*prevailing-indent]
+.  ie \\n[.$] .nr an*margin +(n;\\$1)
+.  el         .nr an*margin +\\n[an*prevailing-indent]
+.  in \\n[an*margin]u
+.  nr an*prevailing-indent \\n[IN]
+.  nr an*inset-level +1
 ..
 .
 .\" End relative inset level, backing up by one level (or to the level
 .\" given by the argument).
 .\" .RE [inset-level]
 .de1 RE
-.  ie \\n[.$] .nr an-RE-requested-level \\$1
-.  el         .nr an-RE-requested-level (\\n[an-inset-level] - 1)
+.  ie \\n[.$] .nr an*RE-requested-level \\$1
+.  el         .nr an*RE-requested-level (\\n[an*inset-level] - 1)
 .  ie \\n[.$] \{\
-.    if (\\n[an-RE-requested-level] = \\n[an-inset-level]) \
-.      ds an-RE-problem already at level \\n[an-inset-level]\"
-.    if (\\n[an-RE-requested-level] > \\n[an-inset-level]) \
-.      ds an-RE-problem too large\"
-.    if (\\n[an-RE-requested-level] < 1) \
-.      ds an-RE-problem too small\"
-.    if d an-RE-problem \
-.      an-style-warn argument """\\$1""" to .\\$0 \\*[an-RE-problem]
-.    rm an-RE-problem
+.    if (\\n[an*RE-requested-level] = \\n[an*inset-level]) \
+.      ds an*msg already at level \\n[an*inset-level]\"
+.    if (\\n[an*RE-requested-level] > \\n[an*inset-level]) \
+.      ds an*msg too large\"
+.    if (\\n[an*RE-requested-level] < 1) \
+.      ds an*msg too small\"
+.    if d an*msg \
+.      an*style-warn argument """\\$1""" to .\\$0 \\*[an*msg]
+.    rm an*msg
 .  \}
-.  el .if !(\\n[an-RE-requested-level]) .an-style-warn unbalanced .\\$0
-.  rr an-RE-requested-level
-.  ie \\n[.$] .nr an-inset-level ((;\\$1) <? \\n[an-inset-level])
-.  el         .nr an-inset-level -1
-.  nr an-inset-level (1 >? \\n[an-inset-level])
-.  nr an-margin \\n[an-saved-margin!\\n[an-inset-level]]
-.  nr an-prevailing-indent \
-     \\n[an-saved-prevailing-indent!\\n[an-inset-level]]
-.  in \\n[an-margin]u
+.  el .if !(\\n[an*RE-requested-level]) .an*style-warn unbalanced .\\$0
+.  rr an*RE-requested-level
+.  ie \\n[.$] .nr an*inset-level ((;\\$1) <? \\n[an*inset-level])
+.  el         .nr an*inset-level -1
+.  nr an*inset-level (1 >? \\n[an*inset-level])
+.  nr an*margin \\n[an*saved-margin!\\n[an*inset-level]]
+.  nr an*prevailing-indent \
+     \\n[an*saved-prevailing-indent!\\n[an*inset-level]]
+.  in \\n[an*margin]u
 ..
 .
 .\" Deprecated: Style an option with an argument (mandatory if
@@ -1108,9 +1186,9 @@ contains unsupported escape sequence
 .\"
 .\" .OP flag [option-parameter]
 .de1 OP
-.  nop \\*[an-deprecation-warn]\\
+.  nop \\*[an*deprecation-warn]\\
 .  if ((\\n[.$] < 1) : (\\n[.$] > 2)) \
-.    an-style-warn .\\$0 expects 1 or 2 arguments, got \\n[.$]
+.    an*style-warn .\\$0 expects 1 or 2 arguments, got \\n[.$]
 .  ie (\\n[.$] > 1) \
 .    RI [\\f[B]\\$1\f[] \~\\$2 ]
 .  el \
@@ -1121,7 +1199,7 @@ contains unsupported escape sequence
 .de1 EX
 .  br
 .  if \\n[an*is-in-example] \{\
-.    an-style-warn ignoring .\\$0 while already in example
+.    an*style-warn ignoring .\\$0 while already in example
 .    return
 .  \}
 .  ds an*saved-family \\n[.fam]
@@ -1153,6 +1231,8 @@ contains unsupported escape sequence
 .  el                    .fam \\*[an*example-family]
 .  \}
 .  ft R
+.  if '\*[.T]'html' \
+.    nop \X'html:<span class="code-display">'
 .  nr an*is-in-example 1
 ..
 .
@@ -1160,9 +1240,11 @@ contains unsupported escape sequence
 .de1 EE
 .  br
 .  if !\\n[an*is-in-example] \{\
-.    an-style-warn ignoring .\\$0 while not in example
+.    an*style-warn ignoring .\\$0 while not in example
 .    return
 .  \}
+.  if '\*[.T]'html' \
+.    nop \X'html:</span>'
 .  \" Undo the remappings from `EX`.
 .  if \\n[an*unmap-fonts] \{\
 .    ftr R
@@ -1171,6 +1253,10 @@ contains unsupported escape sequence
 .    ftr BI
 .    rr an*unmap-fonts
 .  \}
+.  \" Switching families in `EX` was conditional; switch back
+.  \" unconditionally because doing so (a) _should_ be harmless and (b)
+.  \" recovers from any unauthorized floor-penetrating family change
+.  \" shenanigans the document may have gotten up to.
 .  fam \\*[an*saved-family]
 .  ft \\n[an*saved-font]
 .  nr PD \\n[an*saved-paragraph-distance]
@@ -1280,11 +1366,11 @@ contains unsupported escape sequence
 .\" .MT nobody@example.com
 .de1 MT
 .  if d an*prefix \{\
-.    an-warn cannot nest .\\$0 inside .MT or .UR
+.    an*warn cannot nest .\\$0 inside .MT or .UR
 .    return
 .  \}
 .  if !(\\n[.$] = 1) \
-.    an-warn .\\$0 expects 1 argument, got \\n[.$]
+.    an*warn .\\$0 expects 1 argument, got \\n[.$]
 .  ds an*prefix mailto:
 .  an*begin-hyperlink \\$1
 ..
@@ -1294,7 +1380,7 @@ contains unsupported escape sequence
 .\" .ME [trailing-text]
 .de1 ME
 .  if !d an*prefix \{\
-.    an-warn .\\$0 requires a preceding .MT
+.    an*warn .\\$0 requires a preceding .MT
 .    return
 .  \}
 .  an*end-hyperlink \\$1
@@ -1306,11 +1392,11 @@ contains unsupported escape sequence
 .\" .UR http://example.com/
 .de1 UR
 .  if d an*prefix \{\
-.    an-warn cannot nest .\\$0 inside .MT or .UR
+.    an*warn cannot nest .\\$0 inside .MT or .UR
 .    return
 .  \}
 .  if !(\\n[.$] = 1) \
-.    an-warn .\\$0 expects 1 argument, got \\n[.$]
+.    an*warn .\\$0 expects 1 argument, got \\n[.$]
 .  ds an*prefix \" empty
 .  an*begin-hyperlink \\$1
 ..
@@ -1320,7 +1406,7 @@ contains unsupported escape sequence
 .\" .UE [trailing-text]
 .de1 UE
 .  if !d an*prefix \{\
-.    an-warn .\\$0 requires a preceding .UR
+.    an*warn .\\$0 requires a preceding .UR
 .    return
 .  \}
 .  an*end-hyperlink \\$1
@@ -1347,7 +1433,7 @@ contains unsupported escape sequence
 .\" .MR page-topic page-section [trailing-text]
 .de1 MR
 .  if ((\\n[.$] < 1) : (\\n[.$] > 3)) \
-.    an-style-warn .\\$0 expects 1 to 3 arguments, got \\n[.$]
+.    an*style-warn .\\$0 expects 1 to 3 arguments, got \\n[.$]
 .  ds an*url man:\\$1(\\$2)\"
 .  if (\\n[an*MR-URL-format] = 2) \
 .    ds an*url x-man-page://\\$2/\\$1\"
@@ -1390,10 +1476,101 @@ contains unsupported escape sequence
 .  hy \\n[an*hyphenation-mode]
 ..
 .
+.\" === Support lists (groff 1.25). ===
+.\"
+.\" When authors of man(7) documents employ the deprecated `PD` macro at
+.\" all, they do so for one purpose only: to set lists more compactly.
+.\" Further, it is advantageous for HTML generation to distinguish
+.\" itemized, enumerated, and definition lists.  Finally, we support a
+.\" parameter to specify the indentation used by the `IP`, `TP` (and
+.\" `HP`, for that matter) macros.  This is advantageous becuse, if the
+.\" document author uses a non-default indentation--a cosmetic issue--
+.\" they have neither to remember to specify that parameter in the first
+.\" of their paragraph calls and maintain it there as list items change
+.\" or move over time, nor to tediously repeat the indentation amount in
+.\" each such macro call.  See section "Notes" in groff_man_style(7).
+.\"
+.\" Specify list items with `IP` (if itemized or enumerated) or `TP` (if
+.\" tagged with semantically important terms, like language keywords).
+.\"
+.\" Lists can be nested.  (Sub)sectioning macros, and the end of the
+.\" document, close all open lists.
+.\"
+.\" We designed this interface such that no document content is lost if
+.\" the formatter doesn't support these extension macros.
+.nr an*list-depth 0
+.
+.\" Start (or "open") a list.
+.\" .LS {definition|enumerated|itemized} [compactness [indent]]
+.de1 LS
+.  if \\n[DEBUG] .tm GBR: mark VALID09: \\$0
+.  if ((\\n[.$] < 1) : (\\n[.$] > 3)) \{\
+.    an*style-warn .\\$0 expects 1 to 3 arguments, got \\n[.$]; ignoring
+.    return
+.  \}
+.  ds an*list-type invalid\"
+.  if '\?\\$1\?'\?definition\?' .ds an*list-type \\$1\"
+.  if '\?\\$1\?'\?enumerated\?' .ds an*list-type \\$1\"
+.  if '\?\\$1\?'\?itemized\?'   .ds an*list-type \\$1\"
+.  if '\?\\*[an*list-type]\?'\?invalid\?' \{\
+.    if \\n[DEBUG] .tm GBR: mark INVALID01: \\$0 branch 1
+.    an*warn invalid .\\$0 list type '\\$1'; ignoring
+.    return
+.  \}
+.  nr an*list-is-compact 0
+.  if (\\n[.$] > 1) \{\
+.    if \\n[DEBUG] .tm GBR: mark VALID10: \\$0 branch 2 (more than one macro argument)
+.    ie !\B'\\$2' \{\
+.      if \\n[DEBUG] .tm GBR: mark INVALID02: \\$0 branch 3
+.      an*warn invalid .\\$0 compactness Boolean value '\\$2'; using 0
+.    \}
+.    el .if \\$2 \{\
+.      if \\n[DEBUG] .tm GBR: mark VALID11: \\$0 branch 4 (list is compact)
+.      nr an*list-is-compact 1
+.    \}
+.  \}
+.  ds an*list-indent \" empty
+.  if (\\n[.$] > 2) \{\
+.    if \\n[DEBUG] .tm GBR: mark VALID12: \\$0 branch 4 (more than two macro arguments)
+.    ie !\B'\\$3' \{\
+.      if \\n[DEBUG] .tm GBR: mark INVALID03: \\$0 branch 5
+.      an*warn invalid .\\$0 indent '\\$3'; ignoring
+.    \}
+.    el \{\
+.      if \\n[DEBUG] .tm GBR: mark VALID13: \\$0 branch 6 (assigning list indentation)
+.      ds an*list-indent \\$3\"
+.    \}
+.  \}
+.  nr an*list-depth +1
+.  ds an*list-type!\\n[an*list-depth] \\*[an*list-type]\"
+.  nr an*list-is-compact!\\n[an*list-depth] \\n[an*list-is-compact]
+.  ds an*list-indent!\\n[an*list-depth] \\*[an*list-indent]\"
+.  rm an*list-indent
+.  rr an*list-is-compact
+.  rm an*list-type
+..
+.
+.\" End (or "close") the most recently unclosed list.
+.de1 LE
+.  if !\\n[an*list-depth] \
+.    an*warn ignoring .\\$0 call when no list open
+.  if \\n[DEBUG] .tm GBR: mark VALID14: \\$0
+.  an*reset-paragraph
+.  rm an*list-indent!\\n[an*list-depth]
+.  rr an*list-is-compact!\\n[an*list-depth]
+.  rm an*list-type!\\n[an*list-depth]
+.  nr an*list-depth -1
+..
+.
+.de an*list-close-all
+.  while (\\n[an*list-depth] > 0) .LE
+..
+.
 .\" tbl(1) table support
 .
 .\" Start table.
 .de1 TS
+.  br \" Always break the line, even if the table region is invalid.
 .  \" If continuous rendering, tell tbl not to use keeps.
 .  ie \\n[cR] .nr 3usekeeps 0
 .  el         .nr 3usekeeps 1
@@ -1413,11 +1590,11 @@ contains unsupported escape sequence
 .  HTML-IMAGE-END
 .  if \\n[an*is-output-html] .ll \\n[an-TS-ll]u
 .  if !r TW .if !\\n[an-was-tbl-failure-reported] \{\
-.    ds an-msg tbl preprocessor failed, or it or soelim was not run;\"
-.    as an-msg " table(s) likely not rendered\"
-.    as an-msg " (TE macro called with TW register undefined)\"
-.    an-warn \\*[an-msg]
-.    rm an-msg
+.    ds an*msg tbl preprocessor failed, or it or soelim was not run;\"
+.    as an*msg " table(s) likely not rendered\"
+.    as an*msg " (TE macro called with TW register undefined)\"
+.    an*warn \\*[an*msg]
+.    rm an*msg
 .    nr an-was-tbl-failure-reported 1
 .  \}
 ..
@@ -1492,12 +1669,12 @@ contains unsupported escape sequence
 .\" Initialize registers and strings that trap-called macros access, to
 .\" avoid warnings when formatting degenerate man(7) documents.
 .an*reset-paragraph-spacing
-.nr an-margin 0
+.nr an*margin 0
 .nr an-need-no-space-mode 0
 .nr an-need-break 0
-.ds an-pageref \" empty
+.ds an*pageref \" empty
 .ds an*ifoot \" empty
-.ds an-extra1 \" empty
+.ds an*extra1 \" empty
 .
 .\" We don't have to worry about "xhtml" (it's mapped to "html"), but we
 .\" do need to account for pre-grohtml(1)'s use of "groff -Tps".
@@ -1530,9 +1707,9 @@ contains unsupported escape sequence
 .  ftr CBI BI
 .\}
 .
-.\" undocumented register; unset it to test an-ext.tmac extension macros
+.\" undocumented register used to test an-ext.tmac extension macros
 .if !r mG \
-.  nr mG 1
+.  nr mG 0
 .
 .\" Load man macro extensions.
 .mso an-ext.tmac
@@ -1608,6 +1785,9 @@ contains unsupported escape sequence
 .       nr D 0
 .    \}
 .
+.if !r DEBUG \
+.  nr DEBUG 0
+.
 .\" footer distance
 .\"
 .\" Unlike most of these parameters, we do not set a default for FT; the
@@ -1619,30 +1799,30 @@ contains unsupported escape sequence
 .  \" half the page length is unlikely.  A footer distance of less than
 .  \" one line height is too.
 .  ie \n[cR] \
-.    ds an-msg footer distance when continuously rendering\"
+.    ds an*msg footer distance when continuously rendering\"
 .  el \{\
 .    nr an*tmp 1v
 .    ds an*help " (1v=\n[an*tmp]u)\"
 .    ie (\n[FT] : (\n[FT] = 0)) \
-.      ds an-msg non-negative footer distance: \n[FT]u\*[an*help]\"
+.      ds an*msg non-negative footer distance: \n[FT]u\*[an*help]\"
 .    el \{\
 .      ie (-(\n[FT]) > (\n[.p] / 2)) \{\
-.        ds an-msg implausibly large footer distance:\"
-.        as an-msg " \n[FT]u\*[an*help]\"
+.        ds an*msg implausibly large footer distance:\"
+.        as an*msg " \n[FT]u\*[an*help]\"
 .      \}
 .      el \
 .        if (-(\n[FT]) < 1v) \{\
-.          ds an-msg implausibly small footer distance:\"
-.          as an-msg " \n[FT]u\*[an*help]\"
+.          ds an*msg implausibly small footer distance:\"
+.          as an*msg " \n[FT]u\*[an*help]\"
 .        \}
 .    rm an*help
 .    rr an*tmp
 .    \}
 .  \}
-.  if d an-msg \{\
-.    tm \*[an]: ignoring \*[an-msg]
+.  if d an*msg \{\
+.    tm \*[an]: ignoring \*[an*msg]
 .    rr FT
-.    rm an-msg
+.    rm an*msg
 .  \}
 .\}
 .
@@ -1677,14 +1857,14 @@ contains unsupported escape sequence
 .if r P \{\
 .  if \n[an*is-output-html] \
 .    if !(\n[P] = 1) \
-.      ds an-msg in HTML output\"
+.      ds an*msg in HTML output\"
 .  if \n[cR] \
-.    ds an-msg when continuously rendering
+.    ds an*msg when continuously rendering
 .\}
-.if d an-msg \{\
-.  tm \*[an]: ignoring starting page number \*[an-msg]
+.if d an*msg \{\
+.  tm \*[an]: ignoring starting page number \*[an*msg]
 .  rr P
-.  rm an-msg
+.  rm an*msg
 .\}
 .
 .\" Setting the page number turns out to be tricky when batch rendering
@@ -1748,14 +1928,14 @@ contains unsupported escape sequence
 .if r X \{\
 .  af an-page-letter a
 .  if \n[an*is-output-html] \
-.    ds an-msg in HTML output\"
+.    ds an*msg in HTML output\"
 .  if \n[cR] \
-.    ds an-msg when continuously rendering
+.    ds an*msg when continuously rendering
 .\}
-.if d an-msg \{\
-.  tm \*[an]: ignoring page number suffix \*[an-msg]
+.if d an*msg \{\
+.  tm \*[an]: ignoring page number suffix \*[an*msg]
 .  rr X
-.  rm an-msg
+.  rm an*msg
 .\}
 .
 .\" (sub)section heading font
@@ -1771,6 +1951,7 @@ contains unsupported escape sequence
 .  as an-heading-family \*[HF]\"
 .  substring an-heading-family 0 -2
 .\}
+.nr an-remap-I-style-in-headings 0
 .if '\*[an-heading-style]'B' \
 .  if F \*[an-heading-family]BI \
 .    nr an-remap-I-style-in-headings 1

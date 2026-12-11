@@ -9,7 +9,7 @@ use Carp;
 use strict;
 use POSIX qw(tzset tzname);
 
-our $VERSION = '2.35'; # VERSION: generated
+our $VERSION = '2.36'; # VERSION: generated
 # ABSTRACT: miscellaneous timezone manipulations routines
 our @ISA = qw(Exporter);
 our @EXPORT = qw(tz2zone tz_local_offset tz_offset tz_name);
@@ -21,6 +21,7 @@ sub tz2zone (;$$$)
 {
     my($TZ, $time, $isdst) = @_;
 
+    my $from_env = !$TZ || (defined $ENV{'TZ'} && $TZ eq $ENV{'TZ'});
     $TZ = defined($ENV{'TZ'}) ? ( $ENV{'TZ'} ? $ENV{'TZ'} : 'GMT' ) : ''
         unless $TZ;
 
@@ -40,6 +41,7 @@ sub tz2zone (;$$$)
 
     # Handle IANA timezone names (e.g., "America/Chicago", "Europe/Paris")
     if ($TZ =~ m{/}) {
+        return undef unless $from_env || _is_safe_tz($TZ);
         my ($std, $dst_name) = _iana_tzname($TZ);
         $tzn_cache{$TZ} = [ $std, $dst_name ];
         return $isdst ? $dst_name : $std;
@@ -112,6 +114,18 @@ sub calc_off
     }
 
     return $off;
+}
+
+# True when $tz cannot name a file outside the zoneinfo directory: no control
+# character, not absolute (":/x" or "/x"), no ".." component. A FIFO or device
+# path would block tzset() (GHSA-978p-9q5g-2633).
+sub _is_safe_tz {
+    my ($tz) = @_;
+    return 0 if $tz =~ /[[:cntrl:]]/;
+    (my $path = $tz) =~ s/\A://;
+    return 0 if $path =~ m{\A/};
+    return 0 if $path =~ m{(?:\A|/)\.\.(?:/|\z)};
+    return 1;
 }
 
 # Helper: temporarily set TZ to an IANA name, run a block, restore original TZ.
@@ -225,13 +239,11 @@ CONFIG: {
     # For completeness.  NST is also Newfoundland Stanard, and SST is also Swedish Summer.
     #   "nst"   =>  +6*3600+1800,# North Sumatra
     #   "sst"   =>  +7*3600,     # South Sumatra, USSR Zone 6
-        "ict"   =>  +7*3600,     # Indochina
-    #   "jt"    =>  +7*3600+1800,# Java (3pm in Cronusland!)
         "ict"   =>  +7*3600,     # Indochina Time
+    #   "jt"    =>  +7*3600+1800,# Java (3pm in Cronusland!)
         "wst"   =>  +8*3600,     # West Australian Standard
-        "pht"   =>  +8*3600,     # Philippine
-        "hkt"   =>  +8*3600,     # Hong Kong
         "pht"   =>  +8*3600,     # Philippine Time
+        "hkt"   =>  +8*3600,     # Hong Kong
         "cct"   =>  +8*3600,     # China Coast, USSR Zone 7
         "jst"   =>  +9*3600,     # Japan Standard, USSR Zone 8
         "kst"   =>  +9*3600,     # Korean Standard
@@ -263,6 +275,7 @@ sub tz_offset (;$$)
 
     # Handle IANA timezone names (e.g., "America/Chicago") before lowercasing
     if ($zone =~ m{/}) {
+        return undef unless _is_safe_tz($zone);
         return _iana_offset($zone, $time);
     }
 
@@ -314,7 +327,7 @@ Time::Zone - miscellaneous timezone manipulations routines
 
 =head1 VERSION
 
-version 2.35
+version 2.36
 
 =head1 SYNOPSIS
 

@@ -18,9 +18,16 @@
 
 
 (library (rnrs exceptions (6))
-  (export guard with-exception-handler raise raise-continuable)
-  (import (rnrs base (6))
-          (rnrs control (6))
-          (rnrs conditions (6))
-	  (rename (ice-9 exceptions)
-                  (raise-exception raise))))
+  (export guard with-exception-handler raise-continuable)
+  (import
+   (only (guile) current-module module-re-export!) ;see end of file
+   (rnrs base (6))
+   (rnrs control (6))
+   (rnrs conditions (6))
+   (rename (ice-9 exceptions)
+           (raise-exception raise))))
+
+;;; `raise' is a core binding.  However, RNRS libraries have no way to
+;;; express the need for replacing a core binding and thus avoiding a
+;;; warning.
+(module-re-export! (current-module) '(raise) #:replace? #t)

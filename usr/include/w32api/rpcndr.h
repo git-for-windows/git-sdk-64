@@ -100,37 +100,8 @@ extern "C" {
 #define MIDL_uhyper /* __MINGW_EXTENSION */ unsigned __int64
 #endif
 
-#ifndef _WCHAR_T_DEFINED
-#define _WCHAR_T_DEFINED
-  typedef unsigned short wchar_t;
-#endif
-
-#ifndef _SIZE_T_DEFINED
-#define _SIZE_T_DEFINED
-#undef size_t
-#ifdef _WIN64
-  __MINGW_EXTENSION typedef unsigned __int64 size_t;
-#else
-  typedef unsigned int size_t;
-#endif
-#endif
-
-#ifndef _SSIZE_T_DEFINED
-#define _SSIZE_T_DEFINED
-#undef ssize_t
-#ifdef _WIN64
-  __MINGW_EXTENSION typedef __int64 ssize_t;
-#else
-  typedef int ssize_t;
-#endif
-#endif
-
 #ifdef __RPC_WIN32__
-#if defined(_ARM_)
-#define __RPC_CALLEE
-#else
 #define __RPC_CALLEE __stdcall
-#endif
 #endif
 
 #ifndef __MIDL_USER_DEFINED
@@ -147,7 +118,7 @@ extern "C" {
 
 #define RPC_VAR_ENTRY __cdecl
 
-#if (defined(_X86_) && !defined(__x86_64)) || defined(__x86_64) || defined(__ia64__)
+#if defined(_X86_) || defined(__x86_64)
 #define __MIDL_DECLSPEC_DLLIMPORT __declspec(dllimport)
 #define __MIDL_DECLSPEC_DLLEXPORT __declspec(dllexport)
 #else
@@ -339,11 +310,7 @@ typedef unsigned __LONG32 error_status_t;
     CS_STUB_INFO *pCSInfo;
     unsigned char *ConformanceMark;
     unsigned char *VarianceMark;
-#if defined(IA64)
-    void *BackingStoreLowMark;
-#else
     INT_PTR Unused;
-#endif
     struct _NDR_PROC_CONTEXT *pContext;
     void *ContextHandleHash;
     void *pUserMarshalList;

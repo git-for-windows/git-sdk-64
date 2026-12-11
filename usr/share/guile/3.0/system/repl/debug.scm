@@ -166,8 +166,17 @@
              (last-source #f))
       (if (<= lower-idx i upper-idx)
           (let* ((frame (vector-ref frames i)))
-            (print-frame frame port #:index i #:width width #:full? full?
-                         #:last-source last-source)
+            (catch #t
+             (lambda ()
+               (print-frame frame port #:index i #:width width #:full? full?
+                            #:last-source last-source))
+             (lambda (key . args)
+               (format port "===== Internal guile exception =====~%")
+               (print-exception port #f key args)
+               (format port "You have found an internal exception that should not be possible.
+This means Guile was not able to display this frame of your backtrace.
+Please open a bug report with the complete exception at https://codeberg.org/guile/guile/issues~%")
+               (format port "====================================~%")))
             (lp (+ i inc)
                 (frame-source frame)))))))
 

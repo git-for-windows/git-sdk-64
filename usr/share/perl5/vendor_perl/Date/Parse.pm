@@ -14,7 +14,7 @@ use Exporter;
 our @ISA = qw(Exporter);
 our @EXPORT = qw(&strtotime &str2time &strptime);
 
-our $VERSION = '2.35'; # VERSION: generated
+our $VERSION = '2.36'; # VERSION: generated
 # ABSTRACT: Parse date strings into time values
 
 my %month = (
@@ -84,13 +84,35 @@ sub {
   # ignore day names
   $dtstr =~ s#([\d\w\s])[\.\,]\s#$1 #sog;
   $dtstr =~ s/(?<!\d),|,(?!\d)/ /g;
-  $dtstr =~ s#($daypat)\s*(den\s)?\b# #o;
+  $dtstr =~ s#($daypat)(?![a-zA-Z])(\s+(den\s)?|\s*)# #o;
   # Time: 12:00 or 12:00:00 with optional am/pm
 
   return unless $dtstr =~ /\S/;
 
+  # ISO 8601 week date: YYYY-Www-D or YYYYWwwD (with optional time suffix)
+  # Must be matched before ISO compact and boost patterns to prevent misparse.
+  # Without this, "2025-W17-1" would be caught by the boost pattern with
+  # $month{"w17"} = undef, silently producing a wrong date.
+  if ($dtstr =~ s/\s(\d{4})-?w(\d\d)-?(\d)(?:[-Tt ](\d\d?)(?:([-:]?)(\d\d?)(?:\5(\d\d?)(?:[.,](\d+))?)?)?)?(?=\D)/ /) {
+    my($wk_y,$wk_n,$wk_d) = ($1,$2,$3);
+    ($hh,$mm,$ss,$frac) = ($4,$6,$7,$8);
+    # Validate: week 1-53, day 1-7
+    if ($wk_n >= 1 && $wk_n <= 53 && $wk_d >= 1 && $wk_d <= 7) {
+      # Convert ISO week date to calendar date.
+      # Jan 4 is always in ISO week 1. Find its ISO day-of-week,
+      # then compute the target ordinal day and derive month/day.
+      my $jan4_t = timegm(0, 0, 12, 4, 0, $wk_y);
+      my $jan4_dow = (gmtime($jan4_t))[6] || 7;  # ISO: Mon=1..Sun=7
+      my $ordinal = 4 + ($wk_n - 1) * 7 + $wk_d - $jan4_dow;
+      my @cal = gmtime($jan4_t + ($ordinal - 4) * 86400);
+      ($year,$month,$day) = ($cal[5] + 1900, $cal[4], $cal[3]);
+    }
+    else {
+      return;  # invalid week or day number
+    }
+  }
   # ISO compact: YYYYMMDD without delimiter (month and day must be exactly 2 digits)
-  if ($dtstr =~ s/\s(\d{4})(\d\d)(\d\d)(?:[-Tt ](\d\d?)(?:([-:]?)(\d\d?)(?:\5(\d\d?)(?:[.,](\d+))?)?)?)?(?=\D)/ /) {
+  elsif ($dtstr =~ s/\s(\d{4})(\d\d)(\d\d)(?:[-Tt ](\d\d?)(?:([-:]?)(\d\d?)(?:\5(\d\d?)(?:[.,](\d+))?)?)?)?(?=\D)/ /) {
     ($year,$month,$day,$hh,$mm,$ss,$frac) = ($1,$2-1,$3,$4,$6,$7,$8);
   }
   # Date with explicit delimiter: YYYY[-:]MM[-:]DD
@@ -100,15 +122,15 @@ sub {
 
   # default C++ boost timestamp is effectively %Y-%b-%d %H:%M:%S.%f
   # details: https://svn.boost.org/trac/boost/ticket/8839
-  if ($dtstr =~ s/\s(\d{4})([-:]?)(\w{3,})\2(\d\d?)(?:[-Tt ](\d\d?)(?:([-:]?)(\d\d?)(?:\6(\d\d?)(?:[.,](\d+))?)?)?)?(?=\D)/ /) {
+  if ($dtstr =~ s/\s(\d{4})([-:]?)($monpat)\2(\d\d?)(?:[-Tt ](\d\d?)(?:([-:]?)(\d\d?)(?:\6(\d\d?)(?:[.,](\d+))?)?)?)?(?=\D)/ /oi) {
     ($year,$month,$day,$hh,$mm,$ss,$frac) = ($1,$month{$3},$4,$5,$7,$8,$9);
   }
 
   unless (defined $hh) {
-    if ($dtstr =~ s#[:\s](\d\d?):(\d\d?)(:(\d\d?)(?:\.\d+)?)?(z)?\s*(?:([ap])\.?m?\.?)?\s# #o) {
-      ($hh,$mm,$ss) = ($1,$2,$4);
-      $zone = 0 if $5;
-      $merid = $ampm{$6} if $6;
+    if ($dtstr =~ s#[:\s](\d\d?):(\d\d?)(:(\d\d?)(?:\.(\d+))?)?(z)?\s*(?:([ap])\.?m?\.?)?\s# #o) {
+      ($hh,$mm,$ss,$frac) = ($1,$2,$4,$5);
+      $zone = 0 if $6;
+      $merid = $ampm{$7} if $7;
     }
 
     # Time: 12 am
@@ -139,8 +161,17 @@ sub {
 
       if ($5) {
     $year = $5;
-    # Possible match for 1995-01-24 (short mainframe date format);
-    ($year,$month,$day) = ($1, $3 - 1, $5) if $month > 12;
+    # Possible match for 1995-01-24 or 31-12-2023
+    if ($month > 12) {
+      if ($1 > 31) {
+        # YYYY-MM-DD (mainframe date format)
+        ($year,$month,$day) = ($1, $3 - 1, $5);
+      }
+      else {
+        # DD-MM-YYYY (European date format)
+        ($year,$month,$day) = ($5, $3 - 1, $1);
+      }
+    }
     return if length($year) > 2 and $year < 1901;
       }
     }
@@ -149,7 +180,13 @@ sub {
     }
     elsif ($dtstr =~ s#($monpat)\s*(\d+)\s*($sufpat)?\s# #o) {
       $month = $month{$1};
-      if ($2 > 31) { $year = $2 } else { $day = $2 }
+      # If the number is > 31 and no four-digit year remains in the string,
+      # treat it as a year (e.g. 'December 2009' or 'January 95').
+      # If a four-digit year still follows (e.g. 'September 34, 1984'), the
+      # number must be a day — leave it as-is so the range check rejects it.
+      # Save $2 before the lookahead: any regex with no captures resets $2.
+      my $num = $2;
+      if ($num > 31 && $dtstr !~ /\s\d{4}\s/) { $year = $num } else { $day = $num }
     }
     elsif ($dtstr =~ s#($monpat)([\/-])(\d+)[\/-]# #o) {
       ($month,$day) = ($month{$1},$3);
@@ -200,6 +237,9 @@ sub {
   }
 
   if (defined $hh) {
+    if ($merid != 24 and $hh > 12) {
+      return;  # hours > 12 are incompatible with AM/PM
+    }
     if ($hh == 12) {
       $hh = 0 if $merid == $AM;
     }
@@ -303,7 +343,7 @@ sub str2time
      if !defined $result
         or $result == -1
            && join("",$ss,$mm,$hh,$day,$month,$year)
-                ne "595923311169";
+                ne "59592331111969";
    # Detect integer overflow: post-1970 dates must produce a non-negative epoch
    return undef if $result < 0 && $year >= 1970;
    $result -= $zone;
@@ -313,11 +353,13 @@ sub str2time
      local $SIG{__DIE__} = sub {}; # Ick!
      timelocal($ss,$mm,$hh,$day,$month,$year);
    };
+   my @_neg1 = localtime(-1);
+   $_neg1[5] += 1900;
    return undef
      if !defined $result
         or $result == -1
            && join("",$ss,$mm,$hh,$day,$month,$year)
-                ne join("",(localtime(-1))[0..5]);
+                ne join("",@_neg1[0..5]);
    # Detect integer overflow: post-1970 dates must produce a non-negative epoch
    # Use 1971 to avoid false positives from timezone offsets near epoch 0
    return undef if $result < 0 && $year >= 1971;
@@ -340,7 +382,7 @@ Date::Parse - Parse date strings into time values
 
 =head1 VERSION
 
-version 2.35
+version 2.36
 
 =head1 SYNOPSIS
 
@@ -429,6 +471,8 @@ English, French, German and Italian.
 Below is a sample list of dates that are known to be parsable with Date::Parse
 
  1995-01-24T09:08:17.1823213           ISO-8601
+ 2025-W17-1                            ISO-8601 week date (Monday of week 17)
+ 2025-W17-1T10:30:00Z                  ISO-8601 week date with time
  Wed, 16 Jun 94 07:29:35 CST           Comma and day name are optional
  Thu, 13 Oct 94 10:13:13 -0700
  Wed, 9 Nov 1994 09:50:32 -0500 (EST)  Text in ()'s will be ignored.

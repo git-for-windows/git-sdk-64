@@ -11,7 +11,7 @@ use warnings;
 use base 'Date::Language';
 use Date::Language::English ();
 
-our $VERSION = '2.35'; # VERSION: generated
+our $VERSION = '2.36'; # VERSION: generated
 # ABSTRACT: Swedish localization for Date::Format
 
 our @MoY  = qw(januari februari mars april maj juni juli augusti september oktober november december);
@@ -20,7 +20,7 @@ our @DoW  = map($_ . "dagen", qw(sön mån tis ons tors fre lör));
 our @DoWs = map { substr($_,0,2) } @DoW;
 
 # the ordinals are not typically used in modern times
-our @Dsuf = ('a' x 2, 'e' x 29);
+our @Dsuf = (('a') x 2, ('e') x 29);
 
 our @AMPM =   @{Date::Language::English::AMPM};
 
@@ -51,7 +51,7 @@ Date::Language::Swedish - Swedish localization for Date::Format
 
 =head1 VERSION
 
-version 2.35
+version 2.36
 
 =head1 AUTHOR
 

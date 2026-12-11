@@ -10,7 +10,7 @@ use warnings;
 use Date::Language ();
 use base 'Date::Language';
 
-our $VERSION = '2.35'; # VERSION: generated
+our $VERSION = '2.36'; # VERSION: generated
 # ABSTRACT: Tigrinya localization for Date::Format
 
 our (@DoW, @DoWs, @MoY, @MoYs, @AMPM, @Dsuf, %MoY, %DoW);
@@ -45,7 +45,7 @@ our (@DoW, @DoWs, @MoY, @MoYs, @AMPM, @Dsuf, %MoY, %DoW);
 "\x{12F5}/\x{1230}"
 );
 
-@Dsuf = ("\x{12ed}" x 31);
+@Dsuf = ("\x{12ed}") x 31;
 
 Date::Language::_build_lookups();
 
@@ -72,7 +72,7 @@ Date::Language::Tigrinya - Tigrinya localization for Date::Format
 
 =head1 VERSION
 
-version 2.35
+version 2.36
 
 =head1 AUTHOR
 

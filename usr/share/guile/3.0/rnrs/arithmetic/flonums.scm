@@ -1,17 +1,17 @@
 ;;; flonums.scm --- The R6RS flonums arithmetic library
 
-;;      Copyright (C) 2010, 2011, 2013 Free Software Foundation, Inc.
+;;      Copyright (C) 2010, 2011, 2013, 2026 Free Software Foundation, Inc.
 ;;
 ;; This library is free software; you can redistribute it and/or
 ;; modify it under the terms of the GNU Lesser General Public
 ;; License as published by the Free Software Foundation; either
 ;; version 3 of the License, or (at your option) any later version.
-;; 
+;;
 ;; This library is distributed in the hope that it will be useful,
 ;; but WITHOUT ANY WARRANTY; without even the implied warranty of
 ;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
 ;; Lesser General Public License for more details.
-;; 
+;;
 ;; You should have received a copy of the GNU Lesser General Public
 ;; License along with this library; if not, write to the Free Software
 ;; Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
@@ -19,67 +19,87 @@
 
 (library (rnrs arithmetic flonums (6))
   (export flonum?
-	  real->flonum
+          real->flonum
 
-	  fl=? fl<? fl<=? fl>? fl>=?
+          fl=? fl<? fl<=? fl>? fl>=?
 
-	  flinteger? flzero? flpositive? flnegative? flodd? fleven? flfinite?
-	  flinfinite? flnan?
+          flinteger? flzero? flpositive? flnegative? flodd? fleven? flfinite?
+          flinfinite? flnan?
 
-	  flmax flmin
+          flmax flmin
 
-	  fl+ fl* fl- fl/
+          fl+ fl* fl- fl/
 
-	  flabs
+          flabs
 
-	  fldiv-and-mod
-	  fldiv
-	  flmod
-	  fldiv0-and-mod0
-	  fldiv0
-	  flmod0
+          fldiv-and-mod
+          fldiv
+          flmod
+          fldiv0-and-mod0
+          fldiv0
+          flmod0
 
-	  flnumerator
-	  fldenominator
+          flnumerator
+          fldenominator
 
-	  flfloor flceiling fltruncate flround
+          flfloor flceiling fltruncate flround
 
-	  flexp fllog flsin flcos fltan flacos flasin flatan
+          flexp fllog flsin flcos fltan flacos flasin flatan
 
-	  flsqrt flexpt
+          flsqrt flexpt
 
-	  &no-infinities
-	  make-no-infinities-violation
-	  no-infinities-violation?
-	  
-	  &no-nans
-	  make-no-nans-violation
-	  no-nans-violation?
+          &no-infinities
+          make-no-infinities-violation
+          no-infinities-violation?
 
-	  fixnum->flonum)
+          &no-nans
+          make-no-nans-violation
+          no-nans-violation?
+
+          fixnum->flonum)
   (import (ice-9 optargs)
-	  (only (guile) inf?)
-	  (rnrs arithmetic fixnums (6))
-	  (rnrs base (6))
-	  (rnrs control (6))
-	  (rnrs conditions (6))
-	  (rnrs exceptions (6))
-	  (rnrs lists (6))
-	  (rnrs r5rs (6)))
+          (only (guile) inf?)
+          (rnrs arithmetic fixnums (6))
+          (rnrs base (6))
+          (rnrs control (6))
+          (rnrs conditions (6))
+          (rnrs exceptions (6))
+          (rnrs lists (6))
+          (rnrs r5rs (6)))
+
+  (define-syntax define-assertion
+    (syntax-rules ()
+      ((_ id pred)
+       (define id
+         (case-lambda
+           (() #t)
+           ((x)
+            (or (pred x) (raise (make-assertion-violation))))
+           ((x y)
+            (or (and (pred x) (pred y))
+                (raise (make-assertion-violation))))
+           ((x y z)
+            (or (and (pred x) (pred y) (pred z))
+                (raise (make-assertion-violation))))
+           (args
+            (or (for-all pred args)
+                (raise (make-assertion-violation)))))))))
 
   (define (flonum? obj) (and (real? obj) (inexact? obj)))
-  (define (assert-flonum . args)
-    (or (for-all flonum? args) (raise (make-assertion-violation))))
-  (define (assert-iflonum . args)
-    (or (for-all (lambda (i) (and (flonum? i) (integer? i))) args)
-	(raise (make-assertion-violation))))
+
+  (define-assertion assert-flonum flonum?)
+
+  (define (iflonum? x)
+    (and (flonum? x) (integer? x)))
+
+  (define-assertion assert-iflonum iflonum?)
 
   (define (ensure-flonum z)
     (cond ((real? z) z)
           ((zero? (imag-part z)) (real-part z))
           (else +nan.0)))
 
-  (define (real->flonum x) 
+  (define (real->flonum x)
     (or (real? x) (raise (make-assertion-violation)))
     (exact->inexact x))
 
@@ -99,63 +119,88 @@
   (define (flinfinite? fl) (assert-flonum fl) (inf? fl))
   (define (flnan? fl) (assert-flonum fl) (nan? fl))
 
-  (define (flmax fl1 . args)
-    (let ((flargs (cons fl1 args)))
-      (apply assert-flonum flargs)
-      (apply max flargs)))
+  (define-syntax define-flonum-op
+    (syntax-rules ()
+      ((_ name op identity)
+       (define name
+         (case-lambda
+           (() identity)
+           ((fl1)
+            (assert-flonum fl1)
+            fl1)
+           ((fl1 fl2)
+            (assert-flonum fl1 fl2)
+            (op fl1 fl2))
+           ((fl1 fl2 fl3)
+            (assert-flonum fl1 fl2 fl3)
+            (op (op fl1 fl2) fl3))
+           ((fl1 fl2 fl3 . args)
+            (assert-flonum fl1 fl2 fl3)
+            (let loop ((acc (op (op fl1 fl2) fl3))
+                       (args args))
+              (if (null? args)
+                  acc
+                  (let ((fl (car args)))
+                    (assert-flonum fl)
+                    (loop (op acc fl) (cdr args)))))))))
+      ((_ name op)
+       (define name
+         (case-lambda
+           ((fl1)
+            (assert-flonum fl1)
+            (op fl1))
+           ((fl1 fl2)
+            (assert-flonum fl1 fl2)
+            (op fl1 fl2))
+           ((fl1 fl2 fl3)
+            (assert-flonum fl1 fl2 fl3)
+            (op (op fl1 fl2) fl3))
+           ((fl1 fl2 fl3 . args)
+            (assert-flonum fl1 fl2 fl3)
+            (let loop ((acc (op (op fl1 fl2) fl3))
+                       (args args))
+              (if (null? args)
+                  acc
+                  (let ((fl (car args)))
+                    (assert-flonum fl)
+                    (loop (op acc fl) (cdr args)))))))))))
 
-  (define (flmin fl1 . args)
-    (let ((flargs (cons fl1 args)))
-      (apply assert-flonum flargs)
-      (apply min flargs)))
-
-  (define (fl+ . args)
-    (apply assert-flonum args)
-    (if (null? args) 0.0 (apply + args)))
-
-  (define (fl* . args)
-    (apply assert-flonum args)
-    (if (null? args) 1.0 (apply * args)))
-
-  (define (fl- fl1 . args)
-    (let ((flargs (cons fl1 args)))
-      (apply assert-flonum flargs)
-      (apply - flargs)))
-
-  (define (fl/ fl1 . args)
-    (let ((flargs (cons fl1 args)))
-      (apply assert-flonum flargs)
-      (apply / flargs)))
+  (define-flonum-op flmax max)
+  (define-flonum-op flmin min)
+  (define-flonum-op fl+ + 0.0)
+  (define-flonum-op fl* * 1.0)
+  (define-flonum-op fl- -)
+  (define-flonum-op fl/ /)
 
   (define (flabs fl) (assert-flonum fl) (abs fl))
 
   (define (fldiv-and-mod fl1 fl2)
-    (assert-iflonum fl1 fl2)
+    (assert-flonum fl1 fl2)
     (div-and-mod fl1 fl2))
 
   (define (fldiv fl1 fl2)
-    (assert-iflonum fl1 fl2)
+    (assert-flonum fl1 fl2)
     (div fl1 fl2))
 
   (define (flmod fl1 fl2)
-    (assert-iflonum fl1 fl2)
+    (assert-flonum fl1 fl2)
     (mod fl1 fl2))
 
   (define (fldiv0-and-mod0 fl1 fl2)
-    (assert-iflonum fl1 fl2)
+    (assert-flonum fl1 fl2)
     (div0-and-mod0 fl1 fl2))
 
   (define (fldiv0 fl1 fl2)
-    (assert-iflonum fl1 fl2)
+    (assert-flonum fl1 fl2)
     (div0 fl1 fl2))
 
   (define (flmod0 fl1 fl2)
-    (assert-iflonum fl1 fl2)
+    (assert-flonum fl1 fl2)
     (mod0 fl1 fl2))
 
   (define (flnumerator fl) (assert-flonum fl) (numerator fl))
   (define (fldenominator fl) (assert-flonum fl) (denominator fl))
-  
+
   (define (flfloor fl) (assert-flonum fl) (floor fl))
   (define (flceiling fl) (assert-flonum fl) (ceiling fl))
   (define (fltruncate fl) (assert-flonum fl) (truncate fl))
@@ -198,6 +243,6 @@
     no-nans-violation?)
 
   (define (fixnum->flonum fx)
-    (or (fixnum? fx) (raise (make-assertion-violation))) 
+    (or (fixnum? fx) (raise (make-assertion-violation)))
     (exact->inexact fx))
-)
+  )

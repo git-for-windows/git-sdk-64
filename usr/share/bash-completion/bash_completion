@@ -25,9 +25,17 @@
 #
 #   https://github.com/scop/bash-completion
 
+# Do not export the functions and variables defined here with "set -a"
+if [[ $- == *a* ]]; then
+    set +a
+    _comp__init_original_set_a="-a"
+else
+    _comp__init_original_set_a="+a"
+fi
+
 BASH_COMPLETION_VERSINFO=(
     2  # x-release-please-major
-    18 # x-release-please-minor
+    19 # x-release-please-minor
     0  # x-release-please-patch
 )
 
@@ -362,6 +370,9 @@ _comp_upvars()
 # Get the list of filenames that match with the specified glob pattern.
 # This function does the globbing in a controlled environment, avoiding
 # interference from user's shell options/settings or environment variables.
+# OPTIONS
+#   -i      Enable nocaseglob during expansion if Readline's
+#           completion-ignore-case is on.
 # @param $1 array_name  Array name
 #   The array name should not start with an underscore "_", which is internally
 #   used.  The array name should not be "GLOBIGNORE" or "GLOBSORT".
@@ -375,9 +386,15 @@ _comp_upvars()
 # @since 2.12
 _comp_expand_glob()
 {
+    local _use_readline_case=
+    if [[ ${1-} == -i ]]; then
+        _use_readline_case=set
+        shift
+    fi
+
     if (($# != 2)); then
         printf 'bash-completion: %s: unexpected number of arguments\n' "$FUNCNAME" >&2
-        printf 'usage: %s ARRAY_NAME PATTERN\n' "$FUNCNAME" >&2
+        printf 'usage: %s [-i] ARRAY_NAME PATTERN\n' "$FUNCNAME" >&2
         return 2
     elif [[ $1 == @(GLOBIGNORE|GLOBSORT|_*|*[^_a-zA-Z0-9]*|[0-9]*|'') ]]; then
         printf 'bash-completion: %s: invalid array name "%s"\n' "$FUNCNAME" "$1" >&2
@@ -389,6 +406,12 @@ _comp_expand_glob()
     set +o noglob
     shopt -s nullglob
     shopt -u failglob dotglob
+    local _restore_nocaseglob=
+    if [[ $_use_readline_case && :$_original_opts: != *:nocaseglob:* ]] &&
+        _comp_readline_variable_on completion-ignore-case 2>/dev/null; then
+        shopt -s nocaseglob
+        _restore_nocaseglob=set
+    fi
 
     # Also the user's GLOBIGNORE and GLOBSORT (bash >= 5.3) may affect the
     # result of pathname expansions.
@@ -412,6 +435,7 @@ _comp_expand_glob()
     fi
     [[ :$_original_opts: == *:nullglob:* ]] || shopt -u nullglob
     [[ :$_original_opts: == *:failglob:* ]] && shopt -s failglob
+    [[ $_restore_nocaseglob ]] && shopt -u nocaseglob
     [[ :$_original_opts: == *:noglob:* ]] && set -o noglob
     eval "((\${#$1[@]}))"
 }
@@ -2292,8 +2316,13 @@ _comp__init_set_up_service_completions
 _comp_compgen_kernel_modules()
 {
     local _modpath=/lib/modules/$1
-    _comp_compgen_split -- "$(command ls -RL "$_modpath" 2>/dev/null |
-        command sed -ne 's/^\(.*\)\.k\{0,1\}o\(\.[gx]z\)\{0,1\}$/\1/p' \
+    _comp_compgen_split -- "$(command find -L "$_modpath" \
+        \( -path "$_modpath/build" -o -path "$_modpath/source" \) -prune -o \
+        \( -name '*.ko' -o -name '*.o' \
+        -o -name '*.ko.[gx]z' -o -name '*.o.[gx]z' \
+        -o -name '*.ko.zst' \) -print 2>/dev/null |
+        command sed -ne 's/.*\///' \
+            -e 's/^\(.*\)\.k\{0,1\}o\(\.[gx]z\)\{0,1\}$/\1/p' \
             -e 's/^\(.*\)\.ko\.zst$/\1/p')"
 }
 
@@ -3407,6 +3436,26 @@ _comp__init_base_directory()
 }
 _comp__init_base_directory
 
+# Source a completion file with "set -a" turned off.  Otherwise its functions
+# and variables end up in the environment of every command, and child bash
+# processes fail to import the functions that use extglob patterns, since
+# extglob is not enabled yet when they are imported.
+#
+# @param $1 compfile ... filename to source.
+# @param $2... arguments passed to compfile.
+_comp_load__source()
+{
+    if [[ $- != *a* ]]; then
+        . "$@"
+        return
+    fi
+    set +a
+    . "$@"
+    local ret=$?
+    set -a
+    return "$ret"
+}
+
 # Attempt to load the specified file and check if the completion setting is
 # successfully loaded.
 #
@@ -3434,7 +3483,7 @@ _comp_load__visit_file()
         # Do not warn with . or .. (especially the former is common)
         [[ $compfile == */.?(.) ]] ||
             echo "bash_completion: $compfile: is a directory" >&2
-    elif . "$compfile" "$cmd" ${source_args[@]+"${source_args[@]}"}; then
+    elif _comp_load__source "$compfile" "$cmd" ${source_args[@]+"${source_args[@]}"}; then
 
         # At least $cmd is expected to have a completion set when we return
         # successfully; see if it already does
@@ -3785,7 +3834,7 @@ unset -v _comp__init_startup_configs _comp_init_startup_config
 unset -f have
 unset -v have
 
-set $_comp__init_original_set_v
-unset -v _comp__init_original_set_v
+set "$_comp__init_original_set_v" "$_comp__init_original_set_a"
+unset -v _comp__init_original_set_v _comp__init_original_set_a
 
 # ex: filetype=sh

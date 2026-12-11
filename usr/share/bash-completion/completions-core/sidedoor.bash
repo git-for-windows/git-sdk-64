@@ -419,7 +419,7 @@ _comp_cmd_sftp()
             return
             ;;
         -*c)
-            _comp_cmd_ssh__compgen_ciphers
+            _comp_cmd_ssh__compgen_ciphers ssh
             return
             ;;
         -*J)
@@ -569,7 +569,7 @@ _comp_xfunc_scp_compgen_remote_files()
 
     # default to home dir of specified user on remote host
     if [[ ! $_path ]]; then
-        _path=$(ssh -o 'Batchmode yes' "$_userhost" pwd 2>/dev/null)
+        _path=$(ssh -o 'Batchmode yes' "$_userhost" pwd </dev/null 2>/dev/null)
     fi
 
     local _escape_replacement='\\\\\\&'
@@ -579,7 +579,7 @@ _comp_xfunc_scp_compgen_remote_files()
 
     local _files
     _files=$(ssh -o 'Batchmode yes' "$_userhost" \
-        command ls -aF1dL "$_path*" 2>/dev/null |
+        command ls -aF1dL "$_path*" </dev/null 2>/dev/null |
         _comp_cmd_scp__escape_path ${_dirs_only:+'-d'} -- \
             "$_escape_replacement")
     _comp_compgen -R split -l -- "$_files"
@@ -609,7 +609,7 @@ _comp_xfunc_scp_compgen_local_files()
     local cur_val=${REPLY-}
 
     local files
-    _comp_expand_glob files '"$cur_val"*' || return 0
+    _comp_expand_glob -i files '"$cur_val"*' || return 0
     _comp_compgen -RU files split -l ${1:+-P "$1"} -- "$(
         command ls -aF1dL "${files[@]}" 2>/dev/null |
             _comp_cmd_scp__escape_path ${_dirs_only:+'-d'}
@@ -645,7 +645,7 @@ _comp_cmd_scp()
 
     case $prev in
         -*c)
-            _comp_cmd_ssh__compgen_ciphers
+            _comp_cmd_ssh__compgen_ciphers ssh
             COMPREPLY=("${COMPREPLY[@]/%/ }")
             return
             ;;
@@ -688,7 +688,26 @@ _comp_cmd_scp()
     case $cur in
         !(*:*)/* | [.~]*) ;; # looks like a path
         *:*)
-            _comp_xfunc_scp_compgen_remote_files
+            # if scp supports "-O", which forces legacy scp/rcp protocols,
+            # it means it uses the sftp protocol by default, so we need less
+            # escaping.
+            # The change was done in OpenSSH 9.0 [0], see [1]
+            #
+            # [0] https://www.openssh.org/releasenotes.html#9.0
+            # [1] https://github.com/scop/bash-completion/issues/1540
+            local arg legacy_scp=""
+            for arg in "${words[@]}"; do
+                if [[ $arg == -*O* ]]; then
+                    legacy_scp=set
+                    break
+                fi
+            done
+
+            if [[ $legacy_scp || ! $("$1" --usage 2>&1) =~ scp\ \[-[^]]*O ]]; then
+                _comp_xfunc_scp_compgen_remote_files
+            else
+                _comp_xfunc_scp_compgen_remote_files -l
+            fi
             return
             ;;
     esac

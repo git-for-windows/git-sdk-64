@@ -428,7 +428,7 @@ for a label, it isn't known to be constant at that label."
       (('eq-constant? c v)
        (match (intmap-ref consts v (lambda (v) #f))
          (#f   #f)
-         ((c') (if (eq? c c')
+         ((c*) (if (eq? c c*)
                    (vector kt kf)
                    (vector kf kt)))
          (c*   (if (memq c c*)
@@ -708,7 +708,7 @@ for a label, it isn't known to be constant at that label."
                       ;; Orphan loop; branch folding must have removed
                       ;; entry.  Could still be alive though.
                       (visit-term-normally))
-                     (($ $kargs names' vars' ($ $continue _ _ ($ $values vals)))
+                     (($ $kargs names* vars* ($ $continue _ _ ($ $values vals)))
                       ;; Substitute dominating definitions, and try to elide the
                       ;; predecessor entirely.
                       (let ((substs (fold (lambda (var val substs)
@@ -720,7 +720,7 @@ for a label, it isn't known to be constant at that label."
                            ;; backwards branch.
                            (visit-term label names vars term out substs analysis))
                           ((out . analysis)
-                           (visit-term label names' vars' term out substs analysis)))))
+                           (visit-term label names* vars* term out substs analysis)))))
                      (($ $kargs _ _ term)
                       (match (compute-term-key term)
                         (#f #f)

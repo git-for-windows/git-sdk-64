@@ -307,34 +307,15 @@ is strictly left-to-right."
            (loop (+ i 1))))))))
 
 
- (define-syntax define-proxy
-   (syntax-rules (@)
-     ;; Define BINDING to point to (@ MODULE ORIGINAL).  This hack is to
-     ;; make sure MODULE is loaded lazily, at run-time, when BINDING is
-     ;; encountered, rather than being loaded while compiling and
-     ;; loading (rnrs base).
-     ;; This avoids circular dependencies among modules and makes
-     ;; (rnrs base) more lightweight.
-     ((_ binding (@ module original))
-      (define-syntax binding
-        (identifier-syntax
-         (module-ref (resolve-interface 'module) 'original))))))
-
- (define-proxy raise
-   (@ (rnrs exceptions) raise))
-
- (define-proxy condition
-   (@ (rnrs conditions) condition))
- (define-proxy make-error
-   (@ (rnrs conditions) make-error))
- (define-proxy make-assertion-violation
-   (@ (rnrs conditions) make-assertion-violation))
- (define-proxy make-who-condition
-   (@ (rnrs conditions) make-who-condition))
- (define-proxy make-message-condition
-   (@ (rnrs conditions) make-message-condition))
- (define-proxy make-irritants-condition
-   (@ (rnrs conditions) make-irritants-condition))
+(module-autoload!
+ (current-module)
+ '(rnrs exceptions) '(raise)
+ '(rnrs conditions) '(condition
+                      make-error
+                      make-assertion-violation
+                      make-who-condition
+                      make-message-condition
+                      make-irritants-condition))
 
  (define (error who message . irritants)
    (raise (apply condition

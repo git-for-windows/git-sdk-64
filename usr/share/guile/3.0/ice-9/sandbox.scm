@@ -115,40 +115,38 @@ handler."
 (define (call-with-allocation-limit limit thunk limit-reached)
   "Call @var{thunk}, but cancel it if @var{limit} bytes have been
 allocated.  If the computation is cancelled, call @var{limit-reached} in
-tail position.  @var{thunk} must not disable interrupts or prevent an
-abort via a @code{dynamic-wind} unwind handler.
+tail position.  @var{thunk} must not prevent an abort via a
+@code{dynamic-wind} unwind handler.
 
 This limit applies to both stack and heap allocation.  The computation
-will not be aborted before @var{limit} bytes have been allocated, but
-for the heap allocation limit, the check may be postponed until the next
-garbage collection.
+will not be aborted before @var{limit} bytes have been allocated.
 
-Note that as a current shortcoming, the heap size limit applies to all
-threads; concurrent allocation by other unrelated threads counts towards
-the allocation limit."
-  (define (bytes-allocated) (assq-ref (gc-stats) 'heap-total-allocated))
-  (let ((zero (bytes-allocated))
-        (tag (make-prompt-tag))
-        (thread (current-thread)))
-    (define (check-allocation)
-      (when (< limit (- (bytes-allocated) zero))
-        (system-async-mark (lambda ()
-                             (false-if-exception (abort-to-prompt tag)))
-                           thread)))
+As a current limitation, the memory allocated by the stack and the heaps
+are independant and thus it is possible for THUNK to allocate up to
+twice @var{limit} bytes.
+"
+  (let ((OOM 'out-of-memory)
+        (tag (make-prompt-tag)))
     (call-with-prompt tag
       (lambda ()
-        (dynamic-wind
+        (with-exception-handler
+            (lambda (exn)
+              (if (eq? (exception-kind exn) OOM)
+                  (abort-to-prompt tag)
+                  (raise-exception exn)))
           (lambda ()
-            (add-hook! after-gc-hook check-allocation))
-          (lambda ()
-            (call-with-stack-overflow-handler
-             ;; The limit is in "words", which used to be 4 or 8 but now
-             ;; is always 8 bytes.
-             (max (floor/ limit 8) 1)
-             thunk
-             (lambda () (abort-to-prompt tag))))
-          (lambda ()
-            (remove-hook! after-gc-hook check-allocation))))
+            (call-with-heap-allocation-limit
+             limit
+             (lambda ()
+               (call-with-stack-overflow-handler
+                ;; The limit is in "words", which used to be 4 or 8 but
+                ;; now is always 8 bytes.
+                (max (floor/ limit 8) 1)
+                thunk
+                (lambda ()
+                  (abort-to-prompt tag))))))
+          #:unwind? #t
+          #:unwind-for-type OOM))
       (lambda (k)
         (limit-reached)))))
 
@@ -253,15 +251,22 @@ If successful, return all values produced by @var{exp}.  Any uncaught
 exception thrown by the expression will propagate out.  If the time or
 allocation limit is exceeded, an exception will be thrown to the
 @code{limit-exceeded} key."
-  (dynamic-wind
-    (lambda () #t)
-    (lambda ()
-      (call-with-time-and-allocation-limits
-       time-limit allocation-limit
-       (lambda ()
-         (eval exp module))))
-    (lambda () (when sever-module? (sever-module! module)))))
-
+  (call-with-time-and-allocation-limits
+   time-limit allocation-limit
+   (lambda ()
+     (define (sever!)
+       (when sever-module?
+         (sever-module! module)))
+     (define (eval-exp)
+       (with-exception-handler
+           (lambda (exn)
+             (sever!)
+             (raise-exception exn))
+         (lambda ()
+           (eval exp module))))
+     (let ((result (eval-exp)))
+       (sever!)
+       result))))
 
 ;; An evaluation-sandboxing facility is safe if:
 ;;

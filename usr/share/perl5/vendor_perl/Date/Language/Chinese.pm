@@ -11,7 +11,7 @@ use Date::Language ();
 
 use base qw(Date::Language);
 
-our $VERSION = '2.35'; # VERSION: generated
+our $VERSION = '2.36'; # VERSION: generated
 # ABSTRACT: Chinese localization for Date::Format
 
 our @DoW = qw(星期日 星期一 星期二 星期三 星期四 星期五 星期六);
@@ -21,7 +21,7 @@ our @DoWs = map { $_ } @DoW;
 our @MoYs = map { $_ } @MoY;
 our @AMPM = qw(上午 下午);
 
-our @Dsuf = (qw(日 日 日 日 日 日 日 日 日 日)) x 3;
+our @Dsuf = ("日") x 31;
 
 our ( %MoY, %DoW );
 Date::Language::_build_lookups();
@@ -51,7 +51,7 @@ Date::Language::Chinese - Chinese localization for Date::Format
 
 =head1 VERSION
 
-version 2.35
+version 2.36
 
 =head1 AUTHOR
 

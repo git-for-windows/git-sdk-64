@@ -11,7 +11,7 @@ our ($epoch, $tzname);
 use Time::Zone;
 use Time::Local;
 
-our $VERSION = '2.35'; # VERSION: generated
+our $VERSION = '2.36'; # VERSION: generated
 # ABSTRACT: Date formatting subroutines
 
 sub ctime
@@ -55,15 +55,27 @@ sub strftime
 
    $epoch = timelocal(@{$time}[0..5]);
 
-   @$me = gmtime($epoch + tz_offset($tzname));
+   @$me = gmtime($epoch + _zone_offset());
+   $me->[9] = $epoch;
   }
  else
   {
    @$me = @$time;
-   undef $epoch;
+   $epoch = timelocal(@$me[0..5]);
+   $me->[9] = $epoch;
   }
 
  _subs($me,$fmt);
+}
+
+# Offset of $tzname. An unknown zone is formatted as UTC, so it is relabelled UTC:
+# the caller's string never reaches %Z verbatim (GHSA-978p-9q5g-2633).
+sub _zone_offset
+{
+ my $off = tz_offset($tzname);
+ return $off if defined $off;
+ $tzname = 'UTC';
+ return 0;
 }
 
 sub time2str
@@ -83,7 +95,7 @@ sub time2str
    $tzname = sprintf("%+05d",$tzname)
     unless($tzname =~ /\D/);
 
-   $time += tz_offset($tzname);
+   $time += _zone_offset();
    @$me = gmtime($time);
   }
  else
@@ -135,7 +147,7 @@ if(open(LOCALE,"$locale"))
 sub wkyr {
     my($wstart, $wday, $yday) = @_;
     $wday = ($wday + 7 - $wstart) % 7;
-    return int(($yday - $wday + 13) / 7 - 1);
+    return int(($yday - $wday + 7) / 7);
 }
 
 ##
@@ -171,7 +183,7 @@ sub format_b { $MoYs[$_[0]->[4]] }
 sub format_B { $MoY[$_[0]->[4]] }
 sub format_h { $MoYs[$_[0]->[4]] }
 sub format_p { $_[0]->[2] >= 12 ?  $AMPM[1] : $AMPM[0] }
-sub format_P { lc($_[0]->[2] >= 12 ?  $AMPM[1] : $AMPM[0]) }
+sub format_P { lc($_[0]->format_p) }
 
 sub format_d { sprintf("%02d",$_[0]->[3]) }
 sub format_e { sprintf("%2d",$_[0]->[3]) }
@@ -191,6 +203,7 @@ sub format_s {
 }
 sub format_S { sprintf("%02d",$_[0]->[0]) }
 sub format_U { wkyr(0, $_[0]->[6], $_[0]->[7]) }
+sub format_u { $_[0]->[6] || 7 }
 sub format_w { $_[0]->[6] }
 sub format_W { wkyr(1, $_[0]->[6], $_[0]->[7]) }
 sub format_y { sprintf("%02d",$_[0]->[5] % 100) }
@@ -209,12 +222,19 @@ sub format_z {
 
 sub format_c { &format_x . " " . &format_X }
 sub format_D { &format_m . "/" . &format_d . "/" . &format_y  }
+sub format_F { &format_Y . "-" . &format_m . "-" . &format_d }
 sub format_r { &format_I . ":" . &format_M . ":" . &format_S . " " . &format_p  }
 sub format_R { &format_H . ":" . &format_M }
 sub format_T { &format_H . ":" . &format_M . ":" . &format_S }
 sub format_t { "\t" }
 sub format_n { "\n" }
-sub format_o { sprintf("%2d%s",$_[0]->[3],$Dsuf[$_[0]->[3]]) }
+sub format_o {
+    no strict 'refs';
+    my $pkg = ref($_[0]);
+    my $dsuf = $pkg ? \@{"${pkg}::Dsuf"} : undef;
+    $dsuf = \@Dsuf unless $dsuf && @$dsuf;
+    sprintf("%2d%s",$_[0]->[3],$dsuf->[$_[0]->[3]])
+}
 sub format_x { my $f = $format{'x'}; _subs($_[0],$f); }
 sub format_X { my $f = $format{'X'}; _subs($_[0],$f); }
 sub format_C { my $f = $format{'C'}; _subs($_[0],$f); }
@@ -232,7 +252,24 @@ sub format_Oq { roman(format_q(@_)) }
 sub format_Oy { roman(format_y(@_)) }
 sub format_OY { roman(format_Y(@_)) }
 
-sub format_G { int(($_[0]->[9] - 315993600) / 604800) }
+sub format_G { int(($_[0]->[9] - 315964800) / 604800) }
+
+sub format_V {
+    my $yday = $_[0]->[7];
+    my $year = $_[0]->[5] + 1900;
+    # Convert Perl wday (Sun=0) to Monday-based (Mon=0..Sun=6)
+    my $mwday = ($_[0]->[6] + 6) % 7;
+    # Day-of-year of the Thursday in this ISO week
+    my $thu = $yday - $mwday + 3;
+    if ($thu < 0) {
+        # Thursday falls in the previous year
+        my $py = $year - 1;
+        $thu += (($py % 4 == 0 && $py % 100 != 0) || $py % 400 == 0) ? 366 : 365;
+    }
+    my $ylen = (($year % 4 == 0 && $year % 100 != 0) || $year % 400 == 0) ? 366 : 365;
+    return sprintf("%02d", 1) if $thu >= $ylen;
+    sprintf("%02d", int($thu / 7) + 1);
+}
 
 1;
 
@@ -248,7 +285,7 @@ Date::Format::Generic - Date formatting subroutines
 
 =head1 VERSION
 
-version 2.35
+version 2.36
 
 =head1 AUTHOR
 

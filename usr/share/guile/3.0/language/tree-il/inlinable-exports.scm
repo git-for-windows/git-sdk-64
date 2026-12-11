@@ -189,11 +189,11 @@
     (match exps
       (() mod)
       ((exp . exps)
-       (let lp ((mod' (visit/mod exp mod)) (exps exps))
+       (let lp ((mod* (visit/mod exp mod)) (exps exps))
          (match exps
-           (() mod')
+           (() mod*)
            ((exp . exps)
-            (lp (and (equal? mod' (visit/mod exp mod)) mod')
+            (lp (and (equal? mod* (visit/mod exp mod)) mod*)
                 exps)))))))
   (define (visit/mod exp mod)
     (match exp
@@ -330,7 +330,7 @@
         (lambda ()
           (set! counter (1- counter))
           (when (zero? counter) (abort!)))))
-    (define (residualize-module-private-ref src mod' name)
+    (define (residualize-module-private-ref src mod* name)
       ;; TODO: At -O3, we could residualize a private
       ;; reference.  But that could break peoples'
       ;; expectations.
@@ -387,28 +387,28 @@
           ;; as well.
           ((assq-ref binding-lexicals var)
            => (match-lambda
-                ((mod' . name)
+                ((mod* . name)
                  (cond
-                  ((and (equal? mod' mod) (assq-ref exports name))
+                  ((and (equal? mod* mod) (assq-ref exports name))
                    => (lambda (public-name)
                         (make-module-ref src mod public-name #t)))
                   (else
-                   (residualize-module-private-ref src mod' name))))))
+                   (residualize-module-private-ref src mod* name))))))
           ;; A free variable reference.  If it's in the program at this
           ;; point, that means that peval didn't see fit to copy it, so
           ;; there's no point in trying to do so here.
           (else (abort!))))
 
-        (($ <toplevel-ref> src mod' name)
+        (($ <toplevel-ref> src mod* name)
          (cond
           ;; Rewrite private references to exported bindings into public
           ;; references.  Peval can decide whether to continue inlining
           ;; or not.
-          ((and (equal? mod mod') (assq-ref exports name))
+          ((and (equal? mod mod*) (assq-ref exports name))
            => (lambda (public-name)
                 (make-module-ref src mod public-name #t)))
           (else
-           (residualize-module-private-ref src mod' name))))
+           (residualize-module-private-ref src mod* name))))
 
         (($ <call> src proc args)
          (unless in-lambda? (abort!))
@@ -515,8 +515,8 @@
     (let lp ((args args))
       (match args
         (() (kf))
-        ((($ <const> _ (? keyword? kw')) val . args)
-         (if (eq? kw' kw)
+        ((($ <const> _ (? keyword? kw*)) val . args)
+         (if (eq? kw* kw)
              (kt val)
              (lp args)))
         ((_ _ . args)
@@ -525,13 +525,13 @@
     (kwarg-ref args kw
                (lambda (exp)
                  (match exp
-                   (($ <const> _ val') (kt val'))
+                   (($ <const> _ val*) (kt val*))
                    (_ (kf))))
                kf))
   (define (has-constant-initarg? args kw val)
     (kwarg-ref/const args kw
-                     (lambda (val')
-                       (equal? val val'))
+                     (lambda (val*)
+                       (equal? val val*))
                      (lambda () #f)))
 
   ;; Collect declarative modules defined once in this compilation unit.

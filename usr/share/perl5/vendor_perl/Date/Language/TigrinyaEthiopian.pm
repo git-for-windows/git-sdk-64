@@ -10,7 +10,7 @@ use warnings;
 use Date::Language ();
 use base qw(Date::Language);
 
-our $VERSION = '2.35'; # VERSION: generated
+our $VERSION = '2.36'; # VERSION: generated
 # ABSTRACT: TigrinyaEthiopian localization for Date::Format
 
 our (@DoW, @DoWs, @MoY, @MoYs, @AMPM, @Dsuf, %MoY, %DoW);
@@ -46,7 +46,7 @@ if ( $] >= 5.006 ) {
 "\x{12F5}/\x{1230}"
 );
 
-@Dsuf = ("\x{12ed}" x 31);
+@Dsuf = ("\x{12ed}") x 31;
 }
 else {
 @DoW = (
@@ -79,7 +79,7 @@ else {
 "ድ/ሰ"
 );
 
-@Dsuf = ("ይ" x 31);
+@Dsuf = ("ይ") x 31;
 }
 
 Date::Language::_build_lookups();
@@ -107,7 +107,7 @@ Date::Language::TigrinyaEthiopian - TigrinyaEthiopian localization for Date::For
 
 =head1 VERSION
 
-version 2.35
+version 2.36
 
 =head1 AUTHOR
 

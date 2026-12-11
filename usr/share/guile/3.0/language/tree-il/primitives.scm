@@ -48,10 +48,23 @@
     eq? eqv? equal?
     memq memv
     = < > <= >= zero? positive? negative?
+    (fixnum? (rnrs arithmetic fixnums))
+    (flonum? (rnrs arithmetic flonums))
     + * - / 1- 1+ quotient remainder modulo exact->inexact
-    expt
-    ash logand logior logxor lognot logtest logbit?
-    sqrt abs floor ceiling sin cos tan asin acos atan
+    exact-integer-sqrt gcd lcm modulo-expt
+    euclidean-quotient euclidean-remainder euclidean/
+    floor-quotient floor-remainder floor/
+    ceiling-quotient ceiling-remainder ceiling/
+    truncate-quotient truncate-remainder truncate/
+    centered-quotient centered-remainder centered/
+    round-quotient round-remainder round/
+    expt integer-expt
+    ash integer-length logand logbit? logcount logior lognot logtest logxor
+    bit-extract
+    abs ceiling floor max min round sqrt truncate
+    acos asin atan cos exp log log10 sin tan
+    acosh asinh atanh cosh sinh tanh
+    angle imag-part magnitude make-polar make-rectangular real-part
     not
     pair? null? list? symbol? vector? string? struct? number? char? nil?
     eof-object?
@@ -135,11 +148,18 @@
     bytevector-ieee-double-native-ref bytevector-ieee-double-native-set!
     f32vector-ref f32vector-set! f64vector-ref f64vector-set!))
 
-(define (add-interesting-primitive! name)
+(define (%add-interesting-primitive! name module)
   (hashq-set! *interesting-primitive-vars*
-              (or (module-variable (current-module) name)
-                  (error "unbound interesting primitive" name))
-              name))
+                 (or (module-variable module name)
+                     (error "unbound interesting primitive" name module))
+                 name))
+
+(define add-interesting-primitive!
+  (match-lambda
+    ((name module-name)
+     (%add-interesting-primitive! name (resolve-interface module-name)))
+    (name
+     (%add-interesting-primitive! name (current-module)))))
 
 (define *interesting-primitive-vars* (make-hash-table))
 
@@ -178,9 +198,22 @@
   `(values
     eq? eqv? equal?
     = < > <= >= zero? positive? negative?
-    expt ash logand logior logxor lognot logtest logbit?
-    + * - / 1- 1+ sqrt abs quotient remainder modulo exact->inexact
-    floor ceiling sin cos tan asin acos atan
+    fixnum? flonum?
+    exact-integer-sqrt gcd lcm modulo-expt
+    euclidean-quotient euclidean-remainder euclidean/
+    floor-quotient floor-remainder floor/
+    ceiling-quotient ceiling-remainder ceiling/
+    truncate-quotient truncate-remainder truncate/
+    centered-quotient centered-remainder centered/
+    round-quotient round-remainder round/
+    expt integer-expt
+    ash integer-length logand logbit? logcount logior lognot logtest logxor
+    bit-extract
+    * + - / 1+ 1- abs exact->inexact max min modulo quotient remainder sqrt
+    ceiling floor round truncate
+    acos asin atan cos exp log log10 sin tan
+    acosh asinh atanh cosh sinh tanh
+    angle imag-part magnitude make-polar make-rectangular real-part
     not
     pair? null? nil? list?
     symbol? variable? vector? struct? string? number? char?
@@ -208,6 +241,7 @@
     eq? eqv? equal?
     not
     pair? null? nil? list?
+    fixnum? flonum?
     symbol? variable? vector? struct? string? number? char? eof-object?
     exact-integer?
     bytevector? keyword? bitvector?
@@ -222,6 +256,8 @@
     call/cc
     dynamic-wind
     values
+    exact-integer-sqrt
+    ceiling/ centered/ euclidean/ floor/ round/ truncate/
     call-with-prompt
     @abort abort-to-prompt))
 
@@ -286,6 +322,16 @@
   (define local-definitions
     (make-hash-table))
 
+  ;; Allow selected local bindings to keep primitive semantics.  Needed
+  ;; so (rnrs arithmetic fixnums) and (rnrs arithmetic flonums) can
+  ;; define `fixnum?' and `flonum?' in Scheme while still benefiting
+  ;; from primitive lowering.
+  (define (allow-local-primitive? mod name)
+    (or (and (eq? name 'fixnum?)
+             (equal? (module-name mod) '(rnrs arithmetic fixnums)))
+        (and (eq? name 'flonum?)
+             (equal? (module-name mod) '(rnrs arithmetic flonums)))))
+
   ;; Assume that any definitions with primitive names in the root module
   ;; have the same semantics as the primitives.
   (unless (eq? mod the-root-module)
@@ -304,7 +350,8 @@
       (match x
         ;; FIXME: Use `mod' field?
         (($ <toplevel-ref> src mod* name)
-         (and=> (and (not (hashq-ref local-definitions name))
+         (and=> (and (or (allow-local-primitive? mod name)
+                         (not (hashq-ref local-definitions name)))
                      (hashq-ref *interesting-primitive-vars*
                                 (module-variable mod name)))
                 (lambda (name) (make-primitive-ref src name))))
@@ -363,6 +410,8 @@
       make-atomic-box atomic-box-ref atomic-box-set!
       atomic-box-swap! atomic-box-compare-and-swap!)
      '(ice-9 atomic))
+    ((fixnum?) '(rnrs arithmetic fixnums))
+    ((flonum?) '(rnrs arithmetic flonums))
     ((current-thread) '(ice-9 threads))
     ((class-of) '(oop goops))
     ((u8vector-ref
@@ -496,7 +545,7 @@
   (x y z ... last) (* (* x y . z) last))
   
 (define-primitive-expander -
-  (x) (- 0 x)
+  (x) (neg x)
   (x y) (- x y)
   (x y z ... last) (- (- x y . z) last))
   

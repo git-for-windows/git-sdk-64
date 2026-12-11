@@ -199,6 +199,7 @@
                                 #:on-error (repl-option-ref repl 'on-error)))
                              (lambda (k) (values))))
                       (lambda l
+                        (run-hook before-print-with-exp-hook exp l)
                         (for-each (lambda (v)
                                     (repl-print repl v))
                                   l))))

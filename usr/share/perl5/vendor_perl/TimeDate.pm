@@ -1,6 +1,6 @@
 package TimeDate;
 
-our $VERSION = '2.35'; # VERSION: generated
+our $VERSION = '2.36'; # VERSION: generated
 # ABSTRACT: Date and time formatting subroutines
 
 1;
@@ -17,7 +17,7 @@ TimeDate - Date and time formatting subroutines
 
 =head1 VERSION
 
-version 2.35
+version 2.36
 
 =head1 SYNOPSIS
 
@@ -64,6 +64,10 @@ Spanish, Chinese, Russian, Arabic, and many more.
 Timezone offset lookups and conversions for named timezones.
 
 =back
+
+=head1 AI POLICY
+
+This project uses AI tools to assist development. Humans review and approve every change before it is merged. See L<AI_POLICY.md|https://github.com/cpan-authors/TimeDate/blob/main/AI_POLICY.md> for details.
 
 =head1 SEE ALSO
 

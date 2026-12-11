@@ -30,7 +30,8 @@
 ;;; Code:
 
 (define-module (ice-9 threads)
-  #:use-module (ice-9 match)
+  #:autoload (ice-9 futures) (future touch)
+  #:autoload (ice-9 match) (match)
   ;; These bindings are marked as #:replace because when deprecated code
   ;; is enabled, (ice-9 deprecated) also exports these names.
   ;; (Referencing one of the deprecated names prints a warning directing
@@ -270,8 +271,6 @@ terminates, unless the target @var{thread} has already terminated."
 
 ;;; Set system thread handler
 (define %thread-handler thread-handler)
-
-(use-modules (ice-9 futures))
 
 (define-syntax parallel
   (lambda (x)

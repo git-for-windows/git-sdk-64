@@ -93,8 +93,11 @@
   (cdr info))
 
 (define (command-usage c)
-  (let ((doc (command-doc c)))
-    (substring doc 0 (string-index doc #\newline))))
+  (let* ((doc (command-doc c))
+         (k (string-index doc #\newline)))
+    (if k
+        (substring doc 0 k)
+        doc)))
 
 (define (command-summary c)
   (let* ((doc (command-doc c))
@@ -349,11 +352,15 @@ Find bindings/modules/packages."
   "describe OBJ
 Show description/documentation."
   (display
-    (object-documentation
-      (let ((input (repl-parse repl form)))
-        (if (symbol? input)
-            (module-ref (current-module) input)
-            (repl-eval repl input)))))
+   (object-documentation
+    (let ((input (repl-parse repl form)))
+      (cond
+       ((identifier? input)
+        (module-ref (current-module) (syntax->datum input)))
+       ((symbol? input)
+        (module-ref (current-module) input))
+       (else
+        (repl-eval repl input))))))
   (newline))
 
 (define-meta-command (option repl . args)

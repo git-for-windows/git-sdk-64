@@ -228,17 +228,41 @@ sites."
               (($ $kargs _ _ ($ $continue k*))
                (lp (intset-add seen k) k*))
               (_ k))))))
+      (define (constant-return-signature k)
+        ;; If two continuations both return the same constant to the
+        ;; same eventual successor, they are equivalent for branch
+        ;; liveness.  Normalize away trivial value-forwarding
+        ;; continuations of the form:
+        ;;   (kargs names vars (continue k (values vars...)))
+        (define (normalize-successor k seen)
+          (if (intset-ref seen k)
+              k
+              (match (intmap-ref conts k)
+                (($ $kargs _ vars ($ $continue k* _ ($ $values args)))
+                 (if (equal? vars args)
+                     (normalize-successor k* (intset-add seen k))
+                     k))
+                (_ k))))
+        (match (intmap-ref conts k)
+          (($ $kargs _ _ ($ $continue k* _ ($ $const val)))
+           (cons (normalize-successor k* empty-intset) val))
+          (_ #f)))
       (define (distinct-continuations?)
-        (let ((kf' (next-live-term kf)))
+        (let* ((kf* (next-live-term kf))
+               (kf-sig (constant-return-signature kf*)))
           (let lp ((kt* kt*))
             (match kt*
               (() #f)
               ((kt . kt*)
-               (cond
-                ((or (eqv? kf kt)
-                     (eqv? kf' (next-live-term kt)))
-                 (lp kt*))
-                (else #t)))))))
+               (let ((kt** (next-live-term kt)))
+                 (cond
+                  ((or (eqv? kf kt)
+                       (eqv? kf* kt**)
+                       (and kf-sig
+                            (let ((kt-sig (constant-return-signature kt**)))
+                              (and kt-sig (equal? kf-sig kt-sig)))))
+                   (lp kt*))
+                  (else #t))))))))
       (cond
        ((intset-ref live-labels label)
         ;; Branch live already.

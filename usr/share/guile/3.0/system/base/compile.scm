@@ -174,7 +174,8 @@
                        (opts '())
                        (canonicalization 'relative))
   (validate-options opts)
-  (with-fluids ((%file-port-name-canonicalization canonicalization))
+  (with-fluids ((%file-port-name-canonicalization canonicalization)
+                (%current-compiled-file file))
     (let* ((comp (or output-file (compiled-file-name file)
                      (error "failed to create path for auto-compiled file"
                             file)))
@@ -202,7 +203,8 @@
                            (opts '())
                            (canonicalization 'relative))
   (validate-options opts)
-  (with-fluids ((%file-port-name-canonicalization canonicalization))
+  (with-fluids ((%file-port-name-canonicalization canonicalization)
+                (%current-compiled-file file))
     (read-and-compile (open-input-file file)
                       #:from from #:to to #:opts opts
                       #:optimization-level optimization-level
@@ -215,15 +217,31 @@
 ;;;
 
 (define (compute-analyzer lang warning-level opts)
+
+  (define diagnostic-flags
+    (let lp ((opts opts))
+      (match opts
+        (() (default-diagnostic-flags))
+        ((#:diagnostic-flags flags . _) flags)
+        ((_ _ . opts) (lp opts)))))
+
   (level-validator warning-level)
+
   (match (language-analyzer lang)
     (#f (lambda (exp env) (values)))
-    (proc (proc warning-level
-                (let lp ((opts opts))
-                  (match opts
-                    (() '())
-                    ((#:warnings warnings . _) warnings)
-                    ((_ _ . opts) (lp opts))))))))
+    (proc
+     (define analyzer
+       (proc warning-level
+             (let lp ((opts opts))
+               (match opts
+                 (() '())
+                 ((#:warnings warnings . _) warnings)
+                 ((_ _ . opts) (lp opts))))))
+     (define (analyzer-with-diagnostic-flags . args)
+       (parameterize ((current-diagnostic-flags diagnostic-flags))
+         (apply analyzer args)))
+
+     analyzer-with-diagnostic-flags)))
 
 (define (compute-lowerer lang optimization-level opts)
   (level-validator optimization-level)

@@ -53,8 +53,8 @@
           (($ $kargs fnames fvars term)
            (match term
              (($ $continue (? (lambda (k) (eq? k ktail))) _
-                 ($ $callk kfun'
-                    (? (lambda (proc') (eq? proc' self)))
+                 ($ $callk kfun*
+                    (? (lambda (proc*) (eq? proc* self)))
                     (? (lambda (args) (equal? args fvars)))))
               ;; This function already trampolines out to another
               ;; function; forward this call there.  Could recurse but
@@ -62,24 +62,24 @@
               ;; divergence.
               (with-cps cps
                 (build-exp
-                  ($callk kfun' proc args))))
+                  ($callk kfun* proc args))))
              (_
               ;; Define a new unchecked function containing the body of
               ;; this function.
-              (let ((self' (and self (fresh-var)))
-                    (fvars' (map (lambda (_) (fresh-var)) fvars)))
+              (let ((self* (and self (fresh-var)))
+                    (fvars* (map (lambda (_) (fresh-var)) fvars)))
                 (with-cps cps
-                  ;; Entry of new kfun' is the $kargs kbody.
-                  (letk kfun' ($kfun fsrc meta self ktail kbody))
-                  (letk ktail' ($ktail))
-                  (letk kbody' ($kargs fnames fvars'
-                                 ($continue ktail' fsrc
-                                   ($callk kfun' self' fvars'))))
-                  (letk kentry' ($kclause ,arity kbody' #f))
-                  (setk kfun ($kfun fsrc meta self' ktail' kentry'))
-                  ;; Dispatch source $callk to new kfun'.
+                  ;; Entry of new kfun* is the $kargs kbody.
+                  (letk kfun* ($kfun fsrc meta self ktail kbody))
+                  (letk ktail* ($ktail))
+                  (letk kbody* ($kargs fnames fvars*
+                                 ($continue ktail* fsrc
+                                   ($callk kfun* self* fvars*))))
+                  (letk kentry* ($kclause ,arity kbody* #f))
+                  (setk kfun ($kfun fsrc meta self* ktail* kentry*))
+                  ;; Dispatch source $callk to new kfun*.
                   (build-exp
-                    ($callk kfun' proc args)))))))))
+                    ($callk kfun* proc args)))))))))
        (_
         ;; Either this is already a $callk to a "raw" $kfun (one that
         ;; doesn't check its arity), in which case we're good; or a call

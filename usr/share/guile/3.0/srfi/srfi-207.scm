@@ -23,6 +23,9 @@
 ;;; Code:
 
 (define-module (srfi srfi-207)
+  #:use-module ((srfi srfi-207 internal)
+                #:select (bytestring-error bytestring-error?))
+  #:use-module ((ice-9 read internal) #:select (read-bytestring-content))
   #:use-module ((ice-9 iconv) #:select (string->bytevector))
   #:use-module ((rnrs arithmetic bitwise) #:select (bitwise-and bitwise-ior))
   #:use-module ((rnrs bytevectors)
@@ -60,7 +63,6 @@
             bytestring
             bytestring->list
             bytestring-break
-            bytestring-error?
             bytestring-index
             bytestring-index-right
             bytestring-join
@@ -84,20 +86,10 @@
             make-bytestring-generator
             read-textual-bytestring
             write-binary-bytestring
-            write-textual-bytestring))
+            write-textual-bytestring)
+  #:re-export (bytestring-error?))
 
 (cond-expand-provide (current-module) '(srfi-207))
-
-;; This awkwardness is because read.scm (not a module, included via
-;; boot-9) also needs to be able to read bytestrings.
-(define &bytestring-error
-  (hashq-ref %boot-9-shared-internal-state '&bytestring-error))
-(define bytestring-error
-  (hashq-ref %boot-9-shared-internal-state 'bytestring-error))
-(define read-bytestring-content
-  (hashq-ref %boot-9-shared-internal-state 'read-bytestring-content))
-
-(define bytestring-error? (exception-predicate &bytestring-error))
 
 ;; From the upstream 207.sld library definition
 (define-syntax assume

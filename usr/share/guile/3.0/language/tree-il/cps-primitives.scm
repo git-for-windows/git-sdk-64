@@ -87,6 +87,7 @@
 
 (define-cps-primitive (+ add) 2 1)
 (define-cps-primitive (- sub) 2 1)
+(define-cps-primitive (neg neg) 1 1)
 (define-cps-primitive (* mul) 2 1)
 (define-cps-primitive (/ div) 2 1)
 (define-cps-primitive (quotient quo) 2 1)

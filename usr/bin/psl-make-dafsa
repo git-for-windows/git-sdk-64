@@ -223,7 +223,6 @@ The bytes in the generated array has the following meaning:
 import sys
 import os.path
 import hashlib
-import locale
 
 class InputError(Exception):
   """Exception raised for errors in the input file."""
@@ -630,8 +629,6 @@ def main():
   """Convert PSL file into C or binary DAFSA file"""
   if len(sys.argv) < 3:
     usage()
-
-  locale.setlocale(locale.LC_CTYPE, 'C.UTF-8')
 
   converter = words_to_cxx
   parser = parse_psl

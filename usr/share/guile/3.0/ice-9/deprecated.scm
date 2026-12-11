@@ -16,7 +16,7 @@
 ;;;;
 
 (define-module (ice-9 deprecated)
-  #:use-module (ice-9 copy-tree)
+  #:autoload (ice-9 copy-tree) (copy-tree)
   #:export ((copy-tree* . copy-tree)))
 
 (define-syntax-rule (define-deprecated name message exp)

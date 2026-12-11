@@ -19,7 +19,7 @@ use Date::Language ();
 
 use base 'Date::Language';
 
-our $VERSION = '2.35'; # VERSION: generated
+our $VERSION = '2.36'; # VERSION: generated
 # ABSTRACT: Greek localization for Date::Format
 
 our (@DoW, @DoWs, @MoY, @MoYs, @AMPM, @Dsuf, %MoY, %DoW);
@@ -43,7 +43,7 @@ our (@DoW, @DoWs, @MoY, @MoYs, @AMPM, @Dsuf, %MoY, %DoW);
 "Ιουνίου",
 "Ιουλίου",
 "Αυγούστου",
-"Σεπτεμτου",
+"Σεπτεμβρίου",
 "Οκτωβρίου",
 "Νοεμβρίου",
 "Δεκεμβρίου",
@@ -75,7 +75,7 @@ our (@DoW, @DoWs, @MoY, @MoYs, @AMPM, @Dsuf, %MoY, %DoW);
 
 @AMPM = ("πμ", "μμ");
 
-@Dsuf = ("η" x 31);
+@Dsuf = ("η") x 31;
 
 Date::Language::_build_lookups();
 
@@ -103,7 +103,7 @@ Date::Language::Greek - Greek localization for Date::Format
 
 =head1 VERSION
 
-version 2.35
+version 2.36
 
 =head1 AUTHOR
 

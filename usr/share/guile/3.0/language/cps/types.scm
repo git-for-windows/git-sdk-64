@@ -1,5 +1,5 @@
 ;;; Type analysis on CPS
-;;; Copyright (C) 2014-2021,2023-2024 Free Software Foundation, Inc.
+;;; Copyright (C) 2014-2021,2023-2024,2026 Free Software Foundation, Inc.
 ;;;
 ;;; This library is free software: you can redistribute it and/or modify
 ;;; it under the terms of the GNU Lesser General Public License as
@@ -106,6 +106,8 @@
             &struct
             &string
             &bytevector
+            &immutable-bytevector
+            &mutable-bytevector
             &bitvector
             &array
             &syntax
@@ -168,6 +170,8 @@
   &struct
   &string
   &bytevector
+  &immutable-bytevector
+  &mutable-bytevector
   &bitvector
   &array
   &syntax
@@ -202,6 +206,9 @@
 
 (define-syntax &vector
   (identifier-syntax (logior &immutable-vector &mutable-vector)))
+
+(define-syntax &bytevector
+  (identifier-syntax (logior &immutable-bytevector &mutable-bytevector)))
 
 (define-syntax-rule (type<=? x type)
   (zero? (logand x (lognot type))))
@@ -357,12 +364,16 @@ minimum, and maximum."
                   &bignum)
               val))
      ((eqv? (imag-part val) 0)
-      (if (nan? val)
-          (values &flonum -inf.0 +inf.0)
-          (values
-           (if (exact? val) &fraction &flonum)
-           (if (rational? val) (inexact->exact (floor val)) val)
-           (if (rational? val) (inexact->exact (ceiling val)) val))))
+      (cond
+       ((nan? val)
+        (values &flonum -inf.0 +inf.0))
+       ((eqv? val -0.0)
+        (values &flonum -1 0))
+       (else
+        (values
+         (if (exact? val) &fraction &flonum)
+         (if (rational? val) (inexact->exact (floor val)) val)
+         (if (rational? val) (inexact->exact (ceiling val)) val)))))
      (else (return &complex #f))))
    ((eq? val '()) (return &special-immediate &null))
    ((eq? val #nil) (return &special-immediate &nil))
@@ -376,7 +387,7 @@ minimum, and maximum."
    ((pair? val) (return &pair #f))
    ((vector? val) (return &immutable-vector (vector-length val)))
    ((string? val) (return &string (string-length val)))
-   ((bytevector? val) (return &bytevector (bytevector-length val)))
+   ((bytevector? val) (return &immutable-bytevector (bytevector-length val)))
    ((bitvector? val) (return &bitvector (bitvector-length val)))
    ((array? val) (return &array (array-rank val)))
    ((syntax? val) (return &syntax 0))
@@ -394,6 +405,11 @@ minimum, and maximum."
 
 (define *type-checkers* (make-hash-table))
 (define *type-inferrers* (make-hash-table))
+
+(define (register-type-inferrer! name inferrer)
+  (if (hashq-get-handle *type-inferrers* name)
+      (error "duplicate type inferrer" name)
+      (hashq-set! *type-inferrers* name inferrer)))
 
 (define-syntax-rule (define-type-helper name)
   (define-syntax-parameter name
@@ -455,8 +471,7 @@ minimum, and maximum."
        (<= (&max arg) max)))
 
 (define-syntax-rule (define-type-inferrer* (name param succ var ...) body ...)
-  (hashq-set!
-   *type-inferrers*
+  (register-type-inferrer!
    'name
    (lambda (in succ param var ...)
      (let ((out in))
@@ -550,8 +565,12 @@ minimum, and maximum."
     ...))
 (define-syntax-rule (define-type-inferrer-aliases orig alias ...)
   (let ((check (hashq-ref *type-inferrers* 'orig)))
-    (hashq-set! *type-inferrers* 'alias check)
-    ...))
+    (cond
+     (check
+      (register-type-inferrer! 'alias check) ...)
+     (else
+      (error "defining aliases `~a' inferrer before the original `~a' inferrer is defined"
+             '(alias ...) 'orig)))))
 (define-syntax-rule (define-type-aliases orig alias ...)
   (begin
     (define-type-checker-aliases orig alias ...)
@@ -671,13 +690,13 @@ minimum, and maximum."
   (define-predicate-inferrer (predicate val true?)
     (restrict! val (if true? type (lognot type)) -inf.0 +inf.0)))
 
-(define-simple-predicate-inferrer bignum? &bignum)
 (define-simple-predicate-inferrer bitvector? &bitvector)
 (define-simple-predicate-inferrer bytevector? &bytevector)
+(define-simple-predicate-inferrer immutable-bytevector? &immutable-bytevector)
+(define-simple-predicate-inferrer mutable-bytevector? &mutable-bytevector)
 (define-simple-predicate-inferrer char? &char)
 (define-simple-predicate-inferrer compnum? &complex)
 (define-simple-predicate-inferrer flonum? &flonum)
-(define-simple-predicate-inferrer fixnum? &fixnum)
 (define-simple-predicate-inferrer fluid? &fluid)
 (define-simple-predicate-inferrer fracnum? &fraction)
 (define-simple-predicate-inferrer immutable-vector? &immutable-vector)
@@ -696,14 +715,21 @@ minimum, and maximum."
 (define-type-inferrer-aliases number? rational? complex?)
 (define-simple-predicate-inferrer heap-number? &heap-number)
 (define-simple-predicate-inferrer real? &real)
-(let ((&maybe-integer (logior &exact-integer &flonum &complex)))
-  (define-simple-predicate-inferrer integer? &maybe-integer))
+(define-predicate-inferrer (integer? val true?)
+  (restrict! val
+             (if true?
+                 ;; An integer may be:
+                 ;; - &exact-integer
+                 ;; - &flonum (e.g. 5.0, 1.0)
+                 ;; - &complex (e.g. 5+0i)
+                 (logior &exact-integer &flonum &complex)
+                 ;; A non-integer can't be &exact-integer
+                 (lognot &exact-integer))
+             -inf.0 +inf.0))
 (define-simple-predicate-inferrer exact-integer? &exact-integer)
 (define-simple-predicate-inferrer exact? &exact-number)
 (let ((&inexact-number (logior &flonum &complex)))
   (define-simple-predicate-inferrer inexact? &inexact-number))
-
-(define-type-inferrer-aliases eq? heap-numbers-equal?)
 
 (define-predicate-inferrer (procedure? val true?)
   ;; Besides proper procedures, structs and smobs can also be applicable
@@ -840,6 +866,7 @@ minimum, and maximum."
 (define (annotation->mutable-type ann)
   (match ann
     ('vector &mutable-vector)
+    ('bytevector &mutable-bytevector)
     (_ (annotation->type ann))))
 
 (define-type-inferrer/param (allocate-words param size result)
@@ -1021,12 +1048,17 @@ minimum, and maximum."
   (define-exact-integer! result (&min/0 u64) (&max/u64 u64)))
 (define-type-aliases u64->scm u64->scm/unlikely)
 
+(define-type-checker (s64->scm s64)
+  #t)
+(define-type-inferrer (s64->scm s64 result)
+  (define-exact-integer! result (&min/s64 s64) (&max/s64 s64)))
+(define-type-aliases s64->scm s64->scm/unlikely)
+
 (define-type-checker (scm->s64 scm)
   (check-type scm &exact-integer &s64-min &s64-max))
 (define-type-inferrer (scm->s64 scm result)
   (restrict! scm &exact-integer &s64-min &s64-max)
   (define! result &s64 (&min/s64 scm) (&max/s64 scm)))
-(define-type-aliases s64->scm s64->scm/unlikely)
 (define-type-inferrer/param (load-s64 param result)
   (define! result &s64 param param))
 
@@ -1254,8 +1286,10 @@ minimum, and maximum."
         (define! result &s64 &s64-min &s64-max))))
 
 (define-simple-type-checker (sub &number &number))
+(define-simple-type-checker (neg &number &number))
 (define-simple-type-checker (sub/immediate &number))
 (define-type-checker (fsub a b) #t)
+(define-type-checker (fneg a) #t)
 (define-type-checker (usub a b) #t)
 (define-type-inferrer (sub a b result)
   (define-binary-result! (&type a) (&type b) result #t
@@ -1270,6 +1304,16 @@ minimum, and maximum."
   (define! result &f64
     (- (&min a) (&max b))
     (- (&max a) (&min b))))
+(define-type-inferrer (neg a result)
+  (define! result (logior (&type a)
+                          (&type (- 0 (&max a)))
+                          (&type (- 0 (&min a))))
+    (- 0 (&max a))
+    (- 0 (&min a))))
+(define-type-inferrer (fneg a result)
+  (define! result &f64
+    (- -0.0 (&max a))
+    (- -0.0 (&min a))))
 (define-type-inferrer (usub a b result)
   ;; Handle wraparound.
   (let ((min (- (&min/0 a) (&max/u64 b))))
@@ -1873,7 +1917,9 @@ where (A0 <= A <= A1) and (B0 <= B <= B1)."
                ((type<=? in &flonum) &flonum)
                ((type<=? in &exact-integer) in)
                ((logtest in &fraction)
-                (logior (logand in (lognot &fraction)) &exact-integer)))))
+                (logior (logand in (lognot &fraction)) &exact-integer))
+               (else
+                in))))
     (define! result out (&min x) (&max x))))
 (define-type-checker (ffloor x) #t)
 (define-type-inferrer (ffloor x result)

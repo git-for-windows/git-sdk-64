@@ -142,10 +142,11 @@ http://savannah.gnu.org/bugs/?group=groff.
 .el     .ll 6i
 .\"---------------------------------------------
 .\"	Configure type size and vertical spacing.  If given on the
-.\"	command line, these have already been converted to basic units.
+.\"	command line, these have already been converted to scaled points
+.\"	or basic units, respectively.
 .if r S \{\
 .	if \n[S]<=0 \{\
-.		@usage ignoring out-of-range S register value: \n[S]z
+.		@usage ignoring out-of-range S register value: \n[S]s
 .		rr S
 .	\}
 .\}
@@ -319,9 +320,7 @@ http://savannah.gnu.org/bugs/?group=groff.
 .ds Apptext \" empty
 .\" spacing before and after static displays (if undefined, Lsp is used)
 .\" .nr Dsp 1v
-.\" more heading level counters
-.as HF " 2 2 2 2 2 2 2
-.as HP " 0 0 0 0 0 0 0
+.\" add more heading level counters
 .nr H8 0 1
 .nr H9 0 1
 .nr H10 0 1
@@ -329,6 +328,9 @@ http://savannah.gnu.org/bugs/?group=groff.
 .nr H12 0 1
 .nr H13 0 1
 .nr H14 0 1
+.\" extend header font selection and type size controls respectively
+.as HF " 2 2 2 2 2 2 2
+.as HP " 0 0 0 0 0 0 0
 .\" add a dot after level one heading number?
 .nr H1dot 1
 .\" put vertical space of \n[Hps2] before headings of level <= Hps
@@ -479,7 +481,7 @@ http://savannah.gnu.org/bugs/?group=groff.
 .ie \\n[Hy] .@enable-hyphenation
 .el         .nh
 'in 0
-'ti 0
+'ti
 .ps \\n[@ps]u
 .vs \\n[@vs]u
 .ref*set-mark-style \" in case the document has changed it
@@ -1160,7 +1162,8 @@ numeric; got '\\$1'
 ..
 .\" ######## module hd #################
 .\" support for usermacro
-.nr hd*h1-page 1	\" last page-number for level 1 header.
+.ds hd@mark-trimmed \" empty
+.nr hd*h1-page 1\" last page-number for level 1 header.
 .nr hd*htype 0
 .ds hd*sect-pg
 .ds hd*mark
@@ -1541,18 +1544,21 @@ numeric; got '\\$1'
 .			ie (\\n[P]=1)&((\\n[N]=1):(\\n[N]=2)) .sp
 .			el \{\
 .				if \\n[D]>=3 \
-.					tm Header "\\*[pg*header]"
+.					tm primary header: \
+"\\*[pg*header]"
 .				tl \\*[pg*header]
 .			\}
 .			af P \\*[hd*format]
 .			ie o \{\
 .				if \\n[D]>=3 \
-.					tm Header "\\*[pg*odd-header]"
+.					tm secondary odd-page header: \
+"\\*[pg*odd-header]"
 .				tl \\*[pg*odd-header]
 .			\}
 .			el \{\
 .				if \\n[D]>=3 \
-.					tm Header "\\*[pg*even-header]"
+.					tm secondary even-page header: \
+"\\*[pg*even-header]"
 .				tl \\*[pg*even-header]
 .			\}
 '			sp 2
@@ -1633,21 +1639,24 @@ numeric; got '\\$1'
 .\}
 .el \{\
 .	ie o \{\
-.		if \\n[D]>=3 .tm Footer "\\*[pg*odd-footer]"
+.		if \\n[D]>=3 .tm secondary odd-page footer: \
+"\\*[pg*odd-footer]"
 .		tl \\*[pg*odd-footer]
 .	\}
 .	el \{\
-.		if \\n[D]>=3 .tm Footer "\\*[pg*even-footer]"
+.		if \\n[D]>=3 .tm secondary even-page footer: \
+"\\*[pg*even-footer]"
 .		tl \\*[pg*even-footer]
 .	\}
 .	ds hd*format \\g[P]
 .	af P 0
 .	ie (\\n[P]=1)&(\\n[N]=1) \{\
-.		if \\n[D]>=3 .tm Footer "\\*[pg*header]" \" that's right
+.		if \\n[D]>=3 .tm substitute primary footer: \
+"\\*[pg*header]" \" that's right
 .		tl \\*[pg*header]
 .	\}
 .	el \{\
-.		if \\n[D]>=3 .tm Footer "\\*[pg*footer]"
+.		if \\n[D]>=3 .tm primary footer: "\\*[pg*footer]"
 .		tl \\*[pg*footer]
 .	\}
 .	af P \\*[hd*format]
@@ -1671,7 +1680,7 @@ numeric; got '\\$1'
 .na
 .nh
 'in 0
-'ti 0
+'ti
 .ie \\n[Pgps] \{\
 .	ps \\n[@ps]u
 .	vs \\n[@vs]u
@@ -2746,22 +2755,18 @@ exceeds depth of nested lists (\\n[li*lvl])
 .de VL
 \\*[debug@dump-args]\\
 .if \\n[.$]>3 .@warning \\$0: ignoring excess arguments
-.ie \\n[.$]<1 .nr li*text-indent \\n[Pi]
-.el           .nr li*text-indent \\$1
-.ie \\n[.$]<3 .LB 0\\n[li*text-indent] 0\\$2 0 0
-.el           .LB 0\\n[li*text-indent] 0\\$2 0 0 \& 0 1
-.rr li*text-indent
+.ie \\n[.$]=1     .LB \\n[Pi] 0\\$2 0 0
+.el .if \\n[.$]<3 .LB 0\\$1   0\\$2 0 0
+.el               .LB 0\\$1   0\\$2 0 0 \& 0 1
 ..
 .\" `BVL` always breaks after the tag, so the mark cannot overset.
 .\" TODO: Refactor like `ML` to call `LB` in only one place.
 .de BVL
 \\*[debug@dump-args]\\
 .if \\n[.$]>3 .@warning \\$0: ignoring excess arguments
-.ie \\n[.$]<1 .nr li*text-indent \\n[Pi]
-.el           .nr li*text-indent \\$1
-.ie \\n[.$]<3 .LB 0\\n[li*text-indent] 0\\$2 0 -1
-.el           .LB 0\\n[li*text-indent] 0\\$2 0 -1 \& 0 1
-.rr li*text-indent
+.ie \\n[.$]=1     .LB \\n[Pi] 0\\$2 0 -1
+.el .if \\n[.$]<3 .LB 0\\$1   0\\$2 0 -1
+.el               .LB 0\\$1   0\\$2 0 -1 \& 0 1
 ..
 .\" List types `BL` and `DL` use bullets and em dashes, respectively, as
 .\" the item marks, and use register `Pi` to determine text indentation.
@@ -3139,7 +3144,6 @@ exceeds depth of nested lists (\\n[li*lvl])
 .SP \\n[Lsp]u
 .misc@ev-keep lix
 .@reset
-.br
 .ie (\w@\\$1\\$2@)>(\\n[.l]-\\n[.i]) \{\
 .	in +\w@\\$1@u
 .	ti 0
@@ -3746,7 +3750,7 @@ argument: '\\$2'
 .\" qrf*validate-identifier candidate
 .de qrf*validate-identifier
 .if !\\n[.$]=1 .@abort expected an argument, got \\n[.$]
-.if '\\*[qrf*caller]'' .@abort qrf*caller string not initialized
+.if '\\*[qrf*file]'' .@abort qrf*file string not initialized
 .if !\A'\\$1' \{
 .	ds qref*msg \\*[qrf*caller]: '\\$1' is not a valid string\"
 .	as qref*msg " identifier\"
@@ -4247,10 +4251,8 @@ undefined
 .@reset
 'nf
 .debug@di let@ia-div
-.eo
 ..
 .de IE
-.ec
 \\*[debug@dump-args]\\
 .debug@di
 .ev
@@ -4267,7 +4269,6 @@ undefined
 'nf
 .debug@di let@wa-div
 .it \\n[Letwam] let@wa-drain
-.eo
 ..
 .\"------
 .de let@wa-drain
@@ -4277,7 +4278,6 @@ undefined
 ..
 .\"------
 .de WE
-.ec
 \\*[debug@dump-args]\\
 .it
 .debug@di

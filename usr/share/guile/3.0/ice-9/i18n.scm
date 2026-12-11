@@ -282,10 +282,10 @@ arbitrary limit."
                     digit-count
                     #\0))
       (let loop ((decimals 0))
-        (let ((number' (* number (expt 10 decimals))))
-          (if (or (= number' (floor number'))
+        (let ((number* (* number (expt 10 decimals))))
+          (if (or (= number* (floor number*))
                   (>= decimals max-decimals))
-              (let* ((fraction (- number'
+              (let* ((fraction (- number*
                                   (* (floor number)
                                      (expt 10 decimals))))
                      (str      (integer->string

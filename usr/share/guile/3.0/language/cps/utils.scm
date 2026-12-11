@@ -387,7 +387,7 @@ by a label, respectively."
     ((scm->f64
       load-f64 s64->f64
       f32-ref f64-ref
-      fadd fsub fmul fdiv fsqrt fabs
+      fadd fsub fneg fmul fdiv fsqrt fabs
       fadd/immediate fmul/immediate
       ffloor fceiling
       fsin fcos ftan fasin facos fatan fatan2)

@@ -283,7 +283,7 @@
         ((not req)
          (not (has-req? #'req)))
         ((library lib-name)
-         (->bool (resolve-interface (syntax->datum #'lib-name))))
+         (->bool (resolve-r6rs-interface (syntax->datum #'lib-name))))
         (id
          (identifier? #'id)
          (memq (syntax->datum #'id) (features)))))

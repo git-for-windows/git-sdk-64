@@ -85,34 +85,41 @@
         ...
         c)))
 
-  (let ((commands (make-module)))
+  (let* ((commands (make-module))
+         (inspect-wrap
+           (lambda (cmd) (lambda (x) (cmd x) (newline))))
+         (inspect-print pretty-print)
+         (inspect-write (inspect-wrap write))
+         (inspect-display (inspect-wrap display))
+         (inspect-disasm disassemble-program))
+
     (define (prompt)
       (format #f "~20@y inspect> " x))
-      
+
     (define-command ((commands quit q continue cont c))
       "Quit the inspector."
       (throw 'quit))
-      
+
     (define-command ((commands print p))
       "Print the current object using `pretty-print'."
-      (pretty-print x))
-      
+      (inspect-print x))
+
     (define-command ((commands write w))
       "Print the current object using `write'."
-      (write x))
-      
+      (inspect-write x))
+
     (define-command ((commands display d))
       "Print the current object using `display'."
-      (display x))
-      
+      (inspect-display x))
+
     (define-command ((commands disassemble x))
       "Disassemble the current object, which should be a procedure."
       (catch #t
         (lambda ()
-          (disassemble-program x))
+          (inspect-disasm x))
         (lambda args
           (format #t "Error disassembling object: ~a\n" args))))
-    
+
     (define-command ((commands help h ?) #:optional cmd)
       "Show this help message."
       (let ((rhash (reverse-hashq (module-obarray commands))))

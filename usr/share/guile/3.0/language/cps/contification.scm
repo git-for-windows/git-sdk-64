@@ -496,12 +496,12 @@ function set."
        ;; to be a $kargs with an additional closure arg if needed.
        (match (intmap-ref cps entry)
          (($ $kargs names vars term)
-          (let* ((vars' (map (lambda (_) (fresh-var)) vars))
+          (let* ((vars* (map (lambda (_) (fresh-var)) vars))
                  (names+ (if self (cons 'closure names) names))
-                 (vars+ (if self (cons self vars') vars')))
+                 (vars+ (if self (cons self vars*) vars*)))
             (with-cps cps
               (setk kfun ($kargs names+ vars+
-                           ($continue entry src ($values vars')))))))))
+                           ($continue entry src ($values vars*)))))))))
       (($ $kargs names vars)
        ;; Callee $kfun already replaced with $kargs of the right
        ;; arity.

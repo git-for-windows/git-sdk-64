@@ -9,19 +9,12 @@
 
 #include <_mingw.h>
 
+_CRT_BEGIN_C_HEADER
+
 #ifndef __WIDL__
+/* Obsolete because of buggy behaviour */
 #undef _CRT_PACKING
 #define _CRT_PACKING 8
-#pragma pack(push,_CRT_PACKING)
-#endif
-
-#ifdef __ERRCODE_DEFINED_MS
-/* #define __ERRCODE_DEFINED_MS */
-typedef int errcode;
-#endif
-
-#ifndef _CRTNOALIAS
-#define _CRTNOALIAS
 #endif
 
 #ifndef _CRTRESTRICT
@@ -139,17 +132,67 @@ typedef __time64_t time_t;
 #endif
 #endif /* _TIME_T_DEFINED */
 
+#ifndef __CYGWIN__ /* Cygwin defines mbstate_t themselves */
+#if defined(_UCRT) || defined(__LARGE_MBSTATE_T)
+  typedef struct _Mbstatet {
+    unsigned long _Wchar;
+    unsigned short _Byte, _State;
+  } _Mbstatet;
+  typedef _Mbstatet mbstate_t;
+#else
+  typedef int mbstate_t;
+#endif
+#endif
+
 #ifndef _CRT_SECURE_CPP_NOTHROW
 #define _CRT_SECURE_CPP_NOTHROW throw()
 #endif
 
-#ifndef __CRTDECL
-#if !defined(__cplusplus) && defined(__GNUC__)
-#define __CRTDECL __cdecl __attribute__ ((__unused__))
+#ifndef _CONST_RETURN
+#ifdef __cplusplus
+#define _CONST_RETURN const
+#define _CRT_CONST_CORRECT_OVERLOADS
 #else
-#define __CRTDECL __cdecl
+#define _CONST_RETURN
 #endif
 #endif
+
+#define _WConst_return _CONST_RETURN
+
+#ifndef _STATIC_ASSERT
+#if (defined(__cpp_static_assert) && __cpp_static_assert >= 201411L) || (defined(__STDC_VERSION__) && __STDC_VERSION__ >= 202311L)
+#define _STATIC_ASSERT(expr) static_assert(expr)
+#elif defined(__cpp_static_assert)
+#define _STATIC_ASSERT(expr) static_assert(expr, #expr)
+#elif defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+#define _STATIC_ASSERT(expr) _Static_assert(expr, #expr)
+#elif defined(_MSC_VER)
+#define _STATIC_ASSERT(expr) typedef char __static_assert_t[(expr)]
+#else
+#define _STATIC_ASSERT(expr) extern void __static_assert_t(int [(expr)?1:-1])
+#endif
+#endif
+
+#ifndef NULL
+#ifdef __cplusplus
+#ifndef _WIN64
+#define NULL 0
+#else
+#define NULL 0LL
+#endif  /* W64 */
+#else
+#define NULL ((void *)0)
+#endif
+#endif
+
+#if defined(__LIBMSVCRT__)
+/* When building mingw-w64, this should be blank.  */
+#define _SECIMP
+#else
+#ifndef _SECIMP
+#define _SECIMP __declspec(dllimport)
+#endif /* _SECIMP */
+#endif /* defined(__LIBMSVCRT__) */
 
 #ifdef _DEBUG
 _CRTIMP void __cdecl _invalid_parameter(const wchar_t *expression, const wchar_t *function_name, const wchar_t *file_name, unsigned int line_number, __UINTPTR_TYPE__ reserved);
@@ -434,6 +477,8 @@ _CRTIMP __MINGW_ATTRIB_NORETURN void __cdecl _invoke_watson(const wchar_t *expre
 
 #endif
 
+#ifndef _UCRT
+
 struct threadlocaleinfostruct;
 struct threadmbcinfostruct;
 typedef struct threadlocaleinfostruct *pthreadlocinfo;
@@ -454,40 +499,22 @@ typedef struct tagLC_ID {
 } LC_ID,*LPLC_ID;
 #endif /* _TAGLC_ID_DEFINED */
 
-#ifndef _THREADLOCALEINFO
-#define _THREADLOCALEINFO
-typedef struct threadlocaleinfostruct {
-#ifdef _UCRT
-  const unsigned short *_locale_pctype;
+#else /* _UCRT */
+
+typedef struct __crt_locale_data_public {
+  unsigned short const* _locale_pctype;
   int _locale_mb_cur_max;
   unsigned int _locale_lc_codepage;
-#else
-  int refcount;
-  unsigned int lc_codepage;
-  unsigned int lc_collate_cp;
-  unsigned long lc_handle[6];
-  LC_ID lc_id[6];
-  struct {
-    char *locale;
-    wchar_t *wlocale;
-    int *refcount;
-    int *wrefcount;
-  } lc_category[6];
-  int lc_clike;
-  int mb_cur_max;
-  int *lconv_intl_refcount;
-  int *lconv_num_refcount;
-  int *lconv_mon_refcount;
-  struct lconv *lconv;
-  int *ctype1_refcount;
-  unsigned short *ctype1;
-  const unsigned short *pctype;
-  const unsigned char *pclmap;
-  const unsigned char *pcumap;
-  struct __lc_time_data *lc_time_curr;
+} __crt_locale_data_public;
+
+typedef struct __crt_locale_pointers {
+  struct __crt_locale_data*    locinfo;
+  struct __crt_multibyte_data* mbcinfo;
+} __crt_locale_pointers;
+
+typedef __crt_locale_pointers* _locale_t;
+
 #endif
-} threadlocinfo;
-#endif /* _THREADLOCALEINFO */
 
 #ifndef __crt_typefix
 #define __crt_typefix(ctype)
@@ -504,8 +531,6 @@ typedef struct threadlocaleinfostruct {
 #endif /* !WINAPI_FAMILY */
 #endif /* _CRT_USE_WINAPI_FAMILY_DESKTOP_APP */
 
-#ifndef __WIDL__
-#pragma pack(pop)
-#endif
+_CRT_END_C_HEADER
 
 #endif /* _INC_CORECRT */

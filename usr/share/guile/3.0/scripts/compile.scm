@@ -1,6 +1,6 @@
-;;; Compile --- Command-line Guile Scheme compiler  -*- coding: iso-8859-1 -*-
+;;; Compile --- Command-line Guile Scheme compiler
 
-;; Copyright 2005,2008-2011,2013-2015,2017-2020,2024 Free Software Foundation, Inc.
+;; Copyright 2005,2008-2011,2013-2015,2017-2020,2024,2026 Free Software Foundation, Inc.
 ;;
 ;; This program is free software; you can redistribute it and/or
 ;; modify it under the terms of the GNU Lesser General Public License
@@ -17,7 +17,7 @@
 ;; not, write to the Free Software Foundation, Inc., 51 Franklin
 ;; Street, Fifth Floor, Boston, MA 02110-1301 USA
 
-;;; Author: Ludovic Courtès <ludo@gnu.org>
+;;; Author: Ludovic CourtÃ¨s <ludo@gnu.org>
 ;;; Author: Andy Wingo <wingo@pobox.com>
 
 ;;; Commentary:
@@ -39,6 +39,7 @@
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-13)
   #:use-module (srfi srfi-37)
+  #:use-module (ice-9 exceptions)
   #:use-module (ice-9 format)
   #:use-module (ice-9 match)
   #:export (compile))
@@ -59,7 +60,11 @@
                 (lambda (opt name arg result)
                   (show-version)
                   (exit 0)))
-
+        (option '(#\C "load-compiled-path") #t #f
+		(lambda (opt name arg result)
+		  (let ((cload-path (assoc-ref result 'cload-path)))
+		    (alist-cons 'cload-path (cons arg cload-path)
+				result))))
 	(option '(#\L "load-path") #t #f
 		(lambda (opt name arg result)
 		  (let ((load-path (assoc-ref result 'load-path)))
@@ -83,6 +88,13 @@
 
         (option '(#\W "warn") #t #f
                 (lambda (opt name arg result)
+
+                  (define (add-warning warning result)
+                    (let ((warnings (assoc-ref result 'warnings)))
+                      (alist-cons 'warnings
+                                  (cons warning warnings)
+                                  (alist-delete 'warnings result))))
+
                   (match arg
                     ("help"
                      (show-warning-help)
@@ -94,10 +106,44 @@
                        (alist-cons 'warning-level n
                                    (alist-delete 'warning-level result))))
                     (_
-                     (let ((warnings (assoc-ref result 'warnings)))
-                       (alist-cons 'warnings
-                                   (cons (string->symbol arg) warnings)
-                                   (alist-delete 'warnings result)))))))
+                     (cond
+                      ((and (eqv? name #\W) (string=? "fatal-errors" arg))
+                       (alist-cons 'fatal-errors
+                                   1
+                                   result))
+                      ((and (eqv? name #\W) (string-prefix? "fatal-errors=" arg))
+                       (let* ((value (substring arg (string-length "fatal-errors=")))
+                              (n (string->number value)))
+                         (if (and (number? n) (positive? n))
+                             (alist-cons 'fatal-errors
+                                         n
+                                         result)
+                             (raise-exception
+                              (make-exception
+                               (make-external-error)
+                               (make-exception-with-origin (program-arguments))
+                               (make-exception-with-irritants
+                                `(#:arg ,(format #f "-W~A" arg)
+                                  #:value ,value))
+                               (make-exception-with-message
+                                "ARG is expecting to receive a positive number but got VALUE."))))))
+                      ((and (eqv? name #\W) (string-prefix? "no-error=" arg))
+                       (let ((werror (string->symbol (substring arg (string-length "no-error="))))
+                             (werrors (assoc-ref result 'werrors)))
+                         (alist-cons 'werrors
+                                     (acons werror #f werrors)
+                                     result)))
+                      ((and (eqv? name #\W) (string-prefix? "error=" arg))
+                       (let ((werror (string->symbol (substring arg (string-length "error="))))
+                             (werrors (assoc-ref result 'werrors)))
+                         (alist-cons 'werrors
+                                     (acons werror #t werrors)
+                                     (add-warning werror result))))
+                      ((and (eqv? name #\W) (string=? "error" arg))
+                       (alist-cons 'werrors* #t
+                                   (alist-cons 'werrors '() result)))
+                      (else
+                       (add-warning (string->symbol arg) result)))))))
 
 	(option '(#\O "optimize") #t #f
 		(lambda (opt name arg result)
@@ -137,7 +183,15 @@
                 (lambda (opt name arg result)
                   (if (assoc-ref result 'target)
                       (fail "`--target' option cannot be specified more than once")
-                      (alist-cons 'target arg result))))))
+                      (alist-cons 'target arg result))))
+        (option '("diagnostic-flags") #f #t
+                (lambda (opt name arg result)
+                  (alist-cons
+                   'diagnostic-flags
+                   (or
+                    (and arg (map string->symbol (string-split arg #\,)))
+                    '())
+                   result)))))
 
 (define (parse-args args)
   "Parse argument list @var{args} and return an alist with all the relevant
@@ -154,13 +208,18 @@ options."
 	     ;; default option values
              `((input-files)
 	       (load-path)
+               (cload-path)
                (warning-level . ,(default-warning-level))
                (optimization-level . ,(default-optimization-level))
-               (warnings unsupported-warning))))
+               (warnings unsupported-warning)
+               (werrors . ())
+               (werrors* . #f)
+               (fatal-errors . 0)
+               (diagnostic-flags . ,(default-diagnostic-flags)))))
 
 (define (show-version)
   (format #t "compile (GNU Guile) ~A~%" (version))
-  (format #t "Copyright (C) 2024 Free Software Foundation, Inc.
+  (format #t "Copyright (C) 2026 Free Software Foundation, Inc.
 License LGPLv3+: GNU LGPL version 3 or later <http://gnu.org/licenses/lgpl.html>.
 This is free software: you are free to change and redistribute it.
 There is NO WARRANTY, to the extent permitted by law.~%"))
@@ -214,30 +273,53 @@ There is NO WARRANTY, to the extent permitted by law.~%"))
          (target          (or (assoc-ref options 'target) %host-type))
 	 (input-files     (assoc-ref options 'input-files))
 	 (output-file     (assoc-ref options 'output-file))
-	 (load-path       (assoc-ref options 'load-path)))
+	 (load-path       (assoc-ref options 'load-path))
+         (cload-path      (assoc-ref options 'cload-path))
+         (werrors          (assoc-ref options 'werrors))
+         (werrors*         (assoc-ref options 'werrors*))
+         (fatal-errors     (assoc-ref options 'fatal-errors))
+         (diagnostic-flags (assoc-ref options 'diagnostic-flags)))
     (when (or help? (null? input-files))
       (format #t "Usage: compile [OPTION] FILE...
 Compile each Guile source file FILE into a Guile object.
 
-  -h, --help           print this help message
+  -h, --help                   print this help message
 
-  -L, --load-path=DIR  add DIR to the front of the module load path
-  -o, --output=OFILE   write output to OFILE
-  -x EXTENSION         add EXTENSION to the set of source file extensions
+  -L, --load-path=DIR          add DIR to the front of the module load path
+  -C, --load-compiled-path=DIR add DIR to the front of the module compiled
+                               load path
+  -o, --output=OFILE           write output to OFILE
+  -x EXTENSION                 add EXTENSION to the set of source file
+                               extensions
 
-  -W, --warn=WARNING   emit warnings of type WARNING; use `--warn=help'
-                       for a list of available warnings
-  -O, --optimize=OPT   specify optimization passes to run; use `-Ohelp'
-                       for a list of available optimizations
+  -W, --warn=WARNING           emit warnings of type WARNING; use `--warn=help'
+                               for a list of available warnings
+  -Werror[=WARNING]            promote WARNING into an error; if WARNING is
+                               omitted, promote all enabled warnings to errors;
+                               implies `-WWARNING'
+  -Wno-error=WARNING           do not promote WARNING into error; does nothing if
+                               WARNING is not enabled
+  -Wfatal-errors[=N]           stop compiling as soon as N errors were
+                               encountered; if omitted, stop after the first
+                               error
+  -O, --optimize=OPT           specify optimization passes to run; use `-Ohelp'
+                               for a list of available optimizations
 
-  --r6rs, --r7rs       compile in an environment whose default bindings,
-                       reader options, and load paths are adapted for
-                       specific Scheme standards; see \"R6RS Support\"
-                       and \"R7RS Support\" in the manual, for full details
+  --r6rs, --r7rs               compile in an environment whose default
+                               bindings,reader options, and load paths are
+                               adapted for specific Scheme standards; see
+                               \"R6RS Support\" and \"R7RS Support\" in the
+                               manual, for full details
 
-  -f, --from=LANG      specify a source language other than `scheme'
-  -t, --to=LANG        specify a target language other than `bytecode'
-  -T, --target=TRIPLET produce bytecode for host TRIPLET
+  --diagnostic-flags[=FLAGS]   set the FLAGS for diagnostic messages; usage
+                               example `--diagnostic-flags=colors,note'; if
+                               FLAGS is omitted, then disable all diagnostic
+                               features; flags are: colors, hyperlink, note,
+                               pretty-source
+
+  -f, --from=LANG              specify a source language other than `scheme'
+  -t, --to=LANG                specify a target language other than `bytecode'
+  -T, --target=TRIPLET         produce bytecode for host TRIPLET
 
 Note that auto-compilation will be turned off.
 
@@ -258,6 +340,7 @@ Report bugs to <~A>.~%"
     (compute-compiler from to optimization-level warning-level compile-opts)
 
     (set! %load-path (append load-path %load-path))
+    (set! %load-compiled-path (append cload-path %load-compiled-path))
     (set! %load-should-auto-compile #f)
 
     (when (and output-file
@@ -273,19 +356,55 @@ Report bugs to <~A>.~%"
       (lambda args
         (fail "interrupted by the user")))
 
+    (define error-encountered 0)
+
+    (define (warning-context next type location . args)
+
+      (define (promote-to-error?)
+        (match (assoc type werrors)
+          ((type . bool)
+           bool)
+          (#f werrors*)))
+
+      (define (fatal-error?)
+        (and (not (zero? fatal-errors))
+             (>= error-encountered fatal-errors)))
+
+      (parameterize ((promote-current-warning-to-error? (promote-to-error?)))
+        (when (promote-to-error?)
+          (set! error-encountered (1+ error-encountered)))
+        (let ((value (apply next type location args)))
+          (when (fatal-error?)
+            (format (current-error-port)
+                    "Compilation terminated due to `-Wfatal-errors=~A'\n"
+                    fatal-errors)
+            (primitive-exit EXIT_FAILURE))
+          value)))
+
+    (define current-warning-prefix
+      (fluid->parameter *current-warning-prefix*))
+
     (for-each (lambda (file)
                 (format #t "wrote `~A'\n"
-                        (with-fluids ((*current-warning-prefix* ""))
-                          (with-target target
-                            (lambda ()
-                              (compile-file
-                               file
-                               #:output-file output-file
-                               #:from from
-                               #:to to
-                               #:warning-level warning-level
-                               #:optimization-level optimization-level
-                               #:opts compile-opts))))))
-              input-files)))
+                        (parameterize ((current-warning-prefix "")
+                                       (current-warning-context warning-context))
+                            (with-target target
+                              (lambda ()
+                                (compile-file
+                                 file
+                                 #:output-file output-file
+                                 #:from from
+                                 #:to to
+                                 #:warning-level warning-level
+                                 #:optimization-level optimization-level
+                                 #:opts
+                                 (cons*
+                                  #:diagnostic-flags diagnostic-flags
+                                  compile-opts)))))))
+              input-files)
+
+    (if (zero? error-encountered)
+        (primitive-exit EXIT_SUCCESS)
+        (primitive-exit EXIT_FAILURE))))
 
 (define main compile)

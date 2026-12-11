@@ -74,9 +74,10 @@
 
 	  fxrotate-bit-field
 	  fxreverse-bit-field)
-  (import (only (guile) ash
-		        cons*
-			define-inlinable
+  (import (only (guile)
+			ash
+			cons*
+			exact-integer?
 			inexact->exact
 			logand
 			logbit?
@@ -84,9 +85,8 @@
 			logior
 			lognot
 			logxor
-			most-positive-fixnum 
-			most-negative-fixnum
-			object-address)
+			most-positive-fixnum
+			most-negative-fixnum)
 	  (ice-9 optargs)
 	  (rnrs base (6))
 	  (rnrs control (6))
@@ -105,32 +105,38 @@
   (define (greatest-fixnum) most-positive-fixnum)
   (define (least-fixnum) most-negative-fixnum)
 
-  (define (fixnum? obj)
-    (not (= 0 (logand 2 (object-address obj)))))
-
-  (define-inlinable (inline-fixnum? obj)
-    (not (= 0 (logand 2 (object-address obj)))))
+  (define (fixnum? x)
+    (and (exact-integer? x)
+         (<= most-negative-fixnum x most-positive-fixnum)))
 
   (define-syntax assert-fixnum
     (syntax-rules ()
       ((_ arg ...)
-       (or (and (inline-fixnum? arg) ...)
+       (or (and (fixnum? arg) ...)
 	   (raise (make-assertion-violation))))))
 
   (define (assert-fixnums args)
-    (or (for-all inline-fixnum? args) (raise (make-assertion-violation))))
+    (or (for-all fixnum? args) (raise (make-assertion-violation))))
 
   (define-syntax define-fxop*
     (syntax-rules ()
       ((_ name op)
        (define name
-	(case-lambda
-	  ((x y)
-	   (assert-fixnum x y)
-	   (op x y))
-	  (args
-	   (assert-fixnums args)
-           (apply op args)))))))
+         (case-lambda
+           (()
+            (op))
+           ((x)
+            (assert-fixnum x)
+            (op x))
+           ((x y)
+            (assert-fixnum x y)
+            (op x y))
+           ((x y z)
+            (assert-fixnum x y z)
+            (op (op x y) z))
+           (args
+            (assert-fixnums args)
+            (apply op args)))))))
 
   ;; All these predicates don't check their arguments for fixnum-ness,
   ;; as this doesn't seem to be strictly required by R6RS.
@@ -151,30 +157,33 @@
   (define-fxop* fxmin min)
 
   (define (fx+ fx1 fx2)
-    (assert-fixnum fx1 fx2) 
-    (let ((r (+ fx1 fx2))) 
-      (or (inline-fixnum? r)
+    (assert-fixnum fx1 fx2)
+    (let ((r (+ fx1 fx2)))
+      (or (fixnum? r)
           (raise (make-implementation-restriction-violation)))
       r))
 
   (define (fx* fx1 fx2)
-    (assert-fixnum fx1 fx2) 
-    (let ((r (* fx1 fx2))) 
-      (or (inline-fixnum? r)
+    (assert-fixnum fx1 fx2)
+    (let ((r (* fx1 fx2)))
+      (or (fixnum? r)
           (raise (make-implementation-restriction-violation)))
       r))
 
-  (define* (fx- fx1 #:optional fx2)
-    (assert-fixnum fx1)
-    (if fx2 
-	(begin 
-	  (assert-fixnum fx2) 
-	  (let ((r (- fx1 fx2))) 
-	    (or (inline-fixnum? r) (raise (make-assertion-violation)))
-	    r))
-	(let ((r (- fx1))) 
-	  (or (inline-fixnum? r) (raise (make-assertion-violation)))
-	  r)))
+  (define fx-
+    (case-lambda
+      ((fx1)
+       (assert-fixnum fx1)
+       (let ((r (- fx1)))
+         (or (fixnum? r)
+             (raise (make-implementation-restriction-violation)))
+         r))
+      ((fx1 fx2)
+       (assert-fixnum fx1 fx2)
+       (let ((r (- fx1 fx2)))
+         (or (fixnum? r)
+             (raise (make-implementation-restriction-violation)))
+         r))))
 
   (define (fxdiv fx1 fx2)
     (assert-fixnum fx1 fx2)
