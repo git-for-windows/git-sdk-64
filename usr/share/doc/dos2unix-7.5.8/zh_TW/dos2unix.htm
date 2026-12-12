@@ -1,0 +1,838 @@
+<?xml version="1.0" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>dos2unix 7.5.8 - DOS/MAC to UNIX and vice versa text file format converter</title>
+<meta http-equiv="content-type" content="text/html; charset=utf-8" />
+<link rev="made" href="mailto:ASSI@walter.nonet" />
+</head>
+
+<body>
+
+
+
+<ul id="index">
+  <li><a href="#pod">&#x540D;&#x7A31;</a></li>
+  <li><a href="#pod1">&#x8A9E;&#x6CD5;</a></li>
+  <li><a href="#pod2">&#x8AAA;&#x660E;</a></li>
+  <li><a href="#pod3">&#x9078;&#x9805;</a></li>
+  <li><a href="#Mac">Mac &#x6A21;&#x5F0F;</a></li>
+  <li><a href="#pod5">&#x8F49;&#x63DB;&#x6A21;&#x5F0F;</a></li>
+  <li><a href="#Unicode">Unicode</a>
+    <ul>
+      <li><a href="#pod6">&#x7DE8;&#x78BC;</a></li>
+      <li><a href="#pod7">&#x8F49;&#x63DB;</a></li>
+      <li><a href="#pod8">&#x4F4D;&#x5143;&#x7D44;&#x9806;&#x5E8F;&#x6A19;&#x8A18;</a></li>
+      <li><a href="#Windows-Unicode">Windows &#x4E0A;&#x7684; Unicode &#x6A94;&#x6848;&#x540D;&#x7A31;</a></li>
+      <li><a href="#Unicode1">Unicode &#x7BC4;&#x4F8B;</a></li>
+    </ul>
+  </li>
+  <li><a href="#GB18030">GB18030</a></li>
+  <li><a href="#pod9">&#x7BC4;&#x4F8B;</a></li>
+  <li><a href="#pod10">&#x905E;&#x8FF4;&#x8F49;&#x63DB;</a></li>
+  <li><a href="#pod11">&#x5728;&#x5730;&#x5316;</a></li>
+  <li><a href="#pod12">&#x56DE;&#x50B3;&#x503C;</a></li>
+  <li><a href="#pod13">&#x6A19;&#x6E96;</a></li>
+  <li><a href="#pod14">&#x4F5C;&#x8005;</a></li>
+  <li><a href="#pod15">&#x53C3;&#x898B;</a></li>
+</ul>
+
+<h1 id="pod">&#x540D;&#x7A31;</h1>
+
+<p>dos2unix - DOS/Mac &#x8207; Unix &#x6587;&#x5B57;&#x6A94;&#x683C;&#x5F0F;&#x8F49;&#x63DB;&#x5668;&#xFF08;&#x96D9;&#x5411;&#xFF09;</p>
+
+<h1 id="pod1">&#x8A9E;&#x6CD5;</h1>
+
+<pre><code>dos2unix [options] [FILE ...] [-n INFILE OUTFILE ...]
+unix2dos [options] [FILE ...] [-n INFILE OUTFILE ...]</code></pre>
+
+<h1 id="pod2">&#x8AAA;&#x660E;</h1>
+
+<p>dos2unix &#x5957;&#x4EF6;&#x5305;&#x542B; <code>dos2unix</code> &#x8207; <code>unix2dos</code> &#x5169;&#x652F;&#x5DE5;&#x5177;&#x7A0B;&#x5F0F;&#xFF0C;&#x53EF;&#x5C07; DOS &#x6216; Mac &#x683C;&#x5F0F;&#x7684;&#x7D14;&#x6587;&#x5B57;&#x6A94;&#x8F49;&#x63DB;&#x70BA; Unix &#x683C;&#x5F0F;&#xFF0C;&#x53CD;&#x4E4B;&#x4EA6;&#x7136;&#x3002;</p>
+
+<p>&#x5728; DOS/Windows &#x6587;&#x5B57;&#x6A94;&#x4E2D;&#xFF0C;&#x63DB;&#x884C;&#xFF08;&#x53C8;&#x7A31; newline&#xFF09;&#x7531;&#x5169;&#x500B;&#x5B57;&#x5143;&#x7D44;&#x6210;&#xFF1A;&#x4E00;&#x500B;&#x6B78;&#x4F4D;&#x5B57;&#x5143; (CR) &#x5F8C;&#x63A5;&#x4E00;&#x500B;&#x63DB;&#x884C;&#x5B57;&#x5143; (LF)&#x3002;&#x5728; Unix &#x6587;&#x5B57;&#x6A94;&#x4E2D;&#xFF0C;&#x63DB;&#x884C;&#x662F;&#x55AE;&#x4E00;&#x5B57;&#x5143;&#xFF1A;&#x63DB;&#x884C;&#x5B57;&#x5143; (LF)&#x3002;&#x5728; Mac OS X &#x4E4B;&#x524D;&#x7684; Mac &#x6587;&#x5B57;&#x6A94;&#x4E2D;&#xFF0C;&#x63DB;&#x884C;&#x662F;&#x55AE;&#x4E00;&#x7684;&#x6B78;&#x4F4D;&#x5B57;&#x5143; (CR)&#x3002;&#x73FE;&#x4ECA;&#x7684; Mac OS &#x4F7F;&#x7528; Unix &#x98A8;&#x683C;&#x7684;&#x63DB;&#x884C; (LF)&#x3002;</p>
+
+<p>&#x9664;&#x4E86;&#x63DB;&#x884C;&#x4E4B;&#x5916;&#xFF0C;dos2unix &#x4E5F;&#x53EF;&#x4EE5;&#x8F49;&#x63DB;&#x6A94;&#x6848;&#x7684;&#x7DE8;&#x78BC;&#x3002;&#x5C11;&#x6578; DOS &#x78BC;&#x9801;&#x53EF;&#x4EE5;&#x8F49;&#x63DB;&#x70BA; Unix Latin-1&#x3002;Windows &#x7684; Unicode (UTF-16) &#x6A94;&#x53EF;&#x4EE5;&#x8F49;&#x63DB;&#x70BA; Unix &#x7684; Unicode (UTF-8) &#x6A94;&#x3002;</p>
+
+<p>&#x4E8C;&#x9032;&#x4F4D;&#x6A94;&#x6703;&#x81EA;&#x52D5;&#x7565;&#x904E;&#xFF0C;&#x9664;&#x975E;&#x5F37;&#x5236;&#x8F49;&#x63DB;&#x3002;</p>
+
+<p>&#x975E;&#x5E38;&#x898F;&#x6A94;&#x6848;&#xFF08;&#x4F8B;&#x5982;&#x76EE;&#x9304;&#x8207; FIFO&#xFF09;&#x6703;&#x81EA;&#x52D5;&#x7565;&#x904E;&#x3002;</p>
+
+<p>&#x4F9D;&#x9810;&#x8A2D;&#xFF0C;&#x7B26;&#x865F;&#x9023;&#x7D50;&#x53CA;&#x5176;&#x76EE;&#x6A19;&#x6703;&#x4FDD;&#x6301;&#x4E0D;&#x8B8A;&#x3002;&#x4E5F;&#x53EF;&#x4EE5;&#x9078;&#x64C7;&#x4EE5;&#x8F49;&#x63DB;&#x5F8C;&#x7684;&#x6A94;&#x6848;&#x53D6;&#x4EE3;&#x7B26;&#x865F;&#x9023;&#x7D50;&#xFF0C;&#x6216;&#x5C07;&#x8F38;&#x51FA;&#x5BEB;&#x5165;&#x7B26;&#x865F;&#x9023;&#x7D50;&#x7684;&#x76EE;&#x6A19;&#x3002;&#x5728; Windows &#x4E0A;&#x4E0D;&#x652F;&#x63F4;&#x5BEB;&#x5165;&#x7B26;&#x865F;&#x9023;&#x7D50;&#x7684;&#x76EE;&#x6A19;&#x3002;</p>
+
+<p>dos2unix &#x662F;&#x4EE5; SunOS/Solaris &#x4E0B;&#x7684; dos2unix &#x70BA;&#x85CD;&#x672C;&#x3002;&#x8207;&#x539F;&#x59CB;&#x7684; SunOS/Solaris &#x7248;&#x672C;&#x6709;&#x4E00;&#x500B;&#x91CD;&#x8981;&#x5DEE;&#x7570;&#xFF1A;&#x6B64;&#x7248;&#x672C;&#x9810;&#x8A2D;&#x9032;&#x884C;&#x5C31;&#x5730;&#x8F49;&#x63DB;&#xFF08;&#x820A;&#x6A94;&#x6A21;&#x5F0F;&#xFF09;&#xFF0C;&#x800C;&#x539F;&#x59CB;&#x7684; SunOS/Solaris &#x7248;&#x672C;&#x53EA;&#x652F;&#x63F4;&#x6210;&#x5C0D;&#x8F49;&#x63DB;&#xFF08;&#x65B0;&#x6A94;&#x6A21;&#x5F0F;&#xFF09;&#x3002;&#x53E6;&#x8ACB;&#x53C3;&#x898B; <code>-o</code> &#x8207; <code>-n</code> &#x9078;&#x9805;&#x3002;&#x53E6;&#x4E00;&#x500B;&#x5DEE;&#x7570;&#x662F; SunOS/Solaris &#x7248;&#x672C;&#x9810;&#x8A2D;&#x4F7F;&#x7528; <i>iso</i> &#x6A21;&#x5F0F;&#x8F49;&#x63DB;&#xFF0C;&#x800C;&#x6B64;&#x7248;&#x672C;&#x9810;&#x8A2D;&#x4F7F;&#x7528; <i>ascii</i> &#x6A21;&#x5F0F;&#x8F49;&#x63DB;&#x3002;</p>
+
+<h1 id="pod3">&#x9078;&#x9805;</h1>
+
+<dl>
+
+<dt id="pod4"><b>--</b></dt>
+<dd>
+
+<p>&#x5C07;&#x4E4B;&#x5F8C;&#x6240;&#x6709;&#x9078;&#x9805;&#x8996;&#x70BA;&#x6A94;&#x6848;&#x540D;&#x7A31;&#x3002;&#x82E5;&#x60A8;&#x60F3;&#x8F49;&#x63DB;&#x540D;&#x7A31;&#x4EE5;&#x9023;&#x5B57;&#x865F;&#x958B;&#x982D;&#x7684;&#x6A94;&#x6848;&#xFF0C;&#x8ACB;&#x4F7F;&#x7528;&#x9019;&#x500B;&#x9078;&#x9805;&#x3002;&#x4F8B;&#x5982;&#x8981;&#x8F49;&#x63DB;&#x540D;&#x70BA;&#x300C;-foo&#x300D;&#x7684;&#x6A94;&#x6848;&#xFF0C;&#x53EF;&#x4EE5;&#x4F7F;&#x7528;&#x9019;&#x500B;&#x547D;&#x4EE4;&#xFF1A;</p>
+
+<pre><code>dos2unix -- -foo</code></pre>
+
+<p>&#x6216;&#x4F7F;&#x7528;&#x65B0;&#x6A94;&#x6A21;&#x5F0F;&#xFF1A;</p>
+
+<pre><code>dos2unix -n -- -foo out.txt</code></pre>
+
+</dd>
+<dt id="allow-chown"><b>--allow-chown</b></dt>
+<dd>
+
+<p>&#x5141;&#x8A31;&#x5728;&#x820A;&#x6A94;&#x6A21;&#x5F0F;&#x4E2D;&#x8B8A;&#x66F4;&#x6A94;&#x6848;&#x64C1;&#x6709;&#x6B0A;&#x3002;</p>
+
+<p>&#x4F7F;&#x7528;&#x6B64;&#x9078;&#x9805;&#x6642;&#xFF0C;&#x82E5;&#x5728;&#x820A;&#x6A94;&#x6A21;&#x5F0F;&#x4E2D;&#x7121;&#x6CD5;&#x4FDD;&#x7559;&#x539F;&#x59CB;&#x6A94;&#x6848;&#x7684;&#x64C1;&#x6709;&#x8005;&#x8207;/&#x6216;&#x7FA4;&#x7D44;&#xFF0C;&#x8F49;&#x63DB;&#x4E0D;&#x6703;&#x4E2D;&#x6B62;&#x3002;&#x8F49;&#x63DB;&#x6703;&#x7E7C;&#x7E8C;&#x9032;&#x884C;&#xFF0C;&#x8F49;&#x63DB;&#x5F8C;&#x7684;&#x6A94;&#x6848;&#x6703;&#x53D6;&#x5F97;&#x8207;&#x5728;&#x65B0;&#x6A94;&#x6A21;&#x5F0F;&#x4E2D;&#x8F49;&#x63DB;&#x76F8;&#x540C;&#x7684;&#x64C1;&#x6709;&#x6B0A;&#x3002;&#x53E6;&#x8ACB;&#x53C3;&#x898B; <code>-o</code> &#x8207; <code>-n</code> &#x9078;&#x9805;&#x3002;&#x53EA;&#x6709;&#x7576; dos2unix &#x652F;&#x63F4;&#x4FDD;&#x7559;&#x6A94;&#x6848;&#x7684;&#x4F7F;&#x7528;&#x8005;&#x8207;&#x7FA4;&#x7D44;&#x64C1;&#x6709;&#x6B0A;&#x6642;&#xFF0C;&#x9019;&#x500B;&#x9078;&#x9805;&#x624D;&#x53EF;&#x7528;&#x3002;</p>
+
+</dd>
+<dt id="ascii"><b>-ascii</b></dt>
+<dd>
+
+<p>&#x9810;&#x8A2D;&#x8F49;&#x63DB;&#x6A21;&#x5F0F;&#x3002;&#x53E6;&#x8ACB;&#x53C3;&#x898B;&#x300C;&#x8F49;&#x63DB;&#x6A21;&#x5F0F;&#x300D;&#x4E00;&#x7BC0;&#x3002;</p>
+
+</dd>
+<dt id="iso"><b>-iso</b></dt>
+<dd>
+
+<p>&#x5728; DOS &#x8207; ISO-8859-1 &#x5B57;&#x5143;&#x96C6;&#x4E4B;&#x9593;&#x8F49;&#x63DB;&#x3002;&#x53E6;&#x8ACB;&#x53C3;&#x898B;&#x300C;&#x8F49;&#x63DB;&#x6A21;&#x5F0F;&#x300D;&#x4E00;&#x7BC0;&#x3002;</p>
+
+</dd>
+<dt id="pod-1252"><b>-1252</b></dt>
+<dd>
+
+<p>&#x4F7F;&#x7528; Windows &#x78BC;&#x9801; 1252&#xFF08;&#x897F;&#x6B50;&#xFF09;&#x3002;</p>
+
+</dd>
+<dt id="pod-437"><b>-437</b></dt>
+<dd>
+
+<p>&#x4F7F;&#x7528; DOS &#x78BC;&#x9801; 437&#xFF08;&#x7F8E;&#x570B;&#xFF09;&#x3002;&#x9019;&#x662F; ISO &#x8F49;&#x63DB;&#x6240;&#x4F7F;&#x7528;&#x7684;&#x9810;&#x8A2D;&#x78BC;&#x9801;&#x3002;</p>
+
+</dd>
+<dt id="pod-850"><b>-850</b></dt>
+<dd>
+
+<p>&#x4F7F;&#x7528; DOS &#x78BC;&#x9801; 850&#xFF08;&#x897F;&#x6B50;&#xFF09;&#x3002;</p>
+
+</dd>
+<dt id="pod-860"><b>-860</b></dt>
+<dd>
+
+<p>&#x4F7F;&#x7528; DOS &#x78BC;&#x9801; 860&#xFF08;&#x8461;&#x8404;&#x7259;&#xFF09;&#x3002;</p>
+
+</dd>
+<dt id="pod-863"><b>-863</b></dt>
+<dd>
+
+<p>&#x4F7F;&#x7528; DOS &#x78BC;&#x9801; 863&#xFF08;&#x6CD5;&#x5C6C;&#x52A0;&#x62FF;&#x5927;&#xFF09;&#x3002;</p>
+
+</dd>
+<dt id="pod-865"><b>-865</b></dt>
+<dd>
+
+<p>&#x4F7F;&#x7528; DOS &#x78BC;&#x9801; 865&#xFF08;&#x5317;&#x6B50;&#xFF09;&#x3002;</p>
+
+</dd>
+<dt id="pod-7"><b>-7</b></dt>
+<dd>
+
+<p>&#x5C07; 8 &#x4F4D;&#x5143;&#x5B57;&#x5143;&#x8F49;&#x63DB;&#x70BA; 7 &#x4F4D;&#x5143;&#x7A7A;&#x767D;&#x3002;</p>
+
+</dd>
+<dt id="b---keep-bom"><b>-b, --keep-bom</b></dt>
+<dd>
+
+<p>&#x4FDD;&#x7559;&#x4F4D;&#x5143;&#x7D44;&#x9806;&#x5E8F;&#x6A19;&#x8A18; (BOM)&#x3002;&#x7576;&#x8F38;&#x5165;&#x6A94;&#x6709; BOM &#x6642;&#xFF0C;&#x5728;&#x8F38;&#x51FA;&#x6A94;&#x4E2D;&#x5BEB;&#x5165; BOM&#x3002;&#x9019;&#x662F;&#x8F49;&#x63DB;&#x70BA; DOS &#x63DB;&#x884C;&#x6642;&#x7684;&#x9810;&#x8A2D;&#x884C;&#x70BA;&#x3002;&#x53E6;&#x8ACB;&#x53C3;&#x898B; <code>-r</code> &#x9078;&#x9805;&#x3002;</p>
+
+</dd>
+<dt id="c---convmode-CONVMODE"><b>-c, --convmode CONVMODE</b></dt>
+<dd>
+
+<p>&#x8A2D;&#x5B9A;&#x8F49;&#x63DB;&#x6A21;&#x5F0F;&#x3002;CONVMODE &#x70BA;&#x4E0B;&#x5217;&#x4E4B;&#x4E00;&#xFF1A;<i>ascii</i>&#x3001;<i>7bit</i>&#x3001;<i>iso</i>&#x3001;<i>mac</i>&#xFF0C;&#x9810;&#x8A2D;&#x70BA; ascii&#x3002;</p>
+
+</dd>
+<dt id="D---display-enc-ENCODING"><b>-D, --display-enc ENCODING</b></dt>
+<dd>
+
+<p>&#x8A2D;&#x5B9A;&#x986F;&#x793A;&#x6587;&#x5B57;&#x6240;&#x4F7F;&#x7528;&#x7684;&#x7DE8;&#x78BC;&#x3002;ENCODING &#x70BA;&#x4E0B;&#x5217;&#x4E4B;&#x4E00;&#xFF1A;<i>ansi</i>&#x3001;<i>unicode</i>&#x3001;<i>unicodebom</i>&#x3001;<i>utf8</i>&#x3001;<i>utf8bom</i>&#xFF0C;&#x9810;&#x8A2D;&#x70BA; ansi&#x3002;</p>
+
+<p>&#x9019;&#x500B;&#x9078;&#x9805;&#x50C5;&#x5728;&#x652F;&#x63F4; Unicode &#x6A94;&#x6848;&#x540D;&#x7A31;&#x7684; Windows &#x7248; dos2unix &#x4E2D;&#x53EF;&#x7528;&#x3002;&#x6B64;&#x9078;&#x9805;&#x4E0D;&#x6703;&#x5F71;&#x97FF;&#x5BE6;&#x969B;&#x8B80;&#x5BEB;&#x7684;&#x6A94;&#x6848;&#x540D;&#x7A31;&#xFF0C;&#x53EA;&#x5F71;&#x97FF;&#x5B83;&#x5011;&#x7684;&#x986F;&#x793A;&#x65B9;&#x5F0F;&#x3002;</p>
+
+<p>&#x5728; Windows &#x4E3B;&#x63A7;&#x53F0;&#x4E2D;&#xFF0C;&#x4F9D;&#x6587;&#x5B57;&#x7684;&#x7DE8;&#x78BC;&#x6709;&#x6578;&#x7A2E;&#x986F;&#x793A;&#x65B9;&#x6CD5;&#x3002;&#x5B83;&#x5011;&#x5404;&#x6709;&#x512A;&#x7F3A;&#x9EDE;&#x3002;</p>
+
+<dl>
+
+<dt id="ansi"><b>ansi</b></dt>
+<dd>
+
+<p>dos2unix &#x7684;&#x9810;&#x8A2D;&#x65B9;&#x6CD5;&#x662F;&#x4F7F;&#x7528; ANSI &#x7DE8;&#x78BC;&#x7684;&#x6587;&#x5B57;&#x3002;&#x512A;&#x9EDE;&#x662F;&#x5411;&#x4E0B;&#x76F8;&#x5BB9;&#xFF0C;&#x53EF;&#x642D;&#x914D;&#x9EDE;&#x9663;&#x8207; TrueType &#x5B57;&#x578B;&#x3002;&#x5728;&#x67D0;&#x4E9B;&#x5730;&#x5340;&#xFF0C;&#x60A8;&#x53EF;&#x80FD;&#x9700;&#x8981;&#x4F7F;&#x7528; <code>chcp</code> &#x547D;&#x4EE4;&#x5C07;&#x4F5C;&#x7528;&#x4E2D;&#x7684; DOS OEM &#x78BC;&#x9801;&#x8B8A;&#x66F4;&#x70BA; Windows &#x7CFB;&#x7D71; ANSI &#x78BC;&#x9801;&#xFF0C;&#x56E0;&#x70BA; dos2unix &#x4F7F;&#x7528; Windows &#x7CFB;&#x7D71;&#x78BC;&#x9801;&#x3002;</p>
+
+<p>ansi &#x7684;&#x7F3A;&#x9EDE;&#x662F;&#xFF0C;&#x5167;&#x542B;&#x7CFB;&#x7D71;&#x9810;&#x8A2D;&#x78BC;&#x9801;&#x4E4B;&#x5916;&#x5B57;&#x5143;&#x7684;&#x570B;&#x969B;&#x5316;&#x6A94;&#x6848;&#x540D;&#x7A31;&#x7121;&#x6CD5;&#x6B63;&#x78BA;&#x986F;&#x793A;&#xFF0C;&#x60A8;&#x6703;&#x770B;&#x5230;&#x554F;&#x865F;&#x6216;&#x4E0D;&#x6B63;&#x78BA;&#x7684;&#x7B26;&#x865F;&#x3002;&#x7576;&#x60A8;&#x6C92;&#x6709;&#x8655;&#x7406;&#x5916;&#x570B;&#x6A94;&#x6848;&#x540D;&#x7A31;&#x6642;&#xFF0C;&#x9019;&#x500B;&#x65B9;&#x6CD5;&#x5C31;&#x5920;&#x7528;&#x4E86;&#x3002;</p>
+
+</dd>
+<dt id="unicode-unicodebom"><b>unicode, unicodebom</b></dt>
+<dd>
+
+<p>unicode&#xFF08;Windows &#x5C0D; UTF-16 &#x7684;&#x7A31;&#x547C;&#xFF09;&#x7DE8;&#x78BC;&#x7684;&#x512A;&#x9EDE;&#x662F;&#x6587;&#x5B57;&#x901A;&#x5E38;&#x80FD;&#x6B63;&#x78BA;&#x986F;&#x793A;&#xFF0C;&#x4E0D;&#x9700;&#x8981;&#x8B8A;&#x66F4;&#x4F5C;&#x7528;&#x4E2D;&#x7684;&#x78BC;&#x9801;&#x3002;&#x60A8;&#x53EF;&#x80FD;&#x9700;&#x8981;&#x5C07;&#x4E3B;&#x63A7;&#x53F0;&#x7684;&#x5B57;&#x578B;&#x8A2D;&#x5B9A;&#x70BA; TrueType &#x5B57;&#x578B;&#xFF0C;&#x624D;&#x80FD;&#x6B63;&#x78BA;&#x986F;&#x793A;&#x570B;&#x969B;&#x5316;&#x5B57;&#x5143;&#x3002;&#x7576;&#x5B57;&#x5143;&#x4E0D;&#x5728; TrueType &#x5B57;&#x578B;&#x4E2D;&#x6642;&#xFF0C;&#x901A;&#x5E38;&#x6703;&#x770B;&#x5230;&#x4E00;&#x500B;&#x5C0F;&#x65B9;&#x584A;&#xFF0C;&#x6709;&#x6642;&#x65B9;&#x584A;&#x5167;&#x542B;&#x554F;&#x865F;&#x3002;</p>
+
+<p>&#x4F7F;&#x7528; ConEmu &#x4E3B;&#x63A7;&#x53F0;&#x6642;&#xFF0C;&#x6240;&#x6709;&#x6587;&#x5B57;&#x90FD;&#x80FD;&#x6B63;&#x78BA;&#x986F;&#x793A;&#xFF0C;&#x56E0;&#x70BA; ConEmu &#x6703;&#x81EA;&#x52D5;&#x9078;&#x53D6;&#x5408;&#x9069;&#x7684;&#x5B57;&#x578B;&#x3002;</p>
+
+<p>unicode &#x7684;&#x7F3A;&#x9EDE;&#x662F;&#x8207; ASCII &#x4E0D;&#x76F8;&#x5BB9;&#x3002;&#x7576;&#x60A8;&#x5C07;&#x8F38;&#x51FA;&#x91CD;&#x65B0;&#x5C0E;&#x5411;&#x5230;&#x53E6;&#x4E00;&#x500B;&#x7A0B;&#x5F0F;&#x6642;&#xFF0C;&#x4E0D;&#x6613;&#x8655;&#x7406;&#x3002;</p>
+
+<p>&#x4F7F;&#x7528; <code>unicodebom</code> &#x65B9;&#x6CD5;&#x6642;&#xFF0C;Unicode &#x6587;&#x5B57;&#x524D;&#x6703;&#x52A0;&#x4E0A; BOM&#xFF08;&#x4F4D;&#x5143;&#x7D44;&#x9806;&#x5E8F;&#x6A19;&#x8A18;&#xFF09;&#x3002;&#x5728; PowerShell &#x4E2D;&#x8981;&#x6B63;&#x78BA;&#x91CD;&#x65B0;&#x5C0E;&#x5411;&#x6216;&#x9032;&#x884C;&#x7BA1;&#x9053;&#x8655;&#x7406;&#x6642;&#x9700;&#x8981; BOM&#x3002;</p>
+
+</dd>
+<dt id="utf8-utf8bom"><b>utf8, utf8bom</b></dt>
+<dd>
+
+<p>utf8 &#x7684;&#x512A;&#x9EDE;&#x662F;&#x8207; ASCII &#x76F8;&#x5BB9;&#x3002;&#x60A8;&#x9700;&#x8981;&#x5C07;&#x4E3B;&#x63A7;&#x53F0;&#x7684;&#x5B57;&#x578B;&#x8A2D;&#x5B9A;&#x70BA; TrueType &#x5B57;&#x578B;&#x3002;&#x4F7F;&#x7528; TrueType &#x5B57;&#x578B;&#x6642;&#xFF0C;&#x6587;&#x5B57;&#x7684;&#x986F;&#x793A;&#x65B9;&#x5F0F;&#x8207; <code>unicode</code> &#x7DE8;&#x78BC;&#x985E;&#x4F3C;&#x3002;</p>
+
+<p>&#x7F3A;&#x9EDE;&#x662F;&#x7576;&#x60A8;&#x4F7F;&#x7528;&#x9810;&#x8A2D;&#x7684;&#x9EDE;&#x9663;&#x5B57;&#x578B;&#x6642;&#xFF0C;&#x6240;&#x6709;&#x975E; ASCII &#x5B57;&#x5143;&#x90FD;&#x6703;&#x986F;&#x793A;&#x932F;&#x8AA4;&#x3002;&#x4E0D;&#x53EA; unicode &#x6A94;&#x6848;&#x540D;&#x7A31;&#xFF0C;&#x9023;&#x7FFB;&#x8B6F;&#x5F8C;&#x7684;&#x8A0A;&#x606F;&#x4E5F;&#x6703;&#x8B8A;&#x5F97;&#x7121;&#x6CD5;&#x95B1;&#x8B80;&#x3002;&#x5728;&#x8A2D;&#x5B9A;&#x70BA;&#x6771;&#x4E9E;&#x5730;&#x5340;&#x7684; Windows &#x4E0A;&#xFF0C;&#x986F;&#x793A;&#x8A0A;&#x606F;&#x6642;&#x4E3B;&#x63A7;&#x53F0;&#x53EF;&#x80FD;&#x6703;&#x9583;&#x720D;&#x5F97;&#x5F88;&#x53B2;&#x5BB3;&#x3002;</p>
+
+<p>&#x5728; ConEmu &#x4E3B;&#x63A7;&#x53F0;&#x4E2D;&#xFF0C;utf8 &#x7DE8;&#x78BC;&#x65B9;&#x6CD5;&#x904B;&#x4F5C;&#x826F;&#x597D;&#x3002;</p>
+
+<p>&#x4F7F;&#x7528; <code>utf8bom</code> &#x65B9;&#x6CD5;&#x6642;&#xFF0C;UTF-8 &#x6587;&#x5B57;&#x524D;&#x6703;&#x52A0;&#x4E0A; BOM&#xFF08;&#x4F4D;&#x5143;&#x7D44;&#x9806;&#x5E8F;&#x6A19;&#x8A18;&#xFF09;&#x3002;&#x5728; PowerShell &#x4E2D;&#x8981;&#x6B63;&#x78BA;&#x91CD;&#x65B0;&#x5C0E;&#x5411;&#x6216;&#x9032;&#x884C;&#x7BA1;&#x9053;&#x8655;&#x7406;&#x6642;&#x9700;&#x8981; BOM&#x3002;</p>
+
+</dd>
+</dl>
+
+<p>&#x9810;&#x8A2D;&#x7DE8;&#x78BC;&#x53EF;&#x4EE5;&#x900F;&#x904E;&#x74B0;&#x5883;&#x8B8A;&#x6578; DOS2UNIX_DISPLAY_ENC &#x8B8A;&#x66F4;&#xFF0C;&#x5C07;&#x5176;&#x8A2D;&#x70BA; <code>unicode</code>&#x3001;<code>unicodebom</code>&#x3001;<code>utf8</code> &#x6216; <code>utf8bom</code>&#x3002;</p>
+
+</dd>
+<dt id="e---add-eol"><b>-e, --add-eol</b></dt>
+<dd>
+
+<p>&#x5982;&#x679C;&#x6700;&#x5F8C;&#x4E00;&#x884C;&#x6C92;&#x6709;&#x63DB;&#x884C;&#xFF0C;&#x5C31;&#x52A0;&#x4E0A;&#x63DB;&#x884C;&#x3002;&#x9019;&#x9069;&#x7528;&#x65BC;&#x6240;&#x6709;&#x8F49;&#x63DB;&#x3002;</p>
+
+<p>&#x5F9E; DOS &#x8F49;&#x63DB;&#x70BA; Unix &#x683C;&#x5F0F;&#x7684;&#x6A94;&#x6848;&#xFF0C;&#x6700;&#x5F8C;&#x4E00;&#x884C;&#x53EF;&#x80FD;&#x7F3A;&#x5C11;&#x63DB;&#x884C;&#x3002;&#x6709;&#x4E9B;&#x6587;&#x5B57;&#x7DE8;&#x8F2F;&#x5668;&#x5BEB;&#x5165;&#x6587;&#x5B57;&#x6A94;&#x6642;&#xFF0C;&#x6700;&#x5F8C;&#x4E00;&#x884C;&#x6C92;&#x6709;&#x63DB;&#x884C;&#x3002;&#x90E8;&#x5206; Unix &#x7A0B;&#x5F0F;&#x8655;&#x7406;&#x9019;&#x985E;&#x6A94;&#x6848;&#x6703;&#x6709;&#x554F;&#x984C;&#xFF0C;&#x56E0;&#x70BA; POSIX &#x6A19;&#x6E96;&#x898F;&#x5B9A;&#x6587;&#x5B57;&#x6A94;&#x4E2D;&#x7684;&#x6BCF;&#x4E00;&#x884C;&#x90FD;&#x5FC5;&#x9808;&#x4EE5;&#x63DB;&#x884C;&#x5B57;&#x5143;&#x7D50;&#x5C3E;&#x3002;&#x4F8B;&#x5982;&#x4E32;&#x63A5;&#x6A94;&#x6848;&#x53EF;&#x80FD;&#x5F97;&#x4E0D;&#x5230;&#x9810;&#x671F;&#x7684;&#x7D50;&#x679C;&#x3002;</p>
+
+</dd>
+<dt id="error-binary"><b>--error-binary</b></dt>
+<dd>
+
+<p>&#x7576;&#x4E8C;&#x9032;&#x4F4D;&#x6A94;&#x88AB;&#x7565;&#x904E;&#x6642;&#x56DE;&#x50B3;&#x932F;&#x8AA4;&#x3002;</p>
+
+</dd>
+<dt id="f---force"><b>-f, --force</b></dt>
+<dd>
+
+<p>&#x5F37;&#x5236;&#x8F49;&#x63DB;&#x4E8C;&#x9032;&#x4F4D;&#x6A94;&#x3002;</p>
+
+</dd>
+<dt id="gb---gb18030"><b>-gb, --gb18030</b></dt>
+<dd>
+
+<p>&#x5728; Windows &#x4E0A;&#xFF0C;&#x7121;&#x8AD6; locale &#x8A2D;&#x5B9A;&#x70BA;&#x4F55;&#xFF0C;UTF-16 &#x6A94;&#x9810;&#x8A2D;&#x90FD;&#x6703;&#x8F49;&#x63DB;&#x70BA; UTF-8&#x3002;&#x4F7F;&#x7528;&#x9019;&#x500B;&#x9078;&#x9805;&#x53EF;&#x5C07; UTF-16 &#x6A94;&#x8F49;&#x63DB;&#x70BA; GB18030&#x3002;&#x6B64;&#x9078;&#x9805;&#x50C5;&#x5728; Windows &#x4E0A;&#x53EF;&#x7528;&#x3002;&#x53E6;&#x8ACB;&#x53C3;&#x898B;&#x300C;GB18030&#x300D;&#x4E00;&#x7BC0;&#x3002;</p>
+
+</dd>
+<dt id="h---help"><b>-h, --help</b></dt>
+<dd>
+
+<p>&#x986F;&#x793A;&#x8AAA;&#x660E;&#x5F8C;&#x7D50;&#x675F;&#x3002;</p>
+
+</dd>
+<dt id="i-FLAGS---info-FLAGS-FILE"><b>-i[FLAGS], --info[=FLAGS] FILE ...</b></dt>
+<dd>
+
+<p>&#x986F;&#x793A;&#x6A94;&#x6848;&#x8CC7;&#x8A0A;&#x3002;&#x4E0D;&#x9032;&#x884C;&#x8F49;&#x63DB;&#x3002;</p>
+
+<p>&#x4F9D;&#x4E0B;&#x5217;&#x9806;&#x5E8F;&#x5217;&#x5370;&#x8CC7;&#x8A0A;&#xFF1A;DOS &#x63DB;&#x884C;&#x6578;&#x3001;Unix &#x63DB;&#x884C;&#x6578;&#x3001;Mac &#x63DB;&#x884C;&#x6578;&#x3001;&#x4F4D;&#x5143;&#x7D44;&#x9806;&#x5E8F;&#x6A19;&#x8A18;&#x3001;&#x6587;&#x5B57;&#x6216;&#x4E8C;&#x9032;&#x4F4D;&#x3001;&#x6A94;&#x6848;&#x540D;&#x7A31;&#x3002;</p>
+
+<p>&#x8F38;&#x51FA;&#x7BC4;&#x4F8B;&#xFF1A;</p>
+
+<pre><code> 6       0       0  no_bom    text    dos.txt
+ 0       6       0  no_bom    text    unix.txt
+ 0       0       6  no_bom    text    mac.txt
+ 6       6       6  no_bom    text    mixed.txt
+50       0       0  UTF-16LE  text    utf16le.txt
+ 0      50       0  no_bom    text    utf8unix.txt
+50       0       0  UTF-8     text    utf8dos.txt
+ 2     418     219  no_bom    binary  dos2unix.exe</code></pre>
+
+<p>&#x8ACB;&#x6CE8;&#x610F;&#xFF0C;&#x4E8C;&#x9032;&#x4F4D;&#x6A94;&#x6709;&#x6642;&#x6703;&#x88AB;&#x8AA4;&#x8A8D;&#x70BA;&#x6587;&#x5B57;&#x6A94;&#x3002;&#x53E6;&#x8ACB;&#x53C3;&#x898B; <code>-s</code> &#x9078;&#x9805;&#x3002;</p>
+
+<p>&#x82E5;&#x53E6;&#x5916;&#x4F7F;&#x7528;&#x4E86; <code>-e</code> &#x6216; <code>--add-eol</code> &#x9078;&#x9805;&#xFF0C;&#x4E5F;&#x6703;&#x5217;&#x5370;&#x6700;&#x5F8C;&#x4E00;&#x884C;&#x63DB;&#x884C;&#x7684;&#x985E;&#x578B;&#xFF0C;&#x82E5;&#x6C92;&#x6709;&#x63DB;&#x884C;&#x5247;&#x5217;&#x5370; <code>noeol</code>&#x3002;</p>
+
+<p>&#x8F38;&#x51FA;&#x7BC4;&#x4F8B;&#xFF1A;</p>
+
+<pre><code>6       0       0  no_bom    text   dos     dos.txt
+0       6       0  no_bom    text   unix    unix.txt
+0       0       6  no_bom    text   mac     mac.txt
+1       0       0  no_bom    text   noeol   noeol_dos.txt</code></pre>
+
+<p>&#x60A8;&#x53EF;&#x4EE5;&#x9078;&#x64C7;&#x6027;&#x5730;&#x8A2D;&#x5B9A;&#x5176;&#x4ED6;&#x65D7;&#x6A19;&#x4F86;&#x8B8A;&#x66F4;&#x8F38;&#x51FA;&#x3002;&#x53EF;&#x4EE5;&#x52A0;&#x5165;&#x4E00;&#x500B;&#x4EE5;&#x4E0A;&#x7684;&#x65D7;&#x6A19;&#x3002;</p>
+
+<dl>
+
+<dt id="pod0"><b>0</b></dt>
+<dd>
+
+<p>&#x5217;&#x5370;&#x6A94;&#x6848;&#x8CC7;&#x8A0A;&#x5217;&#x5F8C;&#x8DDF;&#x4E00;&#x500B; null &#x5B57;&#x5143;&#xFF0C;&#x800C;&#x975E;&#x63DB;&#x884C;&#x5B57;&#x5143;&#x3002;&#x9019;&#x6A23;&#x5728;&#x4F7F;&#x7528; c &#x65D7;&#x6A19;&#x6642;&#xFF0C;&#x53EF;&#x4EE5;&#x6B63;&#x78BA;&#x89E3;&#x8B80;&#x542B;&#x6709;&#x7A7A;&#x683C;&#x6216;&#x5F15;&#x865F;&#x7684;&#x6A94;&#x6848;&#x540D;&#x7A31;&#x3002;&#x8ACB;&#x642D;&#x914D; xargs(1) &#x7684; <code>-0</code> &#x6216; <code>--null</code> &#x9078;&#x9805;&#x4F7F;&#x7528;&#x9019;&#x500B;&#x65D7;&#x6A19;&#x3002;</p>
+
+</dd>
+<dt id="d"><b>d</b></dt>
+<dd>
+
+<p>&#x5217;&#x5370; DOS &#x63DB;&#x884C;&#x6578;&#x3002;</p>
+
+</dd>
+<dt id="u"><b>u</b></dt>
+<dd>
+
+<p>&#x5217;&#x5370; Unix &#x63DB;&#x884C;&#x6578;&#x3002;</p>
+
+</dd>
+<dt id="m"><b>m</b></dt>
+<dd>
+
+<p>&#x5217;&#x5370; Mac &#x63DB;&#x884C;&#x6578;&#x3002;</p>
+
+</dd>
+<dt id="b"><b>b</b></dt>
+<dd>
+
+<p>&#x5217;&#x5370;&#x4F4D;&#x5143;&#x7D44;&#x9806;&#x5E8F;&#x6A19;&#x8A18;&#x3002;</p>
+
+</dd>
+<dt id="t"><b>t</b></dt>
+<dd>
+
+<p>&#x5217;&#x5370;&#x6A94;&#x6848;&#x662F;&#x6587;&#x5B57;&#x6216;&#x4E8C;&#x9032;&#x4F4D;&#x3002;</p>
+
+</dd>
+<dt id="e"><b>e</b></dt>
+<dd>
+
+<p>&#x5217;&#x5370;&#x6700;&#x5F8C;&#x4E00;&#x884C;&#x63DB;&#x884C;&#x7684;&#x985E;&#x578B;&#xFF0C;&#x82E5;&#x6C92;&#x6709;&#x63DB;&#x884C;&#x5247;&#x5217;&#x5370; <code>noeol</code>&#x3002;</p>
+
+</dd>
+<dt id="c"><b>c</b></dt>
+<dd>
+
+<p>&#x53EA;&#x5217;&#x5370;&#x6703;&#x88AB;&#x8F49;&#x63DB;&#x7684;&#x6A94;&#x6848;&#x3002;</p>
+
+<p>&#x4F7F;&#x7528; <code>c</code> &#x65D7;&#x6A19;&#x6642;&#xFF0C;dos2unix &#x53EA;&#x6703;&#x5217;&#x5370;&#x542B;&#x6709; DOS &#x63DB;&#x884C;&#x7684;&#x6A94;&#x6848;&#xFF0C;unix2dos &#x53EA;&#x6703;&#x5217;&#x5370;&#x542B;&#x6709; Unix &#x63DB;&#x884C;&#x7684;&#x6A94;&#x6848;&#x540D;&#x7A31;&#x3002;</p>
+
+<p>&#x82E5;&#x53E6;&#x5916;&#x4F7F;&#x7528;&#x4E86; <code>-e</code> &#x6216; <code>--add-eol</code> &#x9078;&#x9805;&#xFF0C;&#x4E5F;&#x6703;&#x5217;&#x5370;&#x6700;&#x5F8C;&#x4E00;&#x884C;&#x7F3A;&#x5C11;&#x63DB;&#x884C;&#x7684;&#x6A94;&#x6848;&#x3002;</p>
+
+</dd>
+<dt id="h"><b>h</b></dt>
+<dd>
+
+<p>&#x5217;&#x5370;&#x6A19;&#x984C;&#x5217;&#x3002;</p>
+
+</dd>
+<dt id="p"><b>p</b></dt>
+<dd>
+
+<p>&#x53EA;&#x986F;&#x793A;&#x6A94;&#x6848;&#x540D;&#x7A31;&#xFF0C;&#x4E0D;&#x542B;&#x8DEF;&#x5F91;&#x3002;</p>
+
+</dd>
+</dl>
+
+<p>&#x7BC4;&#x4F8B;&#xFF1A;</p>
+
+<p>&#x986F;&#x793A;&#x6240;&#x6709; *.txt &#x6A94;&#x6848;&#x7684;&#x8CC7;&#x8A0A;&#xFF1A;</p>
+
+<pre><code>dos2unix -i *.txt</code></pre>
+
+<p>&#x53EA;&#x986F;&#x793A; DOS &#x63DB;&#x884C;&#x6578;&#x8207; Unix &#x63DB;&#x884C;&#x6578;&#xFF1A;</p>
+
+<pre><code>dos2unix -idu *.txt</code></pre>
+
+<p>&#x53EA;&#x986F;&#x793A;&#x4F4D;&#x5143;&#x7D44;&#x9806;&#x5E8F;&#x6A19;&#x8A18;&#xFF1A;</p>
+
+<pre><code>dos2unix --info=b *.txt</code></pre>
+
+<p>&#x5217;&#x51FA;&#x542B;&#x6709; DOS &#x63DB;&#x884C;&#x7684;&#x6A94;&#x6848;&#xFF1A;</p>
+
+<pre><code>dos2unix -ic *.txt</code></pre>
+
+<p>&#x5217;&#x51FA;&#x542B;&#x6709; Unix &#x63DB;&#x884C;&#x7684;&#x6A94;&#x6848;&#xFF1A;</p>
+
+<pre><code>unix2dos -ic *.txt</code></pre>
+
+<p>&#x5217;&#x51FA;&#x542B;&#x6709; DOS &#x63DB;&#x884C;&#x6216;&#x6700;&#x5F8C;&#x4E00;&#x884C;&#x7F3A;&#x5C11;&#x63DB;&#x884C;&#x7684;&#x6A94;&#x6848;&#xFF1A;</p>
+
+<pre><code>dos2unix -e -ic *.txt</code></pre>
+
+<p>&#x53EA;&#x8F49;&#x63DB;&#x542B;&#x6709; DOS &#x63DB;&#x884C;&#x7684;&#x6A94;&#x6848;&#xFF0C;&#x5176;&#x4ED6;&#x6A94;&#x6848;&#x4FDD;&#x6301;&#x539F;&#x6A23;&#xFF1A;</p>
+
+<pre><code>dos2unix -ic0 *.txt | xargs -0 dos2unix</code></pre>
+
+<p>&#x627E;&#x51FA;&#x542B;&#x6709; DOS &#x63DB;&#x884C;&#x7684;&#x6587;&#x5B57;&#x6A94;&#xFF1A;</p>
+
+<pre><code>find -name &#39;*.txt&#39; -print0 | xargs -0 dos2unix -ic</code></pre>
+
+</dd>
+<dt id="k---keepdate"><b>-k, --keepdate</b></dt>
+<dd>
+
+<p>&#x8B93;&#x8F38;&#x51FA;&#x6A94;&#x7684;&#x65E5;&#x671F;&#x6233;&#x8A18;&#x8207;&#x8F38;&#x5165;&#x6A94;&#x76F8;&#x540C;&#x3002;</p>
+
+</dd>
+<dt id="L---license"><b>-L, --license</b></dt>
+<dd>
+
+<p>&#x986F;&#x793A;&#x7A0B;&#x5F0F;&#x7684;&#x6388;&#x6B0A;&#x3002;</p>
+
+</dd>
+<dt id="l---newline"><b>-l, --newline</b></dt>
+<dd>
+
+<p>&#x984D;&#x5916;&#x52A0;&#x5165;&#x63DB;&#x884C;&#x3002;</p>
+
+<p><b>dos2unix</b>&#xFF1A;&#x53EA;&#x5C07; DOS &#x63DB;&#x884C;&#x8B8A;&#x66F4;&#x70BA;&#x5169;&#x500B; Unix &#x63DB;&#x884C;&#x3002;&#x5728; Mac &#x6A21;&#x5F0F;&#x4E2D;&#xFF0C;&#x53EA;&#x5C07; Mac &#x63DB;&#x884C;&#x8B8A;&#x66F4;&#x70BA;&#x5169;&#x500B; Unix &#x63DB;&#x884C;&#x3002;</p>
+
+<p><b>unix2dos</b>&#xFF1A;&#x53EA;&#x5C07; Unix &#x63DB;&#x884C;&#x8B8A;&#x66F4;&#x70BA;&#x5169;&#x500B; DOS &#x63DB;&#x884C;&#x3002;&#x5728; Mac &#x6A21;&#x5F0F;&#x4E2D;&#xFF0C;Unix &#x63DB;&#x884C;&#x8B8A;&#x66F4;&#x70BA;&#x5169;&#x500B; Mac &#x63DB;&#x884C;&#x3002;</p>
+
+</dd>
+<dt id="m---add-bom"><b>-m, --add-bom</b></dt>
+<dd>
+
+<p>&#x5728;&#x8F38;&#x51FA;&#x6A94;&#x4E2D;&#x5BEB;&#x5165;&#x4F4D;&#x5143;&#x7D44;&#x9806;&#x5E8F;&#x6A19;&#x8A18; (BOM)&#x3002;&#x9810;&#x8A2D;&#x5BEB;&#x5165; UTF-8 BOM&#x3002;</p>
+
+<p>&#x7576;&#x8F38;&#x5165;&#x6A94;&#x662F; UTF-16&#xFF0C;&#x4E14;&#x4F7F;&#x7528;&#x4E86; <code>-u</code> &#x9078;&#x9805;&#x6642;&#xFF0C;&#x6703;&#x5BEB;&#x5165; UTF-16 BOM&#x3002;</p>
+
+<p>&#x7576;&#x8F38;&#x51FA;&#x7DE8;&#x78BC;&#x4E0D;&#x662F; UTF-8&#x3001;UTF-16 &#x6216; GB18030 &#x6642;&#xFF0C;&#x7D55;&#x5C0D;&#x4E0D;&#x8981;&#x4F7F;&#x7528;&#x9019;&#x500B;&#x9078;&#x9805;&#x3002;&#x53E6;&#x8ACB;&#x53C3;&#x898B;&#x300C;Unicode&#x300D;&#x4E00;&#x7BC0;&#x3002;</p>
+
+</dd>
+<dt id="n---newfile-INFILE-OUTFILE"><b>-n, --newfile INFILE OUTFILE ...</b></dt>
+<dd>
+
+<p>&#x65B0;&#x6A94;&#x6A21;&#x5F0F;&#x3002;&#x8F49;&#x63DB;&#x6A94;&#x6848; INFILE &#x4E26;&#x5C07;&#x8F38;&#x51FA;&#x5BEB;&#x5165;&#x6A94;&#x6848; OUTFILE&#x3002;&#x6A94;&#x6848;&#x540D;&#x7A31;&#x5FC5;&#x9808;&#x6210;&#x5C0D;&#x63D0;&#x4F9B;&#xFF0C;&#x4E14;&#x842C;&#x7528;&#x5B57;&#x5143;&#x540D;&#x7A31; <i>&#x4E0D;&#x61C9;</i> &#x4F7F;&#x7528;&#xFF0C;&#x5426;&#x5247;&#x60A8; <i>&#x6703;</i> &#x907A;&#x5931;&#x60A8;&#x7684;&#x6A94;&#x6848;&#x3002;</p>
+
+<p>&#x5728;&#x65B0;&#x6A94;&#xFF08;&#x6210;&#x5C0D;&#xFF09;&#x6A21;&#x5F0F;&#x4E2D;&#x555F;&#x52D5;&#x8F49;&#x63DB;&#x7684;&#x4EBA;&#xFF0C;&#x6703;&#x662F;&#x8F49;&#x63DB;&#x5F8C;&#x6A94;&#x6848;&#x7684;&#x64C1;&#x6709;&#x8005;&#x3002;&#x65B0;&#x6A94;&#x6848;&#x7684;&#x8B80;&#x5BEB;&#x6B0A;&#x9650;&#x6703;&#x662F;&#x539F;&#x59CB;&#x6A94;&#x6848;&#x7684;&#x6B0A;&#x9650;&#x6E1B;&#x53BB;&#x57F7;&#x884C;&#x8F49;&#x63DB;&#x8005;&#x7684; umask(1)&#x3002;</p>
+
+</dd>
+<dt id="no-allow-chown"><b>--no-allow-chown</b></dt>
+<dd>
+
+<p>&#x4E0D;&#x5141;&#x8A31;&#x5728;&#x820A;&#x6A94;&#x6A21;&#x5F0F;&#x4E2D;&#x8B8A;&#x66F4;&#x6A94;&#x6848;&#x64C1;&#x6709;&#x6B0A;&#xFF08;&#x9810;&#x8A2D;&#xFF09;&#x3002;</p>
+
+<p>&#x7576;&#x5728;&#x820A;&#x6A94;&#x6A21;&#x5F0F;&#x4E2D;&#x7121;&#x6CD5;&#x4FDD;&#x7559;&#x539F;&#x59CB;&#x6A94;&#x6848;&#x7684;&#x4F7F;&#x7528;&#x8005;&#x8207;/&#x6216;&#x7FA4;&#x7D44;&#x64C1;&#x6709;&#x6B0A;&#x6642;&#xFF0C;&#x4E2D;&#x6B62;&#x8F49;&#x63DB;&#x3002;&#x53E6;&#x8ACB;&#x53C3;&#x898B; <code>-o</code> &#x8207; <code>-n</code> &#x9078;&#x9805;&#x3002;&#x53EA;&#x6709;&#x7576; dos2unix &#x652F;&#x63F4;&#x4FDD;&#x7559;&#x6A94;&#x6848;&#x7684;&#x4F7F;&#x7528;&#x8005;&#x8207;&#x7FA4;&#x7D44;&#x64C1;&#x6709;&#x6B0A;&#x6642;&#xFF0C;&#x9019;&#x500B;&#x9078;&#x9805;&#x624D;&#x53EF;&#x7528;&#x3002;</p>
+
+</dd>
+<dt id="no-add-eol"><b>--no-add-eol</b></dt>
+<dd>
+
+<p>&#x5982;&#x679C;&#x6700;&#x5F8C;&#x4E00;&#x884C;&#x6C92;&#x6709;&#x63DB;&#x884C;&#xFF0C;&#x4E0D;&#x8981;&#x52A0;&#x4E0A;&#x63DB;&#x884C;&#xFF08;&#x9810;&#x8A2D;&#xFF09;&#x3002;</p>
+
+</dd>
+<dt id="no-error-binary"><b>--no-error-binary</b></dt>
+<dd>
+
+<p>&#x7576;&#x4E8C;&#x9032;&#x4F4D;&#x6A94;&#x88AB;&#x7565;&#x904E;&#x6642;&#x4E0D;&#x56DE;&#x50B3;&#x932F;&#x8AA4;&#xFF08;&#x9810;&#x8A2D;&#xFF09;&#x3002;</p>
+
+</dd>
+<dt id="O---to-stdout"><b>-O, --to-stdout</b></dt>
+<dd>
+
+<p>&#x5BEB;&#x5165;&#x6A19;&#x6E96;&#x8F38;&#x51FA;&#xFF0C;&#x5C31;&#x50CF; Unix &#x6FFE;&#x6CE2;&#x5668;&#x4E00;&#x6A23;&#x3002;&#x4F7F;&#x7528; <code>-o</code> &#x9078;&#x9805;&#x53EF;&#x56DE;&#x5230;&#x820A;&#x6A94;&#xFF08;&#x5C31;&#x5730;&#xFF09;&#x6A21;&#x5F0F;&#x3002;</p>
+
+<p>&#x642D;&#x914D; <code>-e</code> &#x9078;&#x9805;&#x6642;&#xFF0C;&#x53EF;&#x4EE5;&#x6B63;&#x78BA;&#x5730;&#x4E32;&#x63A5;&#x6A94;&#x6848;&#x3002;&#x4E0D;&#x6703;&#x5408;&#x4F75;&#x6700;&#x5F8C;&#x4E00;&#x884C;&#x8207;&#x7B2C;&#x4E00;&#x884C;&#xFF0C;&#x4E32;&#x63A5;&#x5F8C;&#x7684;&#x6A94;&#x6848;&#x4E2D;&#x9593;&#x4E5F;&#x4E0D;&#x6703;&#x6709; Unicode &#x4F4D;&#x5143;&#x7D44;&#x9806;&#x5E8F;&#x6A19;&#x8A18;&#x3002;&#x7BC4;&#x4F8B;&#xFF1A;</p>
+
+<pre><code>dos2unix -e -O file1.txt file2.txt &gt; output.txt</code></pre>
+
+</dd>
+<dt id="o---oldfile-FILE"><b>-o, --oldfile FILE ...</b></dt>
+<dd>
+
+<p>&#x820A;&#x6A94;&#x6A21;&#x5F0F;&#x3002;&#x8F49;&#x63DB;&#x6A94;&#x6848; FILE &#x4E26;&#x5C07;&#x8F38;&#x51FA;&#x8986;&#x5BEB;&#x56DE;&#x8A72;&#x6A94;&#x6848;&#x3002;&#x7A0B;&#x5F0F;&#x9810;&#x8A2D;&#x4EE5;&#x6B64;&#x6A21;&#x5F0F;&#x57F7;&#x884C;&#x3002;&#x53EF;&#x4EE5;&#x4F7F;&#x7528;&#x842C;&#x7528;&#x5B57;&#x5143;&#x540D;&#x7A31;&#x3002;</p>
+
+<p>&#x5728;&#x820A;&#x6A94;&#xFF08;&#x5C31;&#x5730;&#xFF09;&#x6A21;&#x5F0F;&#x4E2D;&#xFF0C;&#x8F49;&#x63DB;&#x5F8C;&#x7684;&#x6A94;&#x6848;&#x6703;&#x53D6;&#x5F97;&#x8207;&#x539F;&#x59CB;&#x6A94;&#x6848;&#x76F8;&#x540C;&#x7684;&#x64C1;&#x6709;&#x8005;&#x3001;&#x7FA4;&#x7D44;&#x8207;&#x8B80;&#x5BEB;&#x6B0A;&#x9650;&#x3002;&#x5373;&#x4F7F;&#x8F49;&#x63DB;&#x662F;&#x7531;&#x5176;&#x4ED6;&#x5C0D;&#x8A72;&#x6A94;&#x6848;&#x6709;&#x5BEB;&#x5165;&#x6B0A;&#x9650;&#x7684;&#x4F7F;&#x7528;&#x8005;&#xFF08;&#x4F8B;&#x5982; root &#x4F7F;&#x7528;&#x8005;&#xFF09;&#x57F7;&#x884C;&#x4EA6;&#x7136;&#x3002;&#x7576;&#x7121;&#x6CD5;&#x4FDD;&#x7559;&#x539F;&#x59CB;&#x503C;&#x6642;&#xFF0C;&#x8F49;&#x63DB;&#x6703;&#x4E2D;&#x6B62;&#x3002;&#x8B8A;&#x66F4;&#x64C1;&#x6709;&#x8005;&#x53EF;&#x80FD;&#x610F;&#x5473;&#x8457;&#x539F;&#x59CB;&#x64C1;&#x6709;&#x8005;&#x518D;&#x4E5F;&#x7121;&#x6CD5;&#x8B80;&#x53D6;&#x6A94;&#x6848;&#x3002;&#x8B8A;&#x66F4;&#x7FA4;&#x7D44;&#x53EF;&#x80FD;&#x9020;&#x6210;&#x5B89;&#x5168;&#x98A8;&#x96AA;&#xFF0C;&#x6A94;&#x6848;&#x53EF;&#x80FD;&#x56E0;&#x6B64;&#x53EF;&#x88AB;&#x975E;&#x9810;&#x671F;&#x7684;&#x4EBA;&#x8B80;&#x53D6;&#x3002;&#x4FDD;&#x7559;&#x64C1;&#x6709;&#x8005;&#x3001;&#x7FA4;&#x7D44;&#x8207;&#x8B80;&#x5BEB;&#x6B0A;&#x9650;&#x50C5;&#x5728; Unix &#x4E0A;&#x652F;&#x63F4;&#x3002;</p>
+
+<p>&#x82E5;&#x8981;&#x6AA2;&#x67E5; dos2unix &#x662F;&#x5426;&#x652F;&#x63F4;&#x4FDD;&#x7559;&#x6A94;&#x6848;&#x7684;&#x4F7F;&#x7528;&#x8005;&#x8207;&#x7FA4;&#x7D44;&#x64C1;&#x6709;&#x6B0A;&#xFF0C;&#x8ACB;&#x8F38;&#x5165; <code>dos2unix -V</code>&#x3002;</p>
+
+<p>&#x8F49;&#x63DB;&#x4E00;&#x5F8B;&#x900F;&#x904E;&#x66AB;&#x5B58;&#x6A94;&#x9032;&#x884C;&#x3002;&#x7576;&#x8F49;&#x63DB;&#x4E2D;&#x9014;&#x767C;&#x751F;&#x932F;&#x8AA4;&#x6642;&#xFF0C;&#x66AB;&#x5B58;&#x6A94;&#x6703;&#x88AB;&#x522A;&#x9664;&#xFF0C;&#x539F;&#x59CB;&#x6A94;&#x6848;&#x4FDD;&#x6301;&#x5B8C;&#x6574;&#x3002;&#x8F49;&#x63DB;&#x6210;&#x529F;&#x6642;&#xFF0C;&#x539F;&#x59CB;&#x6A94;&#x6848;&#x6703;&#x88AB;&#x66AB;&#x5B58;&#x6A94;&#x53D6;&#x4EE3;&#x3002;&#x60A8;&#x53EF;&#x80FD;&#x5C0D;&#x539F;&#x59CB;&#x6A94;&#x6848;&#x6709;&#x5BEB;&#x5165;&#x6B0A;&#x9650;&#xFF0C;&#x4F46;&#x6C92;&#x6709;&#x6B0A;&#x9650;&#x5C07;&#x8207;&#x539F;&#x59CB;&#x6A94;&#x6848;&#x76F8;&#x540C;&#x7684;&#x4F7F;&#x7528;&#x8005;&#x8207;/&#x6216;&#x7FA4;&#x7D44;&#x64C1;&#x6709;&#x6B0A;&#x5C6C;&#x6027;&#x8A2D;&#x5B9A;&#x5230;&#x66AB;&#x5B58;&#x6A94;&#x4E0A;&#x3002;&#x9019;&#x8868;&#x793A;&#x60A8;&#x7121;&#x6CD5;&#x4FDD;&#x7559;&#x539F;&#x59CB;&#x6A94;&#x6848;&#x7684;&#x4F7F;&#x7528;&#x8005;&#x8207;/&#x6216;&#x7FA4;&#x7D44;&#x64C1;&#x6709;&#x6B0A;&#x3002;&#x6B64;&#x6642;&#x60A8;&#x53EF;&#x4EE5;&#x4F7F;&#x7528; <code>--allow-chown</code> &#x9078;&#x9805;&#x7E7C;&#x7E8C;&#x8F49;&#x63DB;&#xFF1A;</p>
+
+<pre><code>dos2unix --allow-chown foo.txt</code></pre>
+
+<p>&#x53E6;&#x4E00;&#x500B;&#x9078;&#x9805;&#x662F;&#x4F7F;&#x7528;&#x65B0;&#x6A94;&#x6A21;&#x5F0F;&#xFF1A;</p>
+
+<pre><code>dos2unix -n foo.txt foo.txt</code></pre>
+
+<p><code>--allow-chown</code> &#x9078;&#x9805;&#x7684;&#x512A;&#x9EDE;&#x662F;&#x60A8;&#x53EF;&#x4EE5;&#x4F7F;&#x7528;&#x842C;&#x7528;&#x5B57;&#x5143;&#xFF0C;&#x4E14;&#x64C1;&#x6709;&#x6B0A;&#x5C6C;&#x6027;&#x6703;&#x5728;&#x53EF;&#x80FD;&#x6642;&#x4FDD;&#x7559;&#x3002;</p>
+
+</dd>
+<dt id="q---quiet"><b>-q, --quiet</b></dt>
+<dd>
+
+<p>&#x5B89;&#x975C;&#x6A21;&#x5F0F;&#x3002;&#x96B1;&#x85CF;&#x6240;&#x6709;&#x8B66;&#x544A;&#x8207;&#x8A0A;&#x606F;&#x3002;&#x56DE;&#x50B3;&#x503C;&#x70BA;&#x96F6;&#x3002;&#x9664;&#x975E;&#x4F7F;&#x7528;&#x4E86;&#x932F;&#x8AA4;&#x7684;&#x547D;&#x4EE4;&#x5217;&#x9078;&#x9805;&#x3002;</p>
+
+</dd>
+<dt id="r---remove-bom"><b>-r, --remove-bom</b></dt>
+<dd>
+
+<p>&#x79FB;&#x9664;&#x4F4D;&#x5143;&#x7D44;&#x9806;&#x5E8F;&#x6A19;&#x8A18; (BOM)&#x3002;&#x4E0D;&#x5728;&#x8F38;&#x51FA;&#x6A94;&#x4E2D;&#x5BEB;&#x5165; BOM&#x3002;&#x9019;&#x662F;&#x8F49;&#x63DB;&#x70BA; Unix &#x63DB;&#x884C;&#x6642;&#x7684;&#x9810;&#x8A2D;&#x884C;&#x70BA;&#x3002;&#x53E6;&#x8ACB;&#x53C3;&#x898B; <code>-b</code> &#x9078;&#x9805;&#x3002;</p>
+
+</dd>
+<dt id="s---safe"><b>-s, --safe</b></dt>
+<dd>
+
+<p>&#x7565;&#x904E;&#x4E8C;&#x9032;&#x4F4D;&#x6A94;&#xFF08;&#x9810;&#x8A2D;&#xFF09;&#x3002;</p>
+
+<p>&#x7565;&#x904E;&#x4E8C;&#x9032;&#x4F4D;&#x6A94;&#x662F;&#x70BA;&#x4E86;&#x907F;&#x514D;&#x610F;&#x5916;&#x932F;&#x8AA4;&#x3002;&#x8ACB;&#x6CE8;&#x610F;&#xFF0C;&#x4E8C;&#x9032;&#x4F4D;&#x6A94;&#x7684;&#x5075;&#x6E2C;&#x4E26;&#x975E; 100% &#x842C;&#x7121;&#x4E00;&#x5931;&#x3002;&#x8F38;&#x5165;&#x6A94;&#x6703;&#x6383;&#x63CF;&#x901A;&#x5E38;&#x4E0D;&#x6703;&#x51FA;&#x73FE;&#x5728;&#x6587;&#x5B57;&#x6A94;&#x4E2D;&#x7684;&#x4E8C;&#x9032;&#x4F4D;&#x7B26;&#x865F;&#x3002;&#x4E8C;&#x9032;&#x4F4D;&#x6A94;&#x6709;&#x53EF;&#x80FD;&#x53EA;&#x5305;&#x542B;&#x6B63;&#x5E38;&#x7684;&#x6587;&#x5B57;&#x5B57;&#x5143;&#x3002;&#x9019;&#x6A23;&#x7684;&#x4E8C;&#x9032;&#x4F4D;&#x6A94;&#x6703;&#x88AB;&#x8AA4;&#x5224;&#x70BA;&#x6587;&#x5B57;&#x6A94;&#x3002;</p>
+
+<p>&#x4F9D;&#x9810;&#x8A2D;&#xFF0C;&#x4E8C;&#x9032;&#x4F4D;&#x6A94;&#x88AB;&#x7565;&#x904E;&#x6642;&#x4E0D;&#x6703;&#x56DE;&#x50B3;&#x932F;&#x8AA4;&#x3002;&#x4F7F;&#x7528; <code>--error-binary</code> &#x9078;&#x9805;&#x6642;&#x6703;&#x56DE;&#x50B3;&#x932F;&#x8AA4;&#x3002;</p>
+
+</dd>
+<dt id="u---keep-utf16"><b>-u, --keep-utf16</b></dt>
+<dd>
+
+<p>&#x4FDD;&#x7559;&#x8F38;&#x5165;&#x6A94;&#x539F;&#x672C;&#x7684; UTF-16 &#x7DE8;&#x78BC;&#x3002;&#x8F38;&#x51FA;&#x6A94;&#x6703;&#x4EE5;&#x8207;&#x8F38;&#x5165;&#x6A94;&#x76F8;&#x540C;&#x7684; UTF-16 &#x7DE8;&#x78BC;&#xFF08;little-endian &#x6216; big-endian&#xFF09;&#x5BEB;&#x5165;&#x3002;&#x9019;&#x53EF;&#x4EE5;&#x907F;&#x514D;&#x8F49;&#x63DB;&#x70BA; UTF-8&#x3002;&#x6703;&#x76F8;&#x61C9;&#x5730;&#x5BEB;&#x5165; UTF-16 BOM&#x3002;&#x9019;&#x500B;&#x9078;&#x9805;&#x53EF;&#x4EE5;&#x7528; <code>-ascii</code> &#x9078;&#x9805;&#x505C;&#x7528;&#x3002;</p>
+
+</dd>
+<dt id="ul---assume-utf16le"><b>-ul, --assume-utf16le</b></dt>
+<dd>
+
+<p>&#x5047;&#x5B9A;&#x8F38;&#x5165;&#x6A94;&#x7684;&#x683C;&#x5F0F;&#x662F; UTF-16LE&#x3002;</p>
+
+<p>&#x7576;&#x8F38;&#x5165;&#x6A94;&#x4E2D;&#x6709;&#x4F4D;&#x5143;&#x7D44;&#x9806;&#x5E8F;&#x6A19;&#x8A18;&#x6642;&#xFF0C;BOM &#x7684;&#x512A;&#x5148;&#x9806;&#x5E8F;&#x9AD8;&#x65BC;&#x9019;&#x500B;&#x9078;&#x9805;&#x3002;</p>
+
+<p>&#x7576;&#x60A8;&#x505A;&#x4E86;&#x932F;&#x8AA4;&#x7684;&#x5047;&#x5B9A;&#xFF08;&#x8F38;&#x5165;&#x6A94;&#x4E26;&#x975E; UTF-16LE &#x683C;&#x5F0F;&#xFF09;&#x4E14;&#x8F49;&#x63DB;&#x6210;&#x529F;&#x6642;&#xFF0C;&#x60A8;&#x6703;&#x5F97;&#x5230;&#x542B;&#x6709;&#x932F;&#x8AA4;&#x6587;&#x5B57;&#x7684; UTF-8 &#x8F38;&#x51FA;&#x6A94;&#x3002;&#x60A8;&#x53EF;&#x4EE5;&#x4F7F;&#x7528; iconv(1) &#x5C07; UTF-8 &#x8F38;&#x51FA;&#x6A94;&#x8F49;&#x63DB;&#x56DE; UTF-16LE&#xFF0C;&#x4EE5;&#x5FA9;&#x539F;&#x932F;&#x8AA4;&#x7684;&#x8F49;&#x63DB;&#x3002;&#x9019;&#x6703;&#x9084;&#x539F;&#x539F;&#x59CB;&#x6A94;&#x6848;&#x3002;</p>
+
+<p>UTF-16LE &#x7684;&#x5047;&#x5B9A;&#x4EE5; <i>&#x8F49;&#x63DB;&#x6A21;&#x5F0F;</i> &#x904B;&#x4F5C;&#x3002;&#x5207;&#x63DB;&#x56DE;&#x9810;&#x8A2D;&#x7684; <i>ascii</i> &#x6A21;&#x5F0F;&#x6642;&#xFF0C;UTF-16LE &#x5047;&#x5B9A;&#x6703;&#x95DC;&#x9589;&#x3002;</p>
+
+</dd>
+<dt id="ub---assume-utf16be"><b>-ub, --assume-utf16be</b></dt>
+<dd>
+
+<p>&#x5047;&#x5B9A;&#x8F38;&#x5165;&#x6A94;&#x7684;&#x683C;&#x5F0F;&#x662F; UTF-16BE&#x3002;</p>
+
+<p>&#x9019;&#x500B;&#x9078;&#x9805;&#x8207; <code>-ul</code> &#x9078;&#x9805;&#x4F5C;&#x7528;&#x76F8;&#x540C;&#x3002;</p>
+
+</dd>
+<dt id="v---verbose"><b>-v, --verbose</b></dt>
+<dd>
+
+<p>&#x986F;&#x793A;&#x8A73;&#x7D30;&#x8A0A;&#x606F;&#x3002;&#x6703;&#x986F;&#x793A;&#x95DC;&#x65BC;&#x4F4D;&#x5143;&#x7D44;&#x9806;&#x5E8F;&#x6A19;&#x8A18;&#x8207;&#x8F49;&#x63DB;&#x63DB;&#x884C;&#x6578;&#x91CF;&#x7684;&#x984D;&#x5916;&#x8CC7;&#x8A0A;&#x3002;</p>
+
+</dd>
+<dt id="F---follow-symlink"><b>-F, --follow-symlink</b></dt>
+<dd>
+
+<p>&#x8DDF;&#x96A8;&#x7B26;&#x865F;&#x9023;&#x7D50;&#x4E26;&#x8F49;&#x63DB;&#x5176;&#x76EE;&#x6A19;&#x3002;</p>
+
+</dd>
+<dt id="R---replace-symlink"><b>-R, --replace-symlink</b></dt>
+<dd>
+
+<p>&#x4EE5;&#x8F49;&#x63DB;&#x5F8C;&#x7684;&#x6A94;&#x6848;&#x53D6;&#x4EE3;&#x7B26;&#x865F;&#x9023;&#x7D50;&#xFF08;&#x539F;&#x59CB;&#x76EE;&#x6A19;&#x6A94;&#x6848;&#x4FDD;&#x6301;&#x4E0D;&#x8B8A;&#xFF09;&#x3002;</p>
+
+</dd>
+<dt id="S---skip-symlink"><b>-S, --skip-symlink</b></dt>
+<dd>
+
+<p>&#x4FDD;&#x6301;&#x7B26;&#x865F;&#x9023;&#x7D50;&#x8207;&#x76EE;&#x6A19;&#x4E0D;&#x8B8A;&#xFF08;&#x9810;&#x8A2D;&#xFF09;&#x3002;</p>
+
+</dd>
+<dt id="V---version"><b>-V, --version</b></dt>
+<dd>
+
+<p>&#x986F;&#x793A;&#x7248;&#x672C;&#x8CC7;&#x8A0A;&#x5F8C;&#x7D50;&#x675F;&#x3002;</p>
+
+</dd>
+</dl>
+
+<h1 id="Mac">Mac &#x6A21;&#x5F0F;</h1>
+
+<p>&#x4F9D;&#x9810;&#x8A2D;&#xFF0C;&#x63DB;&#x884C;&#x6703;&#x5F9E; DOS &#x8F49;&#x63DB;&#x70BA; Unix&#xFF0C;&#x53CD;&#x4E4B;&#x4EA6;&#x7136;&#x3002;Mac &#x63DB;&#x884C;&#x4E0D;&#x6703;&#x88AB;&#x8F49;&#x63DB;&#x3002;</p>
+
+<p>&#x5728; Mac &#x6A21;&#x5F0F;&#x4E2D;&#xFF0C;&#x63DB;&#x884C;&#x6703;&#x5F9E; Mac &#x8F49;&#x63DB;&#x70BA; Unix&#xFF0C;&#x53CD;&#x4E4B;&#x4EA6;&#x7136;&#x3002;DOS &#x63DB;&#x884C;&#x4E0D;&#x6703;&#x88AB;&#x8B8A;&#x66F4;&#x3002;</p>
+
+<p>&#x82E5;&#x8981;&#x57F7;&#x884C; Mac &#x6A21;&#x5F0F;&#xFF0C;&#x8ACB;&#x4F7F;&#x7528;&#x547D;&#x4EE4;&#x5217;&#x9078;&#x9805; <code>-c mac</code>&#xFF0C;&#x6216;&#x4F7F;&#x7528; <code>mac2unix</code> &#x6216; <code>unix2mac</code> &#x547D;&#x4EE4;&#x3002;</p>
+
+<h1 id="pod5">&#x8F49;&#x63DB;&#x6A21;&#x5F0F;</h1>
+
+<dl>
+
+<dt id="ascii1"><b>ascii</b></dt>
+<dd>
+
+<p>&#x9019;&#x662F;&#x9810;&#x8A2D;&#x7684;&#x8F49;&#x63DB;&#x6A21;&#x5F0F;&#x3002;&#x6B64;&#x6A21;&#x5F0F;&#x7528;&#x65BC;&#x8F49;&#x63DB; ASCII &#x53CA;&#x8207; ASCII &#x76F8;&#x5BB9;&#x7684;&#x7DE8;&#x78BC;&#x6A94;&#x6848;&#xFF0C;&#x4F8B;&#x5982; UTF-8&#x3002;&#x555F;&#x7528; <b>ascii</b> &#x6A21;&#x5F0F;&#x6703;&#x505C;&#x7528; <b>7bit</b> &#x8207; <b>iso</b> &#x6A21;&#x5F0F;&#x3002;</p>
+
+<p>&#x82E5; dos2unix &#x652F;&#x63F4; UTF-16&#xFF0C;UTF-16 &#x7DE8;&#x78BC;&#x7684;&#x6A94;&#x6848;&#x5728; POSIX &#x7CFB;&#x7D71;&#x4E0A;&#x6703;&#x8F49;&#x63DB;&#x70BA;&#x76EE;&#x524D;&#x7684; locale &#x5B57;&#x5143;&#x7DE8;&#x78BC;&#xFF0C;&#x5728; Windows &#x4E0A;&#x5247;&#x8F49;&#x63DB;&#x70BA; UTF-8&#x3002;&#x555F;&#x7528; <b>ascii</b> &#x6A21;&#x5F0F;&#x6703;&#x505C;&#x7528;&#x4FDD;&#x7559; UTF-16 &#x7DE8;&#x78BC;&#x7684;&#x9078;&#x9805; (<code>-u</code>)&#xFF0C;&#x4EE5;&#x53CA;&#x5047;&#x5B9A; UTF-16 &#x8F38;&#x5165;&#x7684;&#x9078;&#x9805; (<code>-ul</code> &#x8207; <code>-ub</code>)&#x3002;&#x82E5;&#x8981;&#x67E5;&#x770B; dos2unix &#x662F;&#x5426;&#x652F;&#x63F4; UTF-16&#xFF0C;&#x8ACB;&#x8F38;&#x5165; <code>dos2unix -V</code>&#x3002;&#x53E6;&#x8ACB;&#x53C3;&#x898B;&#x300C;Unicode&#x300D;&#x4E00;&#x7BC0;&#x3002;</p>
+
+</dd>
+<dt id="bit"><b>7bit</b></dt>
+<dd>
+
+<p>&#x5728;&#x6B64;&#x6A21;&#x5F0F;&#x4E2D;&#xFF0C;&#x6240;&#x6709; 8 &#x4F4D;&#x5143;&#x975E; ASCII &#x5B57;&#x5143;&#xFF08;&#x503C;&#x4ECB;&#x65BC; 128 &#x5230; 255&#xFF09;&#x90FD;&#x6703;&#x8F49;&#x63DB;&#x70BA; 7 &#x4F4D;&#x5143;&#x7A7A;&#x767D;&#x3002;</p>
+
+</dd>
+<dt id="iso1"><b>iso</b></dt>
+<dd>
+
+<p>&#x5B57;&#x5143;&#x6703;&#x5728; DOS &#x5B57;&#x5143;&#x96C6;&#xFF08;&#x78BC;&#x9801;&#xFF09;&#x8207; Unix &#x4E0A;&#x7684; ISO &#x5B57;&#x5143;&#x96C6; ISO-8859-1 (Latin-1) &#x4E4B;&#x9593;&#x8F49;&#x63DB;&#x3002;&#x6C92;&#x6709; ISO-8859-1 &#x5C0D;&#x61C9;&#x3001;&#x7121;&#x6CD5;&#x8F49;&#x63DB;&#x7684; DOS &#x5B57;&#x5143;&#x6703;&#x8F49;&#x63DB;&#x70BA;&#x53E5;&#x9EDE;&#x3002;&#x6C92;&#x6709; DOS &#x5C0D;&#x61C9;&#x7684; ISO-8859-1 &#x5B57;&#x5143;&#x4EA6;&#x7136;&#x3002;</p>
+
+<p>&#x53EA;&#x4F7F;&#x7528; <code>-iso</code> &#x9078;&#x9805;&#x6642;&#xFF0C;dos2unix &#x6703;&#x5617;&#x8A66;&#x5224;&#x65B7;&#x4F5C;&#x7528;&#x4E2D;&#x7684;&#x78BC;&#x9801;&#x3002;&#x82E5;&#x7121;&#x6CD5;&#x5224;&#x65B7;&#xFF0C;dos2unix &#x6703;&#x4F7F;&#x7528;&#x9810;&#x8A2D;&#x78BC;&#x9801; CP437&#xFF0C;&#x6B64;&#x78BC;&#x9801;&#x4E3B;&#x8981;&#x5728;&#x7F8E;&#x570B;&#x4F7F;&#x7528;&#x3002;&#x82E5;&#x8981;&#x5F37;&#x5236;&#x6307;&#x5B9A;&#x7279;&#x5B9A;&#x78BC;&#x9801;&#xFF0C;&#x8ACB;&#x4F7F;&#x7528; <code>-437</code>&#xFF08;&#x7F8E;&#x570B;&#xFF09;&#x3001;<code>-850</code>&#xFF08;&#x897F;&#x6B50;&#xFF09;&#x3001;<code>-860</code>&#xFF08;&#x8461;&#x8404;&#x7259;&#xFF09;&#x3001;<code>-863</code>&#xFF08;&#x6CD5;&#x5C6C;&#x52A0;&#x62FF;&#x5927;&#xFF09;&#x6216; <code>-865</code>&#xFF08;&#x5317;&#x6B50;&#xFF09;&#x9078;&#x9805;&#x3002;&#x4E5F;&#x652F;&#x63F4; Windows &#x78BC;&#x9801; CP1252&#xFF08;&#x897F;&#x6B50;&#xFF09;&#xFF0C;&#x4F7F;&#x7528; <code>-1252</code> &#x9078;&#x9805;&#x3002;&#x5176;&#x4ED6;&#x78BC;&#x9801;&#x8ACB;&#x642D;&#x914D; iconv(1) &#x4F7F;&#x7528; dos2unix&#x3002;Iconv &#x53EF;&#x4EE5;&#x5728;&#x4E00;&#x5927;&#x4E32;&#x5B57;&#x5143;&#x7DE8;&#x78BC;&#x4E4B;&#x9593;&#x8F49;&#x63DB;&#x3002;</p>
+
+<p>&#x7D55;&#x5C0D;&#x4E0D;&#x8981;&#x5728; Unicode &#x6587;&#x5B57;&#x6A94;&#x4E0A;&#x4F7F;&#x7528; ISO &#x8F49;&#x63DB;&#x3002;&#x5B83;&#x6703;&#x640D;&#x58DE; UTF-8 &#x7DE8;&#x78BC;&#x7684;&#x6A94;&#x6848;&#x3002;</p>
+
+<p>&#x4E00;&#x4E9B;&#x7BC4;&#x4F8B;&#xFF1A;</p>
+
+<p>&#x5F9E; DOS &#x9810;&#x8A2D;&#x78BC;&#x9801;&#x8F49;&#x63DB;&#x70BA; Unix Latin-1&#xFF1A;</p>
+
+<pre><code>dos2unix -iso -n in.txt out.txt</code></pre>
+
+<p>&#x5F9E; DOS CP850 &#x8F49;&#x63DB;&#x70BA; Unix Latin-1&#xFF1A;</p>
+
+<pre><code>dos2unix -850 -n in.txt out.txt</code></pre>
+
+<p>&#x5F9E; Windows CP1252 &#x8F49;&#x63DB;&#x70BA; Unix Latin-1&#xFF1A;</p>
+
+<pre><code>dos2unix -1252 -n in.txt out.txt</code></pre>
+
+<p>&#x5F9E; Windows CP1252 &#x8F49;&#x63DB;&#x70BA; Unix UTF-8 (Unicode)&#xFF1A;</p>
+
+<pre><code>iconv -f CP1252 -t UTF-8 in.txt | dos2unix &gt; out.txt</code></pre>
+
+<p>&#x5F9E; Unix Latin-1 &#x8F49;&#x63DB;&#x70BA; DOS &#x9810;&#x8A2D;&#x78BC;&#x9801;&#xFF1A;</p>
+
+<pre><code>unix2dos -iso -n in.txt out.txt</code></pre>
+
+<p>&#x5F9E; Unix Latin-1 &#x8F49;&#x63DB;&#x70BA; DOS CP850&#xFF1A;</p>
+
+<pre><code>unix2dos -850 -n in.txt out.txt</code></pre>
+
+<p>&#x5F9E; Unix Latin-1 &#x8F49;&#x63DB;&#x70BA; Windows CP1252&#xFF1A;</p>
+
+<pre><code>unix2dos -1252 -n in.txt out.txt</code></pre>
+
+<p>&#x5F9E; Unix UTF-8 (Unicode) &#x8F49;&#x63DB;&#x70BA; Windows CP1252&#xFF1A;</p>
+
+<pre><code>unix2dos &lt; in.txt | iconv -f UTF-8 -t CP1252 &gt; out.txt</code></pre>
+
+<p>&#x53E6;&#x8ACB;&#x53C3;&#x898B; <a href="https://czyborra.com/charsets/codepages.html">https://czyborra.com/charsets/codepages.html</a> &#x8207; <a href="https://czyborra.com/charsets/iso8859.html">https://czyborra.com/charsets/iso8859.html</a>&#x3002;</p>
+
+</dd>
+</dl>
+
+<h1 id="Unicode">Unicode</h1>
+
+<h2 id="pod6">&#x7DE8;&#x78BC;</h2>
+
+<p>&#x5B58;&#x5728;&#x4E0D;&#x540C;&#x7684; Unicode &#x7DE8;&#x78BC;&#x3002;&#x5728; Unix &#x8207; Linux &#x4E0A;&#xFF0C;Unicode &#x6A94;&#x6848;&#x901A;&#x5E38;&#x4EE5; UTF-8 &#x7DE8;&#x78BC;&#x3002;&#x5728; Windows &#x4E0A;&#xFF0C;Unicode &#x6587;&#x5B57;&#x6A94;&#x53EF;&#x4EE5;&#x7DE8;&#x78BC;&#x70BA; UTF-8&#x3001;UTF-16 &#x6216; UTF-16 big-endian&#xFF0C;&#x4F46;&#x5927;&#x591A;&#x7DE8;&#x78BC;&#x70BA; UTF-16 &#x683C;&#x5F0F;&#x3002;</p>
+
+<h2 id="pod7">&#x8F49;&#x63DB;</h2>
+
+<p>Unicode &#x6587;&#x5B57;&#x6A94;&#x53EF;&#x4EE5;&#x6709; DOS&#x3001;Unix &#x6216; Mac &#x63DB;&#x884C;&#xFF0C;&#x5C31;&#x50CF; ASCII &#x6587;&#x5B57;&#x6A94;&#x4E00;&#x6A23;&#x3002;</p>
+
+<p>&#x6240;&#x6709;&#x7248;&#x672C;&#x7684; dos2unix &#x8207; unix2dos &#x90FD;&#x53EF;&#x4EE5;&#x8F49;&#x63DB; UTF-8 &#x7DE8;&#x78BC;&#x7684;&#x6A94;&#x6848;&#xFF0C;&#x56E0;&#x70BA; UTF-8 &#x662F;&#x4EE5;&#x8207; ASCII &#x7684;&#x5411;&#x4E0B;&#x76F8;&#x5BB9;&#x70BA;&#x8A2D;&#x8A08;&#x76EE;&#x6A19;&#x3002;</p>
+
+<p>&#x5177;&#x5099; Unicode UTF-16 &#x652F;&#x63F4;&#x7684; dos2unix &#x8207; unix2dos &#x53EF;&#x4EE5;&#x8B80;&#x53D6; little-endian &#x8207; big-endian &#x7684; UTF-16 &#x7DE8;&#x78BC;&#x6587;&#x5B57;&#x6A94;&#x3002;&#x82E5;&#x8981;&#x67E5;&#x770B; dos2unix &#x662F;&#x5426;&#x4EE5; UTF-16 &#x652F;&#x63F4;&#x5EFA;&#x7F6E;&#xFF0C;&#x8ACB;&#x8F38;&#x5165; <code>dos2unix -V</code>&#x3002;</p>
+
+<p>&#x5728; Unix/Linux &#x4E0A;&#xFF0C;UTF-16 &#x7DE8;&#x78BC;&#x7684;&#x6A94;&#x6848;&#x6703;&#x8F49;&#x63DB;&#x70BA; locale &#x5B57;&#x5143;&#x7DE8;&#x78BC;&#x3002;&#x53EF;&#x4EE5;&#x4F7F;&#x7528; locale(1) &#x547D;&#x4EE4;&#x67E5;&#x8A62; locale &#x5B57;&#x5143;&#x7DE8;&#x78BC;&#x3002;&#x7576;&#x7121;&#x6CD5;&#x8F49;&#x63DB;&#x6642;&#x6703;&#x767C;&#x751F;&#x8F49;&#x63DB;&#x932F;&#x8AA4;&#xFF0C;&#x4E14;&#x6A94;&#x6848;&#x6703;&#x88AB;&#x7565;&#x904E;&#x3002;</p>
+
+<p>&#x5728; Windows &#x4E0A;&#xFF0C;UTF-16 &#x6A94;&#x9810;&#x8A2D;&#x8F49;&#x63DB;&#x70BA; UTF-8&#x3002;UTF-8 &#x683C;&#x5F0F;&#x7684;&#x6587;&#x5B57;&#x6A94;&#x5728; Windows &#x8207; Unix/Linux &#x4E0A;&#x90FD;&#x652F;&#x63F4;&#x826F;&#x597D;&#x3002;</p>
+
+<p>UTF-16 &#x8207; UTF-8 &#x7DE8;&#x78BC;&#x5B8C;&#x5168;&#x76F8;&#x5BB9;&#xFF0C;&#x8F49;&#x63DB;&#x6642;&#x4E0D;&#x6703;&#x6709;&#x6587;&#x5B57;&#x907A;&#x5931;&#x3002;&#x7576; UTF-16 &#x8F49; UTF-8 &#x767C;&#x751F;&#x8F49;&#x63DB;&#x932F;&#x8AA4;&#x6642;&#xFF0C;&#x4F8B;&#x5982; UTF-16 &#x8F38;&#x5165;&#x6A94;&#x5167;&#x5BB9;&#x6709;&#x8AA4;&#xFF0C;&#x6A94;&#x6848;&#x6703;&#x88AB;&#x7565;&#x904E;&#x3002;</p>
+
+<p>&#x4F7F;&#x7528; <code>-u</code> &#x9078;&#x9805;&#x6642;&#xFF0C;&#x8F38;&#x51FA;&#x6A94;&#x6703;&#x4EE5;&#x8207;&#x8F38;&#x5165;&#x6A94;&#x76F8;&#x540C;&#x7684; UTF-16 &#x7DE8;&#x78BC;&#x5BEB;&#x5165;&#x3002;<code>-u</code> &#x9078;&#x9805;&#x53EF;&#x907F;&#x514D;&#x8F49;&#x63DB;&#x70BA; UTF-8&#x3002;</p>
+
+<p>dos2unix &#x8207; unix2dos &#x6C92;&#x6709;&#x5C07; UTF-8 &#x6A94;&#x8F49;&#x63DB;&#x70BA; UTF-16 &#x7684;&#x9078;&#x9805;&#x3002;</p>
+
+<p>ISO &#x8207; 7-bit &#x6A21;&#x5F0F;&#x8F49;&#x63DB;&#x4E0D;&#x9069;&#x7528;&#x65BC; UTF-16 &#x6A94;&#x3002;</p>
+
+<h2 id="pod8">&#x4F4D;&#x5143;&#x7D44;&#x9806;&#x5E8F;&#x6A19;&#x8A18;</h2>
+
+<p>&#x5728; Windows &#x4E0A;&#xFF0C;Unicode &#x6587;&#x5B57;&#x6A94;&#x901A;&#x5E38;&#x6709;&#x4F4D;&#x5143;&#x7D44;&#x9806;&#x5E8F;&#x6A19;&#x8A18; (BOM)&#xFF0C;&#x56E0;&#x70BA;&#x8A31;&#x591A; Windows &#x7A0B;&#x5F0F;&#xFF08;&#x5305;&#x62EC;&#x8A18;&#x4E8B;&#x672C;&#xFF09;&#x9810;&#x8A2D;&#x6703;&#x52A0;&#x5165; BOM&#x3002;&#x53E6;&#x8ACB;&#x53C3;&#x898B; <a href="https://en.wikipedia.org/wiki/Byte_order_mark">https://en.wikipedia.org/wiki/Byte_order_mark</a>&#x3002;</p>
+
+<p>&#x5728; Unix &#x4E0A;&#xFF0C;Unicode &#x6A94;&#x901A;&#x5E38;&#x6C92;&#x6709; BOM&#x3002;&#x4E00;&#x822C;&#x5047;&#x5B9A;&#x6587;&#x5B57;&#x6A94;&#x4EE5; locale &#x5B57;&#x5143;&#x7DE8;&#x78BC;&#x3002;</p>
+
+<p>dos2unix &#x53EA;&#x6709;&#x5728;&#x6A94;&#x6848;&#x6709; BOM &#x6642;&#x624D;&#x80FD;&#x5075;&#x6E2C;&#x6A94;&#x6848;&#x662F;&#x5426;&#x70BA; UTF-16 &#x683C;&#x5F0F;&#x3002;&#x7576; UTF-16 &#x6A94;&#x6C92;&#x6709; BOM &#x6642;&#xFF0C;dos2unix &#x6703;&#x5C07;&#x6A94;&#x6848;&#x8996;&#x70BA;&#x4E8C;&#x9032;&#x4F4D;&#x6A94;&#x3002;</p>
+
+<p>&#x4F7F;&#x7528; <code>-ul</code> &#x6216; <code>-ub</code> &#x9078;&#x9805;&#x8F49;&#x63DB;&#x6C92;&#x6709; BOM &#x7684; UTF-16 &#x6A94;&#x3002;</p>
+
+<p>dos2unix &#x9810;&#x8A2D;&#x4E0D;&#x5728;&#x8F38;&#x51FA;&#x6A94;&#x4E2D;&#x5BEB;&#x5165; BOM&#x3002;&#x4F7F;&#x7528; <code>-b</code> &#x9078;&#x9805;&#x6642;&#xFF0C;dos2unix &#x6703;&#x5728;&#x8F38;&#x5165;&#x6A94;&#x6709; BOM &#x6642;&#x5BEB;&#x5165; BOM&#x3002;</p>
+
+<p>unix2dos &#x5728;&#x8F38;&#x5165;&#x6A94;&#x6709; BOM &#x6642;&#xFF0C;&#x9810;&#x8A2D;&#x6703;&#x5728;&#x8F38;&#x51FA;&#x6A94;&#x4E2D;&#x5BEB;&#x5165; BOM&#x3002;&#x4F7F;&#x7528; <code>-r</code> &#x9078;&#x9805;&#x53EF;&#x79FB;&#x9664; BOM&#x3002;</p>
+
+<p>&#x4F7F;&#x7528; <code>-m</code> &#x9078;&#x9805;&#x6642;&#xFF0C;dos2unix &#x8207; unix2dos &#x4E00;&#x5F8B;&#x6703;&#x5BEB;&#x5165; BOM&#x3002;</p>
+
+<h2 id="Windows-Unicode">Windows &#x4E0A;&#x7684; Unicode &#x6A94;&#x6848;&#x540D;&#x7A31;</h2>
+
+<p>dos2unix &#x5728; Windows &#x547D;&#x4EE4;&#x63D0;&#x793A;&#x5B57;&#x5143;&#x4E2D;&#xFF0C;&#x9078;&#x64C7;&#x6027;&#x5730;&#x652F;&#x63F4;&#x8B80;&#x5BEB; Unicode &#x6A94;&#x6848;&#x540D;&#x7A31;&#x3002;&#x9019;&#x8868;&#x793A; dos2unix &#x53EF;&#x4EE5;&#x958B;&#x555F;&#x540D;&#x7A31;&#x4E2D;&#x542B;&#x6709;&#x4E0D;&#x5C6C;&#x65BC;&#x7CFB;&#x7D71;&#x9810;&#x8A2D; ANSI &#x78BC;&#x9801;&#x4E4B;&#x5B57;&#x5143;&#x7684;&#x6A94;&#x6848;&#x3002;&#x82E5;&#x8981;&#x67E5;&#x770B; Windows &#x7248; dos2unix &#x662F;&#x5426;&#x4EE5; Unicode &#x6A94;&#x6848;&#x540D;&#x7A31;&#x652F;&#x63F4;&#x5EFA;&#x7F6E;&#xFF0C;&#x8ACB;&#x8F38;&#x5165; <code>dos2unix -V</code>&#x3002;</p>
+
+<p>&#x5728; Windows &#x4E3B;&#x63A7;&#x53F0;&#x4E2D;&#x986F;&#x793A; Unicode &#x6A94;&#x6848;&#x540D;&#x7A31;&#x6709;&#x4E00;&#x4E9B;&#x554F;&#x984C;&#x3002;&#x8ACB;&#x53C3;&#x898B; <code>-D</code>&#x3001;<code>--display-enc</code> &#x9078;&#x9805;&#x3002;&#x6A94;&#x6848;&#x540D;&#x7A31;&#x5728;&#x4E3B;&#x63A7;&#x53F0;&#x4E2D;&#x7684;&#x986F;&#x793A;&#x53EF;&#x80FD;&#x932F;&#x8AA4;&#xFF0C;&#x4F46;&#x6A94;&#x6848;&#x6703;&#x4EE5;&#x6B63;&#x78BA;&#x540D;&#x7A31;&#x5BEB;&#x5165;&#x3002;</p>
+
+<h2 id="Unicode1">Unicode &#x7BC4;&#x4F8B;</h2>
+
+<p>&#x5F9E; Windows UTF-16&#xFF08;&#x542B; BOM&#xFF09;&#x8F49;&#x63DB;&#x70BA; Unix UTF-8&#xFF1A;</p>
+
+<pre><code>dos2unix -n in.txt out.txt</code></pre>
+
+<p>&#x5F9E; Windows UTF-16LE&#xFF08;&#x4E0D;&#x542B; BOM&#xFF09;&#x8F49;&#x63DB;&#x70BA; Unix UTF-8&#xFF1A;</p>
+
+<pre><code>dos2unix -ul -n in.txt out.txt</code></pre>
+
+<p>&#x5F9E; Unix UTF-8 &#x8F49;&#x63DB;&#x70BA;&#x542B; BOM &#x7684; Windows UTF-8&#xFF1A;</p>
+
+<pre><code>unix2dos -m -n in.txt out.txt</code></pre>
+
+<p>&#x5F9E; Unix UTF-8 &#x8F49;&#x63DB;&#x70BA; Windows UTF-16&#xFF1A;</p>
+
+<pre><code>unix2dos &lt; in.txt | iconv -f UTF-8 -t UTF-16 &gt; out.txt</code></pre>
+
+<h1 id="GB18030">GB18030</h1>
+
+<p>GB18030 &#x662F;&#x4E2D;&#x570B;&#x653F;&#x5E9C;&#x7684;&#x6A19;&#x6E96;&#x3002;&#x5728;&#x4E2D;&#x570B;&#x92B7;&#x552E;&#x7684;&#x6240;&#x6709;&#x8EDF;&#x9AD4;&#x7522;&#x54C1;&#xFF0C;&#x5B98;&#x65B9;&#x8981;&#x6C42;&#x5FC5;&#x9808;&#x7B26;&#x5408; GB18030 &#x6A19;&#x6E96;&#x7684;&#x5F37;&#x5236;&#x5B50;&#x96C6;&#x3002;&#x53E6;&#x8ACB;&#x53C3;&#x898B; <a href="https://en.wikipedia.org/wiki/GB_18030">https://en.wikipedia.org/wiki/GB_18030</a>&#x3002;</p>
+
+<p>GB18030 &#x8207; Unicode &#x5B8C;&#x5168;&#x76F8;&#x5BB9;&#xFF0C;&#x53EF;&#x8996;&#x70BA;&#x4E00;&#x7A2E; unicode &#x8F49;&#x63DB;&#x683C;&#x5F0F;&#x3002;&#x8207; UTF-8 &#x4E00;&#x6A23;&#xFF0C;GB18030 &#x8207; ASCII &#x76F8;&#x5BB9;&#x3002;GB18030 &#x4E5F;&#x8207; Windows &#x78BC;&#x9801; 936&#xFF08;&#x53C8;&#x7A31; GBK&#xFF09;&#x76F8;&#x5BB9;&#x3002;</p>
+
+<p>&#x5728; Unix/Linux &#x4E0A;&#xFF0C;&#x7576; locale &#x7DE8;&#x78BC;&#x8A2D;&#x70BA; GB18030 &#x6642;&#xFF0C;UTF-16 &#x6A94;&#x6703;&#x8F49;&#x63DB;&#x70BA; GB18030&#x3002;&#x8ACB;&#x6CE8;&#x610F;&#xFF0C;&#x9019;&#x53EA;&#x6709;&#x5728;&#x7CFB;&#x7D71;&#x652F;&#x63F4;&#x8A72; locale &#x6642;&#x624D;&#x6703;&#x904B;&#x4F5C;&#x3002;&#x4F7F;&#x7528; <code>locale -a</code> &#x547D;&#x4EE4;&#x53EF;&#x53D6;&#x5F97;&#x53D7;&#x652F;&#x63F4; locale &#x7684;&#x6E05;&#x55AE;&#x3002;</p>
+
+<p>&#x5728; Windows &#x4E0A;&#xFF0C;&#x60A8;&#x9700;&#x8981;&#x4F7F;&#x7528; <code>-gb</code> &#x9078;&#x9805;&#x5C07; UTF-16 &#x6A94;&#x8F49;&#x63DB;&#x70BA; GB18030&#x3002;</p>
+
+<p>GB18030 &#x7DE8;&#x78BC;&#x7684;&#x6A94;&#x6848;&#x53EF;&#x4EE5;&#x6709;&#x4F4D;&#x5143;&#x7D44;&#x9806;&#x5E8F;&#x6A19;&#x8A18;&#xFF0C;&#x5C31;&#x50CF; Unicode &#x6A94;&#x4E00;&#x6A23;&#x3002;</p>
+
+<h1 id="pod9">&#x7BC4;&#x4F8B;</h1>
+
+<p>&#x5F9E;&#x300C;stdin&#x300D;&#x8B80;&#x53D6;&#x8F38;&#x5165;&#xFF0C;&#x4E26;&#x5C07;&#x8F38;&#x51FA;&#x5BEB;&#x5165;&#x300C;stdout&#x300D;&#xFF1A;</p>
+
+<pre><code>dos2unix &lt; a.txt
+cat a.txt | dos2unix</code></pre>
+
+<p>&#x8F49;&#x63DB;&#x4E26;&#x53D6;&#x4EE3; a.txt&#x3002;&#x8F49;&#x63DB;&#x4E26;&#x53D6;&#x4EE3; b.txt&#xFF1A;</p>
+
+<pre><code>dos2unix a.txt b.txt
+dos2unix -o a.txt b.txt</code></pre>
+
+<p>&#x4EE5; ascii &#x8F49;&#x63DB;&#x6A21;&#x5F0F;&#x8F49;&#x63DB;&#x4E26;&#x53D6;&#x4EE3; a.txt&#xFF1A;</p>
+
+<pre><code>dos2unix a.txt</code></pre>
+
+<p>&#x4EE5; ascii &#x8F49;&#x63DB;&#x6A21;&#x5F0F;&#x8F49;&#x63DB;&#x4E26;&#x53D6;&#x4EE3; a.txt&#xFF0C;&#x4EE5; 7bit &#x8F49;&#x63DB;&#x6A21;&#x5F0F;&#x8F49;&#x63DB;&#x4E26;&#x53D6;&#x4EE3; b.txt&#xFF1A;</p>
+
+<pre><code>dos2unix a.txt -c 7bit b.txt
+dos2unix -c ascii a.txt -c 7bit b.txt
+dos2unix -ascii a.txt -7 b.txt</code></pre>
+
+<p>&#x5C07; a.txt &#x5F9E; Mac &#x683C;&#x5F0F;&#x8F49;&#x63DB;&#x70BA; Unix &#x683C;&#x5F0F;&#xFF1A;</p>
+
+<pre><code>dos2unix -c mac a.txt
+mac2unix a.txt</code></pre>
+
+<p>&#x5C07; a.txt &#x5F9E; Unix &#x683C;&#x5F0F;&#x8F49;&#x63DB;&#x70BA; Mac &#x683C;&#x5F0F;&#xFF1A;</p>
+
+<pre><code>unix2dos -c mac a.txt
+unix2mac a.txt</code></pre>
+
+<p>&#x8F49;&#x63DB;&#x4E26;&#x53D6;&#x4EE3; a.txt&#xFF0C;&#x540C;&#x6642;&#x4FDD;&#x7559;&#x539F;&#x59CB;&#x65E5;&#x671F;&#x6233;&#x8A18;&#xFF1A;</p>
+
+<pre><code>dos2unix -k a.txt
+dos2unix -k -o a.txt</code></pre>
+
+<p>&#x8F49;&#x63DB; a.txt &#x4E26;&#x5BEB;&#x5165; e.txt&#xFF1A;</p>
+
+<pre><code>dos2unix -n a.txt e.txt</code></pre>
+
+<p>&#x8F49;&#x63DB; a.txt &#x4E26;&#x5BEB;&#x5165; e.txt&#xFF0C;&#x8B93; e.txt &#x7684;&#x65E5;&#x671F;&#x6233;&#x8A18;&#x8207; a.txt &#x76F8;&#x540C;&#xFF1A;</p>
+
+<pre><code>dos2unix -k -n a.txt e.txt</code></pre>
+
+<p>&#x8F49;&#x63DB;&#x4E26;&#x53D6;&#x4EE3; a.txt&#xFF0C;&#x8F49;&#x63DB; b.txt &#x4E26;&#x5BEB;&#x5165; e.txt&#xFF1A;</p>
+
+<pre><code>dos2unix a.txt -n b.txt e.txt
+dos2unix -o a.txt -n b.txt e.txt</code></pre>
+
+<p>&#x8F49;&#x63DB; c.txt &#x4E26;&#x5BEB;&#x5165; e.txt&#xFF0C;&#x8F49;&#x63DB;&#x4E26;&#x53D6;&#x4EE3; a.txt&#xFF0C;&#x8F49;&#x63DB;&#x4E26;&#x53D6;&#x4EE3; b.txt&#xFF0C;&#x8F49;&#x63DB; d.txt &#x4E26;&#x5BEB;&#x5165; f.txt&#xFF1A;</p>
+
+<pre><code>dos2unix -n c.txt e.txt -o a.txt b.txt -n d.txt f.txt</code></pre>
+
+<h1 id="pod10">&#x905E;&#x8FF4;&#x8F49;&#x63DB;</h1>
+
+<p>&#x5728; Unix shell &#x4E2D;&#xFF0C;&#x53EF;&#x4EE5;&#x4F7F;&#x7528; find(1) &#x8207; xargs(1) &#x547D;&#x4EE4;&#xFF0C;&#x5728;&#x76EE;&#x9304;&#x6A39;&#x4E2D;&#x7684;&#x6240;&#x6709;&#x6587;&#x5B57;&#x6A94;&#x4E0A;&#x905E;&#x8FF4;&#x57F7;&#x884C; dos2unix&#x3002;&#x4F8B;&#x5982;&#x8981;&#x8F49;&#x63DB;&#x76EE;&#x524D;&#x76EE;&#x9304;&#x4E0B;&#x76EE;&#x9304;&#x6A39;&#x4E2D;&#x7684;&#x6240;&#x6709; .txt &#x6A94;&#xFF0C;&#x8ACB;&#x8F38;&#x5165;&#xFF1A;</p>
+
+<pre><code>find . -name &#39;*.txt&#39; -print0 |xargs -0 dos2unix</code></pre>
+
+<p>&#x7576;&#x6709;&#x6A94;&#x6848;&#x540D;&#x7A31;&#x542B;&#x6709;&#x7A7A;&#x683C;&#x6216;&#x5F15;&#x865F;&#x6642;&#xFF0C;&#x9700;&#x8981; find(1) &#x7684; <code>-print0</code> &#x9078;&#x9805;&#x8207;&#x5C0D;&#x61C9;&#x7684; xargs(1) <code>-0</code> &#x9078;&#x9805;&#x3002;&#x5426;&#x5247;&#x53EF;&#x4EE5;&#x7701;&#x7565;&#x9019;&#x4E9B;&#x9078;&#x9805;&#x3002;&#x53E6;&#x4E00;&#x500B;&#x9078;&#x9805;&#x662F;&#x642D;&#x914D; <code>-exec</code> &#x9078;&#x9805;&#x4F7F;&#x7528; find(1)&#xFF1A;</p>
+
+<pre><code>find . -name &#39;*.txt&#39; -exec dos2unix {} \;</code></pre>
+
+<p>&#x5728; Windows &#x547D;&#x4EE4;&#x63D0;&#x793A;&#x5B57;&#x5143;&#x4E2D;&#xFF0C;&#x53EF;&#x4EE5;&#x4F7F;&#x7528;&#x4E0B;&#x5217;&#x547D;&#x4EE4;&#xFF1A;</p>
+
+<pre><code>for /R %G in (*.txt) do dos2unix &quot;%G&quot;</code></pre>
+
+<p>PowerShell &#x4F7F;&#x7528;&#x8005;&#x53EF;&#x4EE5;&#x5728; Windows PowerShell &#x4E2D;&#x4F7F;&#x7528;&#x4E0B;&#x5217;&#x547D;&#x4EE4;&#xFF1A;</p>
+
+<pre><code>get-childitem -path . -filter &#39;*.txt&#39; -recurse | foreach-object {dos2unix $_.Fullname}</code></pre>
+
+<h1 id="pod11">&#x5728;&#x5730;&#x5316;</h1>
+
+<dl>
+
+<dt id="LANG"><b>LANG</b></dt>
+<dd>
+
+<p>&#x4E3B;&#x8981;&#x8A9E;&#x8A00;&#x4EE5;&#x74B0;&#x5883;&#x8B8A;&#x6578; LANG &#x9078;&#x53D6;&#x3002;LANG &#x8B8A;&#x6578;&#x7531;&#x6578;&#x500B;&#x90E8;&#x5206;&#x7D44;&#x6210;&#x3002;&#x7B2C;&#x4E00;&#x90E8;&#x5206;&#x662F;&#x5C0F;&#x5BEB;&#x7684;&#x8A9E;&#x8A00;&#x4EE3;&#x78BC;&#x3002;&#x7B2C;&#x4E8C;&#x90E8;&#x5206;&#x53EF;&#x9078;&#xFF0C;&#x662F;&#x524D;&#x63A5;&#x5E95;&#x7DDA;&#x7684;&#x5927;&#x5BEB;&#x570B;&#x5BB6;&#x4EE3;&#x78BC;&#x3002;&#x7B2C;&#x4E09;&#x90E8;&#x5206;&#x4E5F;&#x53EF;&#x9078;&#xFF1A;&#x5B57;&#x5143;&#x7DE8;&#x78BC;&#xFF0C;&#x524D;&#x63A5;&#x4E00;&#x500B;&#x53E5;&#x9EDE;&#x3002;POSIX &#x6A19;&#x6E96;&#x578B; shell &#x7684;&#x5E7E;&#x500B;&#x7BC4;&#x4F8B;&#xFF1A;</p>
+
+<pre><code>export LANG=nl               Dutch
+export LANG=nl_NL            Dutch, The Netherlands
+export LANG=nl_BE            Dutch, Belgium
+export LANG=es_ES            Spanish, Spain
+export LANG=es_MX            Spanish, Mexico
+export LANG=en_US.iso88591   English, USA, Latin-1 encoding
+export LANG=en_GB.UTF-8      English, UK, UTF-8 encoding</code></pre>
+
+<p>&#x8A9E;&#x8A00;&#x8207;&#x570B;&#x5BB6;&#x4EE3;&#x78BC;&#x7684;&#x5B8C;&#x6574;&#x6E05;&#x55AE;&#x8ACB;&#x53C3;&#x898B; gettext &#x624B;&#x518A;&#xFF1A;<a href="https://www.gnu.org/software/gettext/manual/html_node/Usual-Language-Codes.html">https://www.gnu.org/software/gettext/manual/html_node/Usual-Language-Codes.html</a></p>
+
+<p>&#x5728; Unix &#x7CFB;&#x7D71;&#x4E0A;&#xFF0C;&#x60A8;&#x53EF;&#x4EE5;&#x4F7F;&#x7528; locale(1) &#x547D;&#x4EE4;&#x53D6;&#x5F97; locale &#x76F8;&#x95DC;&#x8CC7;&#x8A0A;&#x3002;</p>
+
+</dd>
+<dt id="LANGUAGE"><b>LANGUAGE</b></dt>
+<dd>
+
+<p>&#x4F7F;&#x7528; LANGUAGE &#x74B0;&#x5883;&#x8B8A;&#x6578;&#xFF0C;&#x60A8;&#x53EF;&#x4EE5;&#x6307;&#x5B9A;&#x4EE5;&#x5192;&#x865F;&#x5206;&#x9694;&#x7684;&#x8A9E;&#x8A00;&#x512A;&#x5148;&#x9806;&#x5E8F;&#x6E05;&#x55AE;&#x3002;dos2unix &#x504F;&#x597D; LANGUAGE &#x52DD;&#x904E; LANG&#x3002;&#x4F8B;&#x5982;&#xFF0C;&#x5148;&#x8377;&#x862D;&#x8A9E;&#x5F8C;&#x5FB7;&#x8A9E;&#xFF1A;<code>LANGUAGE=nl:de</code>&#x3002;&#x60A8;&#x5FC5;&#x9808;&#x5148;&#x555F;&#x7528;&#x5728;&#x5730;&#x5316;&#xFF0C;&#x5C07; LANG&#xFF08;&#x6216; LC_ALL&#xFF09;&#x8A2D;&#x70BA;&#x300C;C&#x300D;&#x4EE5;&#x5916;&#x7684;&#x503C;&#xFF0C;&#x624D;&#x80FD;&#x900F;&#x904E; LANGUAGE &#x8B8A;&#x6578;&#x4F7F;&#x7528;&#x8A9E;&#x8A00;&#x512A;&#x5148;&#x9806;&#x5E8F;&#x6E05;&#x55AE;&#x3002;&#x53E6;&#x8ACB;&#x53C3;&#x898B; gettext &#x624B;&#x518A;&#xFF1A;<a href="https://www.gnu.org/software/gettext/manual/html_node/The-LANGUAGE-variable.html">https://www.gnu.org/software/gettext/manual/html_node/The-LANGUAGE-variable.html</a></p>
+
+<p>&#x5982;&#x679C;&#x60A8;&#x9078;&#x53D6;&#x7684;&#x8A9E;&#x8A00;&#x4E0D;&#x53EF;&#x7528;&#xFF0C;&#x60A8;&#x6703;&#x770B;&#x5230;&#x6A19;&#x6E96;&#x82F1;&#x6587;&#x8A0A;&#x606F;&#x3002;</p>
+
+</dd>
+<dt id="DOS2UNIX_LOCALEDIR"><b>DOS2UNIX_LOCALEDIR</b></dt>
+<dd>
+
+<p>&#x4F7F;&#x7528;&#x74B0;&#x5883;&#x8B8A;&#x6578; DOS2UNIX_LOCALEDIR &#x53EF;&#x4EE5;&#x8986;&#x5BEB;&#x7DE8;&#x8B6F;&#x671F;&#x9593;&#x8A2D;&#x5B9A;&#x7684; LOCALEDIR&#x3002;LOCALEDIR &#x7528;&#x65BC;&#x5C0B;&#x627E;&#x8A9E;&#x8A00;&#x6A94;&#x3002;GNU &#x9810;&#x8A2D;&#x503C;&#x70BA; <code>/usr/local/share/locale</code>&#x3002;<b>--version</b> &#x9078;&#x9805;&#x6703;&#x986F;&#x793A;&#x6240;&#x4F7F;&#x7528;&#x7684; LOCALEDIR&#x3002;</p>
+
+<p>&#x7BC4;&#x4F8B;&#xFF08;POSIX shell&#xFF09;&#xFF1A;</p>
+
+<pre><code>export DOS2UNIX_LOCALEDIR=$HOME/share/locale</code></pre>
+
+</dd>
+</dl>
+
+<h1 id="pod12">&#x56DE;&#x50B3;&#x503C;</h1>
+
+<p>&#x6210;&#x529F;&#x6642;&#x56DE;&#x50B3;&#x96F6;&#x3002;&#x767C;&#x751F;&#x7CFB;&#x7D71;&#x932F;&#x8AA4;&#x6642;&#xFF0C;&#x6703;&#x56DE;&#x50B3;&#x6700;&#x5F8C;&#x4E00;&#x500B;&#x7CFB;&#x7D71;&#x932F;&#x8AA4;&#x3002;&#x5176;&#x4ED6;&#x932F;&#x8AA4;&#x56DE;&#x50B3; 1&#x3002;</p>
+
+<p>&#x5728;&#x5B89;&#x975C;&#x6A21;&#x5F0F;&#x4E2D;&#xFF0C;&#x56DE;&#x50B3;&#x503C;&#x4E00;&#x5F8B;&#x70BA;&#x96F6;&#xFF0C;&#x9664;&#x975E;&#x4F7F;&#x7528;&#x4E86;&#x932F;&#x8AA4;&#x7684;&#x547D;&#x4EE4;&#x5217;&#x9078;&#x9805;&#x3002;</p>
+
+<h1 id="pod13">&#x6A19;&#x6E96;</h1>
+
+<p><a href="https://en.wikipedia.org/wiki/Text_file">https://en.wikipedia.org/wiki/Text_file</a></p>
+
+<p><a href="https://en.wikipedia.org/wiki/Carriage_return">https://en.wikipedia.org/wiki/Carriage_return</a></p>
+
+<p><a href="https://en.wikipedia.org/wiki/Newline">https://en.wikipedia.org/wiki/Newline</a></p>
+
+<p><a href="https://en.wikipedia.org/wiki/Unicode">https://en.wikipedia.org/wiki/Unicode</a></p>
+
+<h1 id="pod14">&#x4F5C;&#x8005;</h1>
+
+<p>Benjamin Lin - &lt;blin@socs.uts.edu.au&gt;&#x3001;Bernd Johannes Wuebben&#xFF08;mac2unix &#x6A21;&#x5F0F;&#xFF09;- &lt;wuebben@kde.org&gt;&#x3001;Christian Wurll&#xFF08;&#x52A0;&#x5165;&#x984D;&#x5916;&#x63DB;&#x884C;&#xFF09;- &lt;wurll@ira.uka.de&gt;&#x3001;Erwin Waterlander - &lt;waterlan@xs4all.nl&gt;&#xFF08;&#x7DAD;&#x8B77;&#x8005;&#xFF09;</p>
+
+<p>&#x5C08;&#x6848;&#x9801;&#x9762;&#xFF1A;<a href="https://waterlander.net/dos2unix/">https://waterlander.net/dos2unix/</a></p>
+
+<p>SourceForge &#x9801;&#x9762;&#xFF1A;<a href="https://sourceforge.net/projects/dos2unix/">https://sourceforge.net/projects/dos2unix/</a></p>
+
+<h1 id="pod15">&#x53C3;&#x898B;</h1>
+
+<p>file(1) find(1) iconv(1) locale(1) xargs(1)</p>
+
+
+</body>
+
+</html>
+
+

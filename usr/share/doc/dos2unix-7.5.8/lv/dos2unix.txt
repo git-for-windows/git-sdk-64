@@ -1,0 +1,814 @@
+NOSAUKUMS
+    dos2unix - DOS/Mac teksta failu formāta pārveidotājs uz Unix formātu un
+    otrādi
+
+KOPSAVILKUMS
+        dos2unix [opcijas] [FAILS ...] [-n IEVADES_FAILS IZVADES_FAILS ...]
+        unix2dos [opcijas] [FAILS ...] [-n IEVADES_FAILS IZVADES_FAILS ...]
+
+APRAKSTS
+    Pakotne dos2unix ietver utilītas "dos2unix" un "unix2dos", lai
+    pārveidotu vienkārša teksta failus no DOS vai Mac formāta uz Unix
+    formātu un otrādi.
+
+    DOS/Windows teksta failos rindas pārnesums, saukts arī par jaunu rindu,
+    ir divu rakstzīmju kombinācija: rakstatgrieze (CR), kam seko rindpadeve
+    (LF). Unix teksta failos rindas pārnesums ir viena rakstzīme: rindpadeve
+    (LF). Mac teksta failos pirms Mac OS X rindas pārnesums bija viena
+    rakstatgriezes (CR) rakstzīme. Mūsdienās Mac OS izmanto Unix stila (LF)
+    rindu pārnesumus.
+
+    Papildus rindu pārnesumiem dos2unix var pārveidot arī failu kodējumu.
+    Dažas DOS kodu lappuses var pārveidot uz Unix Latin-1. Un Windows
+    Unicode (UTF-16) failus var pārveidot par Unix Unicode (UTF-8) failiem.
+
+    Binārie faili tiek automātiski izlaisti, ja vien pārveide nav piespiedu.
+
+    Neparastie faili, piemēram, direktorijas un FIFO, tiek automātiski
+    izlaisti.
+
+    Simboliskās saites un to mērķi pēc noklusējuma netiek aiztikti.
+    Simboliskās saites pēc izvēles var aizstāt, vai izvadi var rakstīt
+    simboliskās saites mērķī. Rakstīšana simboliskās saites mērķī netiek
+    atbalstīta sistēmā Windows.
+
+    dos2unix tika veidots pēc SunOS/Solaris dos2unix parauga. Ir viena
+    būtiska atšķirība no sākotnējās SunOS/Solaris versijas. Šī versija pēc
+    noklusējuma veic pārveidi uz vietas (vecā faila režīms), savukārt
+    sākotnējā SunOS/Solaris versija atbalsta tikai pāru pārveidi (jaunā
+    faila režīms). Skatiet arī opcijas "-o" un "-n". Vēl viena atšķirība ir
+    tā, ka SunOS/Solaris versija pēc noklusējuma izmanto *iso* režīma
+    pārveidi, bet šī versija pēc noklusējuma izmanto *ascii* režīma
+    pārveidi.
+
+OPCIJAS
+    --  Uzskatīt visas turpmākās opcijas par failu nosaukumiem. Izmantojiet
+        šo opciju, ja vēlaties pārveidot failus, kuru nosaukumi sākas ar
+        defisi. Piemēram, lai pārveidotu failu ar nosaukumu "-foo", varat
+        izmantot šo komandu:
+
+            dos2unix -- -foo
+
+        Vai jaunā faila režīmā:
+
+            dos2unix -n -- -foo out.txt
+
+    --allow-chown
+        Atļaut mainīt faila īpašnieku vecā faila režīmā.
+
+        Ja izmantota šī opcija, pārveide netiks pārtraukta, kad vecā faila
+        režīmā nevar saglabāt sākotnējā faila lietotāja un/vai grupas
+        īpašumtiesības. Pārveide turpināsies, un pārveidotajam failam būs
+        tās pašas jaunās īpašumtiesības, kā tad, ja tas būtu pārveidots
+        jaunā faila režīmā. Skatiet arī opcijas "-o" un "-n". Šī opcija ir
+        pieejama tikai tad, ja dos2unix ir atbalsts failu lietotāja un
+        grupas īpašumtiesību saglabāšanai.
+
+    -ascii
+        Noklusējuma pārveides režīms. Skatiet arī sadaļu PĀRVEIDES REŽĪMI.
+
+    -iso
+        Pārveide starp DOS un ISO-8859-1 rakstzīmju kopu. Skatiet arī sadaļu
+        PĀRVEIDES REŽĪMI.
+
+    -1252
+        Izmantot Windows kodu lappusi 1252 (Rietumeiropas).
+
+    -437
+        Izmantot DOS kodu lappusi 437 (ASV). Tā ir noklusējuma kodu lappuse
+        ISO pārveidei.
+
+    -850
+        Izmantot DOS kodu lappusi 850 (Rietumeiropas).
+
+    -860
+        Izmantot DOS kodu lappusi 860 (portugāļu).
+
+    -863
+        Izmantot DOS kodu lappusi 863 (Kanādas franču).
+
+    -865
+        Izmantot DOS kodu lappusi 865 (Ziemeļvalstu).
+
+    -7  Pārveidot 8 bitu rakstzīmes uz 7 bitu atstarpi.
+
+    -b, --keep-bom
+        Paturēt baitu secības zīmi (BOM). Ja ievades failam ir BOM, rakstīt
+        BOM izvades failā. Tā ir noklusējuma uzvedība, pārveidojot uz DOS
+        rindu pārnesumiem. Skatiet arī opciju "-r".
+
+    -c, --convmode CONVMODE
+        Iestatīt pārveides režīmu. CONVMODE ir viens no: *ascii*, *7bit*,
+        *iso*, *mac*; noklusējums ir ascii.
+
+    -D, --display-enc ENCODING
+        Iestatīt parādītā teksta kodējumu. ENCODING ir viens no: *ansi*,
+        *unicode*, *unicodebom*, *utf8*, *utf8bom*; noklusējums ir ansi.
+
+        Šī opcija ir pieejama tikai dos2unix versijā Windows sistēmai ar
+        Unicode failu nosaukumu atbalstu. Šī opcija neietekmē faktiski
+        nolasītos un ierakstītos failu nosaukumus, tikai to, kā tie tiek
+        parādīti.
+
+        Ir vairākas teksta parādīšanas metodes Windows konsolē atkarībā no
+        teksta kodējuma. Katrai no tām ir savas priekšrocības un trūkumi.
+
+        ansi
+            dos2unix noklusējuma metode ir izmantot ANSI kodētu tekstu.
+            Priekšrocība ir atpakaļsaderība. Tā darbojas ar rastra un
+            TrueType fontiem. Dažos reģionos var būt nepieciešams nomainīt
+            aktīvo DOS OEM kodu lappusi uz Windows sistēmas ANSI kodu
+            lappusi ar komandu "chcp", jo dos2unix izmanto Windows sistēmas
+            kodu lappusi.
+
+            ansi trūkums ir tāds, ka starptautiski failu nosaukumi ar
+            rakstzīmēm, kas nav sistēmas noklusējuma kodu lappusē, netiek
+            parādīti pareizi. To vietā redzēsiet jautājuma zīmi vai
+            nepareizu simbolu. Ja nestrādājat ar svešvalodu failu
+            nosaukumiem, šī metode ir pietiekama.
+
+        unicode, unicodebom
+            unicode (Windows nosaukums kodējumam UTF-16) kodējuma
+            priekšrocība ir tā, ka teksts parasti tiek parādīts pareizi. Nav
+            nepieciešams mainīt aktīvo kodu lappusi. Lai starptautiskās
+            rakstzīmes tiktu parādītas pareizi, konsoles fonts var būt
+            jāiestata uz TrueType fontu. Ja rakstzīme nav iekļauta TrueType
+            fontā, parasti redzams mazs kvadrāts, dažreiz ar jautājuma zīmi
+            tajā.
+
+            Izmantojot ConEmu konsoli, viss teksts tiek parādīts pareizi, jo
+            ConEmu automātiski izvēlas piemērotu fontu.
+
+            unicode trūkums ir tāds, ka tas nav saderīgs ar ASCII. Izvadi
+            nav viegli apstrādāt, ja to novirza uz citu programmu.
+
+            Ja izmantota metode "unicodebom", Unicode tekstam priekšā tiks
+            likta BOM (baitu secības zīme). BOM ir nepieciešama pareizai
+            novirzīšanai vai konveijeriem programmā PowerShell.
+
+        utf8, utf8bom
+            utf8 priekšrocība ir tā, ka tas ir saderīgs ar ASCII. Konsoles
+            fonts jāiestata uz TrueType fontu. Ar TrueType fontu teksts tiek
+            parādīts līdzīgi kā ar kodējumu "unicode".
+
+            Trūkums ir tāds, ka, izmantojot noklusējuma rastra fontu, visas
+            ne-ASCII rakstzīmes tiek parādītas nepareizi. Nelasāmi kļūst ne
+            tikai unicode failu nosaukumi, bet arī tulkotie ziņojumi.
+            Windows sistēmā, kas konfigurēta Austrumāzijas reģionam,
+            ziņojumu parādīšanas laikā konsole var stipri mirgot.
+
+            ConEmu konsolē utf8 kodēšanas metode darbojas labi.
+
+            Ja izmantota metode "utf8bom", UTF-8 tekstam priekšā tiks likta
+            BOM (baitu secības zīme). BOM ir nepieciešama pareizai
+            novirzīšanai vai konveijeriem programmā PowerShell.
+
+        Noklusējuma kodējumu var mainīt ar vides mainīgo
+        DOS2UNIX_DISPLAY_ENC, iestatot to uz "unicode", "unicodebom", "utf8"
+        vai "utf8bom".
+
+    -e, --add-eol
+        Pievienot pēdējai rindai rindas pārnesumu, ja tā nav. Tas darbojas
+        jebkurai pārveidei.
+
+        Failam, kas pārveidots no DOS uz Unix formātu, pēdējā rindā var
+        trūkt rindas pārnesuma. Ir teksta redaktori, kas raksta teksta
+        failus bez rindas pārnesuma pēdējā rindā. Dažām Unix programmām ir
+        problēmas ar šādu failu apstrādi, jo POSIX standarts nosaka, ka
+        katrai teksta faila rindai jābeidzas ar noslēdzošu jaunas rindas
+        rakstzīmi. Piemēram, failu apvienošana var nedot gaidīto rezultātu.
+
+    --error-binary
+        Atgriezt kļūdu, ja tiek izlaists binārs fails.
+
+    -f, --force
+        Piespiedu kārtā pārveidot binārus failus.
+
+    -gb, --gb18030
+        Windows sistēmā UTF-16 faili pēc noklusējuma tiek pārveidoti uz
+        UTF-8 neatkarīgi no lokāles iestatījuma. Izmantojiet šo opciju, lai
+        pārveidotu UTF-16 failus uz GB18030. Šī opcija ir pieejama tikai
+        sistēmā Windows. Skatiet arī sadaļu GB18030.
+
+    -h, --help
+        Parādīt palīdzību un iziet.
+
+    -i[FLAGS], --info[=FLAGS] FAILS ...
+        Parādīt informāciju par failu. Pārveide netiek veikta.
+
+        Tiek izvadīta šāda informācija šādā secībā: DOS rindu pārnesumu
+        skaits, Unix rindu pārnesumu skaits, Mac rindu pārnesumu skaits,
+        baitu secības zīme, teksts vai binārs, faila nosaukums.
+
+        Izvades piemērs:
+
+             6       0       0  no_bom    text    dos.txt
+             0       6       0  no_bom    text    unix.txt
+             0       0       6  no_bom    text    mac.txt
+             6       6       6  no_bom    text    mixed.txt
+            50       0       0  UTF-16LE  text    utf16le.txt
+             0      50       0  no_bom    text    utf8unix.txt
+            50       0       0  UTF-8     text    utf8dos.txt
+             2     418     219  no_bom    binary  dos2unix.exe
+
+        Ņemiet vērā, ka dažreiz binārs fails var tikt kļūdaini uzskatīts par
+        teksta failu. Skatiet arī opciju "-s".
+
+        Ja papildus izmantota opcija "-e" vai "--add-eol", tiek izvadīts arī
+        pēdējās rindas rindas pārnesuma tips vai "noeol", ja tāda nav.
+
+        Izvades piemērs:
+
+             6       0       0  no_bom    text   dos     dos.txt
+             0       6       0  no_bom    text   unix    unix.txt
+             0       0       6  no_bom    text   mac     mac.txt
+             1       0       0  no_bom    text   noeol   noeol_dos.txt
+
+        Pēc izvēles var iestatīt papildu karogus, lai mainītu izvadi. Var
+        pievienot vienu vai vairākus karogus.
+
+        0   Izvadīt failu informācijas rindas, kam seko nulles rakstzīme,
+            nevis jaunas rindas rakstzīme. Tas ļauj pareizi interpretēt
+            failu nosaukumus ar atstarpēm vai pēdiņām, ja izmantots karogs
+            c. Izmantojiet šo karogu kopā ar xargs(1) opciju -0 vai
+            "--null".
+
+        d   Izvadīt DOS rindu pārnesumu skaitu.
+
+        u   Izvadīt Unix rindu pārnesumu skaitu.
+
+        m   Izvadīt Mac rindu pārnesumu skaitu.
+
+        b   Izvadīt baitu secības zīmi.
+
+        t   Izvadīt, vai fails ir teksta vai binārs.
+
+        e   Izvadīt pēdējās rindas rindas pārnesuma tipu vai "noeol", ja
+            tāda nav.
+
+        c   Izvadīt tikai tos failus, kas tiktu pārveidoti.
+
+            Ar karogu "c" dos2unix izvadīs tikai tos failus, kas satur DOS
+            rindu pārnesumus, unix2dos izvadīs tikai to failu nosaukumus,
+            kuros ir Unix rindu pārnesumi.
+
+            Ja papildus izmantota opcija "-e" vai "--add-eol", tiks izvadīti
+            arī faili, kuru pēdējā rindā trūkst rindas pārnesuma.
+
+        h   Izvadīt galveni.
+
+        p   Rādīt failu nosaukumus bez ceļa.
+
+        Piemēri:
+
+        Rādīt informāciju par visiem *.txt failiem:
+
+            dos2unix -i *.txt
+
+        Rādīt tikai DOS rindu pārnesumu un Unix rindu pārnesumu skaitu:
+
+            dos2unix -idu *.txt
+
+        Rādīt tikai baitu secības zīmi:
+
+            dos2unix --info=b *.txt
+
+        Uzskaitīt failus, kuros ir DOS rindu pārnesumi:
+
+            dos2unix -ic *.txt
+
+        Uzskaitīt failus, kuros ir Unix rindu pārnesumi:
+
+            unix2dos -ic *.txt
+
+        Uzskaitīt failus, kuros ir DOS rindu pārnesumi vai kuru pēdējā rindā
+        trūkst rindas pārnesuma:
+
+            dos2unix -e -ic *.txt
+
+        Pārveidot tikai failus, kuros ir DOS rindu pārnesumi, un atstāt
+        pārējos failus neaiztiktus:
+
+            dos2unix -ic0 *.txt | xargs -0 dos2unix
+
+        Atrast teksta failus, kuros ir DOS rindu pārnesumi:
+
+            find -name '*.txt' -print0 | xargs -0 dos2unix -ic
+
+    -k, --keepdate
+        Saglabāt izvades faila datumspiedolu tādu pašu kā ievades failam.
+
+    -L, --license
+        Parādīt programmas licenci.
+
+    -l, --newline
+        Pievienot papildu jaunu rindu.
+
+        dos2unix: tikai DOS rindu pārnesumi tiek mainīti uz diviem Unix
+        rindu pārnesumiem. Mac režīmā tikai Mac rindu pārnesumi tiek mainīti
+        uz diviem Unix rindu pārnesumiem.
+
+        unix2dos: tikai Unix rindu pārnesumi tiek mainīti uz diviem DOS
+        rindu pārnesumiem. Mac režīmā Unix rindu pārnesumi tiek mainīti uz
+        diviem Mac rindu pārnesumiem.
+
+    -m, --add-bom
+        Rakstīt izvades failā baitu secības zīmi (BOM). Pēc noklusējuma tiek
+        rakstīta UTF-8 BOM.
+
+        Ja ievades fails ir UTF-16 un izmantota opcija "-u", tiks rakstīta
+        UTF-16 BOM.
+
+        Nekad neizmantojiet šo opciju, ja izvades kodējums nav UTF-8, UTF-16
+        vai GB18030. Skatiet arī sadaļu UNICODE.
+
+    -n, --newfile IEVADES_FAILS IZVADES_FAILS ...
+        Jaunā faila režīms. Pārveidot failu IEVADES_FAILS un rakstīt izvadi
+        failā IZVADES_FAILS. Failu nosaukumi jānorāda pāros, un
+        aizstājējzīmju nosaukumus *nedrīkst* izmantot, citādi jūs
+        *zaudēsiet* savus failus.
+
+        Persona, kas sāk pārveidi jaunā faila (pāru) režīmā, būs pārveidotā
+        faila īpašnieks. Jaunā faila lasīšanas/rakstīšanas atļaujas būs
+        sākotnējā faila atļaujas mīnus tās personas umask(1), kas palaiž
+        pārveidi.
+
+    --no-allow-chown
+        Neatļaut mainīt faila īpašnieku vecā faila režīmā (noklusējums).
+
+        Pārtraukt pārveidi, ja vecā faila režīmā nevar saglabāt sākotnējā
+        faila lietotāja un/vai grupas īpašumtiesības. Skatiet arī opcijas
+        "-o" un "-n". Šī opcija ir pieejama tikai tad, ja dos2unix ir
+        atbalsts failu lietotāja un grupas īpašumtiesību saglabāšanai.
+
+    --no-add-eol
+        Nepievienot pēdējai rindai rindas pārnesumu, ja tā nav
+        (noklusējums).
+
+    --no-error-binary
+        Neatgriezt kļūdu, ja tiek izlaists binārs fails (noklusējums).
+
+    -O, --to-stdout
+        Rakstīt standarta izvadē kā Unix filtrs. Izmantojiet opciju "-o",
+        lai atgrieztos vecā faila (uz vietas) režīmā.
+
+        Kopā ar opciju "-e" failus var pareizi apvienot. Nav sapludinātu
+        pēdējo un pirmo rindu un nav Unicode baitu secības zīmju apvienotā
+        faila vidū. Piemērs:
+
+            dos2unix -e -O file1.txt file2.txt > output.txt
+
+    -o, --oldfile FAILS ...
+        Vecā faila režīms. Pārveidot failu FAILS un pārrakstīt to ar izvadi.
+        Pēc noklusējuma programma darbojas šajā režīmā. Var izmantot
+        aizstājējzīmju nosaukumus.
+
+        Vecā faila (uz vietas) režīmā pārveidotajam failam ir tas pats
+        īpašnieks, grupa un lasīšanas/rakstīšanas atļaujas kā sākotnējam
+        failam. Arī tad, ja failu pārveido cits lietotājs, kuram ir
+        rakstīšanas atļaujas failam (piem., lietotājs root). Pārveide tiks
+        pārtraukta, ja sākotnējās vērtības nav iespējams saglabāt. Īpašnieka
+        maiņa varētu nozīmēt, ka sākotnējais īpašnieks vairs nevar nolasīt
+        failu. Grupas maiņa varētu radīt drošības risku — fails varētu kļūt
+        lasāms personām, kurām tas nav paredzēts. Īpašnieka, grupas un
+        lasīšanas/rakstīšanas atļauju saglabāšana tiek atbalstīta tikai Unix
+        sistēmā.
+
+        Lai pārbaudītu, vai dos2unix ir atbalsts failu lietotāja un grupas
+        īpašumtiesību saglabāšanai, ierakstiet "dos2unix -V".
+
+        Pārveide vienmēr notiek ar pagaidu faila starpniecību. Ja pārveides
+        vidū rodas kļūda, pagaidu fails tiek izdzēsts un sākotnējais fails
+        paliek neskarts. Ja pārveide ir veiksmīga, sākotnējais fails tiek
+        aizstāts ar pagaidu failu. Jums var būt rakstīšanas atļauja
+        sākotnējam failam, bet nav atļaujas pagaidu failam piešķirt tādas
+        pašas lietotāja un/vai grupas īpašumtiesības, kādas ir sākotnējam
+        failam. Tas nozīmē, ka jūs nevarat saglabāt sākotnējā faila
+        lietotāja un/vai grupas īpašumtiesības. Šādā gadījumā varat izmantot
+        opciju "--allow-chown", lai turpinātu pārveidi:
+
+            dos2unix --allow-chown foo.txt
+
+        Vēl viena iespēja ir izmantot jaunā faila režīmu:
+
+            dos2unix -n foo.txt foo.txt
+
+        Opcijas "--allow-chown" priekšrocība ir tā, ka varat izmantot
+        aizstājējzīmes, un īpašumtiesību rekvizīti tiks saglabāti, kad vien
+        iespējams.
+
+    -q, --quiet
+        Klusais režīms. Apspiest visus brīdinājumus un ziņojumus. Atgrieztā
+        vērtība ir nulle. Izņemot gadījumus, kad izmantotas nepareizas
+        komandrindas opcijas.
+
+    -r, --remove-bom
+        Noņemt baitu secības zīmi (BOM). Nerakstīt BOM izvades failā. Tā ir
+        noklusējuma uzvedība, pārveidojot uz Unix rindu pārnesumiem. Skatiet
+        arī opciju "-b".
+
+    -s, --safe
+        Izlaist binārus failus (noklusējums).
+
+        Bināro failu izlaišana tiek veikta, lai izvairītos no nejaušām
+        kļūdām. Ņemiet vērā, ka bināro failu noteikšana nav 100% droša.
+        Ievades failos tiek meklēti binārie simboli, kas parasti nav
+        sastopami teksta failos. Ir iespējams, ka binārs fails satur tikai
+        parastas teksta rakstzīmes. Šāds binārs fails kļūdaini tiks
+        uzskatīts par teksta failu.
+
+        Pēc noklusējuma, izlaižot bināru failu, kļūda netiek atgriezta. Ja
+        izmantota opcija "--error-binary", tiek atgriezta kļūda.
+
+    -u, --keep-utf16
+        Saglabāt ievades faila sākotnējo UTF-16 kodējumu. Izvades fails tiks
+        rakstīts tajā pašā UTF-16 kodējumā (little-endian vai big-endian) kā
+        ievades fails. Tas novērš pārveidi uz UTF-8. Attiecīgi tiks rakstīta
+        UTF-16 BOM. Šo opciju var atspējot ar opciju "-ascii".
+
+    -ul, --assume-utf16le
+        Pieņemt, ka ievades faila formāts ir UTF-16LE.
+
+        Ja ievades failā ir baitu secības zīme, BOM ir prioritāte pār šo
+        opciju.
+
+        Ja pieņēmums bija nepareizs (ievades fails nebija UTF-16LE formātā)
+        un pārveide izdevās, iegūsiet UTF-8 izvades failu ar nepareizu
+        tekstu. Nepareizo pārveidi var atsaukt ar iconv(1), pārveidojot
+        UTF-8 izvades failu atpakaļ uz UTF-16LE. Tādējādi tiks atgūts
+        sākotnējais fails.
+
+        UTF-16LE pieņēmums darbojas kā *pārveides režīms*. Pārslēdzoties uz
+        noklusējuma *ascii* režīmu, UTF-16LE pieņēmums tiek izslēgts.
+
+    -ub, --assume-utf16be
+        Pieņemt, ka ievades faila formāts ir UTF-16BE.
+
+        Šī opcija darbojas tāpat kā opcija "-ul".
+
+    -v, --verbose
+        Rādīt detalizētus ziņojumus. Tiek rādīta papildu informācija par
+        baitu secības zīmēm un pārveidoto rindu pārnesumu skaitu.
+
+    -F, --follow-symlink
+        Sekot simboliskajām saitēm un pārveidot to mērķus.
+
+    -R, --replace-symlink
+        Aizstāt simboliskās saites ar pārveidotajiem failiem (sākotnējie
+        mērķa faili paliek nemainīti).
+
+    -S, --skip-symlink
+        Saglabāt simboliskās saites un mērķus nemainītus (noklusējums).
+
+    -V, --version
+        Parādīt informāciju par versiju un iziet.
+
+MAC REŽĪMS
+    Pēc noklusējuma rindu pārnesumi tiek pārveidoti no DOS uz Unix un
+    otrādi. Mac rindu pārnesumi netiek pārveidoti.
+
+    Mac režīmā rindu pārnesumi tiek pārveidoti no Mac uz Unix un otrādi. DOS
+    rindu pārnesumi netiek mainīti.
+
+    Lai darbotos Mac režīmā, izmantojiet komandrindas opciju "-c mac" vai
+    komandas "mac2unix" vai "unix2mac".
+
+PĀRVEIDES REŽĪMI
+    ascii
+        Tas ir noklusējuma pārveides režīms. Šis režīms paredzēts ASCII un
+        ar ASCII saderīgi kodētu failu, piemēram, UTF-8, pārveidei.
+        Iespējojot ascii režīmu, tiek atspējots 7bit un iso režīms.
+
+        Ja dos2unix ir UTF-16 atbalsts, UTF-16 kodēti faili POSIX sistēmās
+        tiek pārveidoti uz pašreizējās lokāles rakstzīmju kodējumu, bet
+        Windows sistēmā — uz UTF-8. Iespējojot ascii režīmu, tiek atspējota
+        opcija UTF-16 kodējuma saglabāšanai ("-u") un opcijas UTF-16 ievades
+        pieņemšanai ("-ul" un "-ub"). Lai uzzinātu, vai dos2unix ir UTF-16
+        atbalsts, ierakstiet "dos2unix -V". Skatiet arī sadaļu UNICODE.
+
+    7bit
+        Šajā režīmā visas 8 bitu ne-ASCII rakstzīmes (ar vērtībām no 128
+        līdz 255) tiek pārveidotas par 7 bitu atstarpi.
+
+    iso Rakstzīmes tiek pārveidotas starp DOS rakstzīmju kopu (kodu lappusi)
+        un ISO rakstzīmju kopu ISO-8859-1 (Latin-1) Unix sistēmā. DOS
+        rakstzīmes bez ISO-8859-1 ekvivalenta, kurām pārveide nav iespējama,
+        tiek pārveidotas par punktu. Tas pats attiecas uz ISO-8859-1
+        rakstzīmēm bez DOS atbilsmes.
+
+        Ja izmantota tikai opcija "-iso", dos2unix mēģinās noteikt aktīvo
+        kodu lappusi. Ja tas nav iespējams, dos2unix izmantos noklusējuma
+        kodu lappusi CP437, ko galvenokārt izmanto ASV. Lai piespiestu
+        konkrētu kodu lappusi, izmantojiet opcijas -437 (ASV), -850
+        (Rietumeiropas), -860 (portugāļu), -863 (Kanādas franču) vai -865
+        (Ziemeļvalstu). Tiek atbalstīta arī Windows kodu lappuse CP1252
+        (Rietumeiropas) ar opciju -1252. Citām kodu lappusēm izmantojiet
+        dos2unix kopā ar iconv(1). Iconv var pārveidot starp garu rakstzīmju
+        kodējumu sarakstu.
+
+        Nekad neizmantojiet ISO pārveidi Unicode teksta failiem. Tā sabojās
+        UTF-8 kodētus failus.
+
+        Daži piemēri:
+
+        Pārveidot no DOS noklusējuma kodu lappuses uz Unix Latin-1:
+
+            dos2unix -iso -n in.txt out.txt
+
+        Pārveidot no DOS CP850 uz Unix Latin-1:
+
+            dos2unix -850 -n in.txt out.txt
+
+        Pārveidot no Windows CP1252 uz Unix Latin-1:
+
+            dos2unix -1252 -n in.txt out.txt
+
+        Pārveidot no Windows CP1252 uz Unix UTF-8 (Unicode):
+
+            iconv -f CP1252 -t UTF-8 in.txt | dos2unix > out.txt
+
+        Pārveidot no Unix Latin-1 uz DOS noklusējuma kodu lappusi:
+
+            unix2dos -iso -n in.txt out.txt
+
+        Pārveidot no Unix Latin-1 uz DOS CP850:
+
+            unix2dos -850 -n in.txt out.txt
+
+        Pārveidot no Unix Latin-1 uz Windows CP1252:
+
+            unix2dos -1252 -n in.txt out.txt
+
+        Pārveidot no Unix UTF-8 (Unicode) uz Windows CP1252:
+
+            unix2dos < in.txt | iconv -f UTF-8 -t CP1252 > out.txt
+
+        Skatiet arī <https://czyborra.com/charsets/codepages.html> un
+        <https://czyborra.com/charsets/iso8859.html>.
+
+UNICODE
+  Kodējumi
+    Pastāv dažādi Unicode kodējumi. Unix un Linux sistēmās Unicode faili
+    parasti ir kodēti UTF-8 kodējumā. Windows sistēmā Unicode teksta failus
+    var kodēt UTF-8, UTF-16 vai UTF-16 big-endian, bet visbiežāk tie ir
+    kodēti UTF-16 formātā.
+
+  Pārveide
+    Unicode teksta failos var būt DOS, Unix vai Mac rindu pārnesumi, tāpat
+    kā ASCII teksta failos.
+
+    Visas dos2unix un unix2dos versijas var pārveidot UTF-8 kodētus failus,
+    jo UTF-8 tika izstrādāts atpakaļsaderībai ar ASCII.
+
+    dos2unix un unix2dos ar Unicode UTF-16 atbalstu var nolasīt
+    little-endian un big-endian UTF-16 kodētus teksta failus. Lai uzzinātu,
+    vai dos2unix ir būvēts ar UTF-16 atbalstu, ierakstiet "dos2unix -V".
+
+    Unix/Linux sistēmā UTF-16 kodēti faili tiek pārveidoti uz lokāles
+    rakstzīmju kodējumu. Lai uzzinātu, kāds ir lokāles rakstzīmju kodējums,
+    izmantojiet komandu locale(1). Ja pārveide nav iespējama, radīsies
+    pārveides kļūda, un fails tiks izlaists.
+
+    Windows sistēmā UTF-16 faili pēc noklusējuma tiek pārveidoti uz UTF-8.
+    UTF-8 formāta teksta faili ir labi atbalstīti gan Windows, gan
+    Unix/Linux sistēmā.
+
+    UTF-16 un UTF-8 kodējumi ir pilnībā saderīgi, pārveidē netiks zaudēts
+    nekāds teksts. Ja rodas UTF-16 uz UTF-8 pārveides kļūda, piemēram, ja
+    UTF-16 ievades failā ir kļūda, fails tiks izlaists.
+
+    Ja izmantota opcija "-u", izvades fails tiks rakstīts tajā pašā UTF-16
+    kodējumā kā ievades fails. Opcija "-u" novērš pārveidi uz UTF-8.
+
+    dos2unix un unix2dos nav opcijas UTF-8 failu pārveidei uz UTF-16.
+
+    ISO un 7 bitu režīma pārveide nedarbojas UTF-16 failiem.
+
+  Baitu secības zīme
+    Windows sistēmā Unicode teksta failiem parasti ir baitu secības zīme
+    (BOM), jo daudzas Windows programmas (tostarp Notepad) pēc noklusējuma
+    pievieno BOM. Skatiet arī
+    <https://en.wikipedia.org/wiki/Byte_order_mark>.
+
+    Unix sistēmā Unicode failiem parasti nav BOM. Tiek pieņemts, ka teksta
+    faili ir kodēti lokāles rakstzīmju kodējumā.
+
+    dos2unix var noteikt, vai fails ir UTF-16 formātā, tikai tad, ja failam
+    ir BOM. Ja UTF-16 failam nav BOM, dos2unix uzskatīs failu par bināru
+    failu.
+
+    Lai pārveidotu UTF-16 failu bez BOM, izmantojiet opciju "-ul" vai "-ub".
+
+    dos2unix pēc noklusējuma neraksta BOM izvades failā. Ar opciju "-b"
+    dos2unix raksta BOM, ja ievades failam ir BOM.
+
+    unix2dos pēc noklusējuma raksta BOM izvades failā, ja ievades failam ir
+    BOM. Izmantojiet opciju "-r", lai noņemtu BOM.
+
+    dos2unix un unix2dos vienmēr raksta BOM, ja izmantota opcija "-m".
+
+  Unicode failu nosaukumi sistēmā Windows
+    dos2unix ir neobligāts atbalsts Unicode failu nosaukumu lasīšanai un
+    rakstīšanai Windows komandu uzvednē. Tas nozīmē, ka dos2unix var atvērt
+    failus, kuru nosaukumā ir rakstzīmes, kas nav daļa no noklusējuma
+    sistēmas ANSI kodu lappuses. Lai uzzinātu, vai dos2unix Windows sistēmai
+    ir būvēts ar Unicode failu nosaukumu atbalstu, ierakstiet "dos2unix -V".
+
+    Ir dažas problēmas ar Unicode failu nosaukumu parādīšanu Windows
+    konsolē. Skatiet opciju "-D", "--display-enc". Failu nosaukumi konsolē
+    var tikt parādīti nepareizi, bet faili tiks rakstīti ar pareizu
+    nosaukumu.
+
+  Unicode piemēri
+    Pārveidot no Windows UTF-16 (ar BOM) uz Unix UTF-8:
+
+        dos2unix -n in.txt out.txt
+
+    Pārveidot no Windows UTF-16LE (bez BOM) uz Unix UTF-8:
+
+        dos2unix -ul -n in.txt out.txt
+
+    Pārveidot no Unix UTF-8 uz Windows UTF-8 ar BOM:
+
+        unix2dos -m -n in.txt out.txt
+
+    Pārveidot no Unix UTF-8 uz Windows UTF-16:
+
+        unix2dos < in.txt | iconv -f UTF-8 -t UTF-16 > out.txt
+
+GB18030
+    GB18030 ir Ķīnas valdības standarts. GB18030 standarta obligātā
+    apakškopa ir oficiāli prasīta visiem programmatūras produktiem, ko
+    pārdod Ķīnā. Skatiet arī <https://en.wikipedia.org/wiki/GB_18030>.
+
+    GB18030 ir pilnībā saderīgs ar Unicode, un to var uzskatīt par Unicode
+    transformācijas formātu. Tāpat kā UTF-8, GB18030 ir saderīgs ar ASCII.
+    GB18030 ir saderīgs arī ar Windows kodu lappusi 936, ko sauc arī par
+    GBK.
+
+    Unix/Linux sistēmā UTF-16 faili tiek pārveidoti uz GB18030, ja lokāles
+    kodējums ir iestatīts uz GB18030. Ņemiet vērā, ka tas darbosies tikai
+    tad, ja sistēma atbalsta šo lokāli. Lai iegūtu atbalstīto lokāļu
+    sarakstu, izmantojiet komandu "locale -a".
+
+    Windows sistēmā, lai pārveidotu UTF-16 failus uz GB18030, jāizmanto
+    opcija "-gb".
+
+    GB18030 kodētiem failiem var būt baitu secības zīme, tāpat kā Unicode
+    failiem.
+
+PIEMĒRI
+    Lasīt ievadi no 'stdin' un rakstīt izvadi uz 'stdout':
+
+        dos2unix < a.txt
+        cat a.txt | dos2unix
+
+    Pārveidot un aizstāt a.txt. Pārveidot un aizstāt b.txt:
+
+        dos2unix a.txt b.txt
+        dos2unix -o a.txt b.txt
+
+    Pārveidot un aizstāt a.txt ascii pārveides režīmā:
+
+        dos2unix a.txt
+
+    Pārveidot un aizstāt a.txt ascii pārveides režīmā, pārveidot un aizstāt
+    b.txt 7bit pārveides režīmā:
+
+        dos2unix a.txt -c 7bit b.txt
+        dos2unix -c ascii a.txt -c 7bit b.txt
+        dos2unix -ascii a.txt -7 b.txt
+
+    Pārveidot a.txt no Mac uz Unix formātu:
+
+        dos2unix -c mac a.txt
+        mac2unix a.txt
+
+    Pārveidot a.txt no Unix uz Mac formātu:
+
+        unix2dos -c mac a.txt
+        unix2mac a.txt
+
+    Pārveidot un aizstāt a.txt, saglabājot sākotnējo datumspiedolu:
+
+        dos2unix -k a.txt
+        dos2unix -k -o a.txt
+
+    Pārveidot a.txt un rakstīt e.txt:
+
+        dos2unix -n a.txt e.txt
+
+    Pārveidot a.txt un rakstīt e.txt, saglabāt e.txt datumspiedolu tādu pašu
+    kā a.txt:
+
+        dos2unix -k -n a.txt e.txt
+
+    Pārveidot un aizstāt a.txt, pārveidot b.txt un rakstīt e.txt:
+
+        dos2unix a.txt -n b.txt e.txt
+        dos2unix -o a.txt -n b.txt e.txt
+
+    Pārveidot c.txt un rakstīt e.txt, pārveidot un aizstāt a.txt, pārveidot
+    un aizstāt b.txt, pārveidot d.txt un rakstīt f.txt:
+
+        dos2unix -n c.txt e.txt -o a.txt b.txt -n d.txt f.txt
+
+REKURSĪVĀ PĀRVEIDE
+    Unix čaulā var izmantot komandas find(1) un xargs(1), lai rekursīvi
+    palaistu dos2unix visiem teksta failiem direktoriju kokā. Piemēram, lai
+    pārveidotu visus .txt failus direktoriju kokā zem pašreizējās
+    direktorijas, ierakstiet:
+
+        find . -name '*.txt' -print0 |xargs -0 dos2unix
+
+    find(1) opcija "-print0" un atbilstošā xargs(1) opcija -0 ir
+    nepieciešamas, ja ir faili ar atstarpēm vai pēdiņām nosaukumā. Pretējā
+    gadījumā šīs opcijas var izlaist. Cita iespēja ir izmantot find(1) ar
+    opciju "-exec":
+
+        find . -name '*.txt' -exec dos2unix {} \;
+
+    Windows komandu uzvednē var izmantot šo komandu:
+
+        for /R %G in (*.txt) do dos2unix "%G"
+
+    PowerShell lietotāji Windows PowerShell var izmantot šo komandu:
+
+        get-childitem -path . -filter '*.txt' -recurse | foreach-object {dos2unix $_.Fullname}
+
+LOKALIZĀCIJA
+    LANG
+        Primāro valodu izvēlas ar vides mainīgo LANG. Mainīgais LANG sastāv
+        no vairākām daļām. Pirmā daļa ir valodas kods mazajiem burtiem. Otrā
+        daļa nav obligāta, un tā ir valsts kods lielajiem burtiem, kam
+        priekšā ir pasvītra. Ir arī neobligāta trešā daļa: rakstzīmju
+        kodējums, kam priekšā ir punkts. Daži piemēri POSIX standarta tipa
+        čaulām:
+
+            export LANG=nl               holandiešu
+            export LANG=nl_NL            holandiešu, Nīderlande
+            export LANG=nl_BE            holandiešu, Beļģija
+            export LANG=es_ES            spāņu, Spānija
+            export LANG=es_MX            spāņu, Meksika
+            export LANG=en_US.iso88591   angļu, ASV, Latin-1 kodējums
+            export LANG=en_GB.UTF-8      angļu, Apvienotā Karaliste, UTF-8 kodējums
+
+        Pilnu valodu un valstu kodu sarakstu skatiet gettext rokasgrāmatā:
+        <https://www.gnu.org/software/gettext/manual/html_node/Usual-Languag
+        e-Codes.html>
+
+        Unix sistēmās lokālei specifisku informāciju var iegūt ar komandu
+        locale(1).
+
+    LANGUAGE
+        Ar vides mainīgo LANGUAGE var norādīt ar koliem atdalītu valodu
+        prioritāšu sarakstu. dos2unix dod priekšroku LANGUAGE pār LANG.
+        Piemēram, vispirms holandiešu un tad vācu: "LANGUAGE=nl:de". Pirms
+        varat izmantot valodu prioritāšu sarakstu ar mainīgo LANGUAGE,
+        vispirms jāiespējo lokalizācija, iestatot LANG (vai LC_ALL) uz
+        vērtību, kas nav "C". Skatiet arī gettext rokasgrāmatu:
+        <https://www.gnu.org/software/gettext/manual/html_node/The-LANGUAGE-
+        variable.html>
+
+        Ja izvēlaties valodu, kas nav pieejama, saņemsiet standarta angļu
+        ziņojumus.
+
+    DOS2UNIX_LOCALEDIR
+        Ar vides mainīgo DOS2UNIX_LOCALEDIR var ignorēt kompilēšanas laikā
+        iestatīto LOCALEDIR. LOCALEDIR izmanto valodu failu atrašanai. GNU
+        noklusējuma vērtība ir "/usr/local/share/locale". Opcija --version
+        parādīs izmantoto LOCALEDIR.
+
+        Piemērs (POSIX čaula):
+
+            export DOS2UNIX_LOCALEDIR=$HOME/share/locale
+
+ATGRIEZTĀ VĒRTĪBA
+    Veiksmes gadījumā tiek atgriezta nulle. Ja rodas sistēmas kļūda, tiek
+    atgriezta pēdējā sistēmas kļūda. Citu kļūdu gadījumā tiek atgriezts 1.
+
+    Klusajā režīmā atgrieztā vērtība vienmēr ir nulle, izņemot gadījumus,
+    kad izmantotas nepareizas komandrindas opcijas.
+
+STANDARTI
+    <https://en.wikipedia.org/wiki/Text_file>
+
+    <https://en.wikipedia.org/wiki/Carriage_return>
+
+    <https://en.wikipedia.org/wiki/Newline>
+
+    <https://en.wikipedia.org/wiki/Unicode>
+
+AUTORI
+    Benjamin Lin - <blin@socs.uts.edu.au>, Bernd Johannes Wuebben (mac2unix
+    režīms) - <wuebben@kde.org>, Christian Wurll (papildu jauna rinda) -
+    <wurll@ira.uka.de>, Erwin Waterlander - <waterlan@xs4all.nl>
+    (uzturētājs)
+
+    Projekta lapa: <https://waterlander.net/dos2unix/>
+
+    SourceForge lapa: <https://sourceforge.net/projects/dos2unix/>
+
+SKATĪT ARĪ
+    file(1) find(1) iconv(1) locale(1) xargs(1)
+

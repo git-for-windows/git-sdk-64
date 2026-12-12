@@ -1,0 +1,838 @@
+<?xml version="1.0" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>dos2unix 7.5.8 - DOS/Mac teksta failu form&#x101;ta p&#x101;rveidot&#x101;js uz Unix form&#x101;tu un otr&#x101;di</title>
+<meta http-equiv="content-type" content="text/html; charset=utf-8" />
+<link rev="made" href="mailto:ASSI@walter.nonet" />
+</head>
+
+<body>
+
+
+
+<ul id="index">
+  <li><a href="#NOSAUKUMS">NOSAUKUMS</a></li>
+  <li><a href="#KOPSAVILKUMS">KOPSAVILKUMS</a></li>
+  <li><a href="#APRAKSTS">APRAKSTS</a></li>
+  <li><a href="#OPCIJAS">OPCIJAS</a></li>
+  <li><a href="#MAC-RE-MS">MAC RE&#x17D;&#x12A;MS</a></li>
+  <li><a href="#P-RVEIDES-RE-MI">P&#x100;RVEIDES RE&#x17D;&#x12A;MI</a></li>
+  <li><a href="#UNICODE">UNICODE</a>
+    <ul>
+      <li><a href="#Kod-jumi">Kod&#x113;jumi</a></li>
+      <li><a href="#P-rveide">P&#x101;rveide</a></li>
+      <li><a href="#Baitu-sec-bas-z-me">Baitu sec&#x12B;bas z&#x12B;me</a></li>
+      <li><a href="#Unicode-failu-nosaukumi-sist-m-Windows">Unicode failu nosaukumi sist&#x113;m&#x101; Windows</a></li>
+      <li><a href="#Unicode-piem-ri">Unicode piem&#x113;ri</a></li>
+    </ul>
+  </li>
+  <li><a href="#GB18030">GB18030</a></li>
+  <li><a href="#PIEM-RI">PIEM&#x112;RI</a></li>
+  <li><a href="#REKURS-V-P-RVEIDE">REKURS&#x12A;V&#x100; P&#x100;RVEIDE</a></li>
+  <li><a href="#LOKALIZ-CIJA">LOKALIZ&#x100;CIJA</a></li>
+  <li><a href="#ATGRIEZT-V-RT-BA">ATGRIEZT&#x100; V&#x112;RT&#x12A;BA</a></li>
+  <li><a href="#STANDARTI">STANDARTI</a></li>
+  <li><a href="#AUTORI">AUTORI</a></li>
+  <li><a href="#SKAT-T-AR">SKAT&#x12A;T AR&#x12A;</a></li>
+</ul>
+
+<h1 id="NOSAUKUMS">NOSAUKUMS</h1>
+
+<p>dos2unix - DOS/Mac teksta failu form&#x101;ta p&#x101;rveidot&#x101;js uz Unix form&#x101;tu un otr&#x101;di</p>
+
+<h1 id="KOPSAVILKUMS">KOPSAVILKUMS</h1>
+
+<pre><code>dos2unix [opcijas] [FAILS ...] [-n IEVADES_FAILS IZVADES_FAILS ...]
+unix2dos [opcijas] [FAILS ...] [-n IEVADES_FAILS IZVADES_FAILS ...]</code></pre>
+
+<h1 id="APRAKSTS">APRAKSTS</h1>
+
+<p>Pakotne dos2unix ietver util&#x12B;tas <code>dos2unix</code> un <code>unix2dos</code>, lai p&#x101;rveidotu vienk&#x101;r&scaron;a teksta failus no DOS vai Mac form&#x101;ta uz Unix form&#x101;tu un otr&#x101;di.</p>
+
+<p>DOS/Windows teksta failos rindas p&#x101;rnesums, saukts ar&#x12B; par jaunu rindu, ir divu rakstz&#x12B;mju kombin&#x101;cija: rakstatgrieze (CR), kam seko rindpadeve (LF). Unix teksta failos rindas p&#x101;rnesums ir viena rakstz&#x12B;me: rindpadeve (LF). Mac teksta failos pirms Mac OS X rindas p&#x101;rnesums bija viena rakstatgriezes (CR) rakstz&#x12B;me. M&#x16B;sdien&#x101;s Mac OS izmanto Unix stila (LF) rindu p&#x101;rnesumus.</p>
+
+<p>Papildus rindu p&#x101;rnesumiem dos2unix var p&#x101;rveidot ar&#x12B; failu kod&#x113;jumu. Da&#x17E;as DOS kodu lappuses var p&#x101;rveidot uz Unix Latin-1. Un Windows Unicode (UTF-16) failus var p&#x101;rveidot par Unix Unicode (UTF-8) failiem.</p>
+
+<p>Bin&#x101;rie faili tiek autom&#x101;tiski izlaisti, ja vien p&#x101;rveide nav piespiedu.</p>
+
+<p>Neparastie faili, piem&#x113;ram, direktorijas un FIFO, tiek autom&#x101;tiski izlaisti.</p>
+
+<p>Simbolisk&#x101;s saites un to m&#x113;r&#x137;i p&#x113;c noklus&#x113;juma netiek aiztikti. Simbolisk&#x101;s saites p&#x113;c izv&#x113;les var aizst&#x101;t, vai izvadi var rakst&#x12B;t simbolisk&#x101;s saites m&#x113;r&#x137;&#x12B;. Rakst&#x12B;&scaron;ana simbolisk&#x101;s saites m&#x113;r&#x137;&#x12B; netiek atbalst&#x12B;ta sist&#x113;m&#x101; Windows.</p>
+
+<p>dos2unix tika veidots p&#x113;c SunOS/Solaris dos2unix parauga. Ir viena b&#x16B;tiska at&scaron;&#x137;ir&#x12B;ba no s&#x101;kotn&#x113;j&#x101;s SunOS/Solaris versijas. &Scaron;&#x12B; versija p&#x113;c noklus&#x113;juma veic p&#x101;rveidi uz vietas (vec&#x101; faila re&#x17E;&#x12B;ms), savuk&#x101;rt s&#x101;kotn&#x113;j&#x101; SunOS/Solaris versija atbalsta tikai p&#x101;ru p&#x101;rveidi (jaun&#x101; faila re&#x17E;&#x12B;ms). Skatiet ar&#x12B; opcijas <code>-o</code> un <code>-n</code>. V&#x113;l viena at&scaron;&#x137;ir&#x12B;ba ir t&#x101;, ka SunOS/Solaris versija p&#x113;c noklus&#x113;juma izmanto <i>iso</i> re&#x17E;&#x12B;ma p&#x101;rveidi, bet &scaron;&#x12B; versija p&#x113;c noklus&#x113;juma izmanto <i>ascii</i> re&#x17E;&#x12B;ma p&#x101;rveidi.</p>
+
+<h1 id="OPCIJAS">OPCIJAS</h1>
+
+<dl>
+
+<dt id="pod"><b>--</b></dt>
+<dd>
+
+<p>Uzskat&#x12B;t visas turpm&#x101;k&#x101;s opcijas par failu nosaukumiem. Izmantojiet &scaron;o opciju, ja v&#x113;laties p&#x101;rveidot failus, kuru nosaukumi s&#x101;kas ar defisi. Piem&#x113;ram, lai p&#x101;rveidotu failu ar nosaukumu &quot;-foo&quot;, varat izmantot &scaron;o komandu:</p>
+
+<pre><code>dos2unix -- -foo</code></pre>
+
+<p>Vai jaun&#x101; faila re&#x17E;&#x12B;m&#x101;:</p>
+
+<pre><code>dos2unix -n -- -foo out.txt</code></pre>
+
+</dd>
+<dt id="allow-chown"><b>--allow-chown</b></dt>
+<dd>
+
+<p>At&#x13C;aut main&#x12B;t faila &#x12B;pa&scaron;nieku vec&#x101; faila re&#x17E;&#x12B;m&#x101;.</p>
+
+<p>Ja izmantota &scaron;&#x12B; opcija, p&#x101;rveide netiks p&#x101;rtraukta, kad vec&#x101; faila re&#x17E;&#x12B;m&#x101; nevar saglab&#x101;t s&#x101;kotn&#x113;j&#x101; faila lietot&#x101;ja un/vai grupas &#x12B;pa&scaron;umties&#x12B;bas. P&#x101;rveide turpin&#x101;sies, un p&#x101;rveidotajam failam b&#x16B;s t&#x101;s pa&scaron;as jaun&#x101;s &#x12B;pa&scaron;umties&#x12B;bas, k&#x101; tad, ja tas b&#x16B;tu p&#x101;rveidots jaun&#x101; faila re&#x17E;&#x12B;m&#x101;. Skatiet ar&#x12B; opcijas <code>-o</code> un <code>-n</code>. &Scaron;&#x12B; opcija ir pieejama tikai tad, ja dos2unix ir atbalsts failu lietot&#x101;ja un grupas &#x12B;pa&scaron;umties&#x12B;bu saglab&#x101;&scaron;anai.</p>
+
+</dd>
+<dt id="ascii"><b>-ascii</b></dt>
+<dd>
+
+<p>Noklus&#x113;juma p&#x101;rveides re&#x17E;&#x12B;ms. Skatiet ar&#x12B; sada&#x13C;u P&#x100;RVEIDES RE&#x17D;&#x12A;MI.</p>
+
+</dd>
+<dt id="iso"><b>-iso</b></dt>
+<dd>
+
+<p>P&#x101;rveide starp DOS un ISO-8859-1 rakstz&#x12B;mju kopu. Skatiet ar&#x12B; sada&#x13C;u P&#x100;RVEIDES RE&#x17D;&#x12A;MI.</p>
+
+</dd>
+<dt id="pod-1252"><b>-1252</b></dt>
+<dd>
+
+<p>Izmantot Windows kodu lappusi 1252 (Rietumeiropas).</p>
+
+</dd>
+<dt id="pod-437"><b>-437</b></dt>
+<dd>
+
+<p>Izmantot DOS kodu lappusi 437 (ASV). T&#x101; ir noklus&#x113;juma kodu lappuse ISO p&#x101;rveidei.</p>
+
+</dd>
+<dt id="pod-850"><b>-850</b></dt>
+<dd>
+
+<p>Izmantot DOS kodu lappusi 850 (Rietumeiropas).</p>
+
+</dd>
+<dt id="pod-860"><b>-860</b></dt>
+<dd>
+
+<p>Izmantot DOS kodu lappusi 860 (portug&#x101;&#x13C;u).</p>
+
+</dd>
+<dt id="pod-863"><b>-863</b></dt>
+<dd>
+
+<p>Izmantot DOS kodu lappusi 863 (Kan&#x101;das fran&#x10D;u).</p>
+
+</dd>
+<dt id="pod-865"><b>-865</b></dt>
+<dd>
+
+<p>Izmantot DOS kodu lappusi 865 (Zieme&#x13C;valstu).</p>
+
+</dd>
+<dt id="pod-7"><b>-7</b></dt>
+<dd>
+
+<p>P&#x101;rveidot 8 bitu rakstz&#x12B;mes uz 7 bitu atstarpi.</p>
+
+</dd>
+<dt id="b---keep-bom"><b>-b, --keep-bom</b></dt>
+<dd>
+
+<p>Patur&#x113;t baitu sec&#x12B;bas z&#x12B;mi (BOM). Ja ievades failam ir BOM, rakst&#x12B;t BOM izvades fail&#x101;. T&#x101; ir noklus&#x113;juma uzved&#x12B;ba, p&#x101;rveidojot uz DOS rindu p&#x101;rnesumiem. Skatiet ar&#x12B; opciju <code>-r</code>.</p>
+
+</dd>
+<dt id="c---convmode-CONVMODE"><b>-c, --convmode CONVMODE</b></dt>
+<dd>
+
+<p>Iestat&#x12B;t p&#x101;rveides re&#x17E;&#x12B;mu. CONVMODE ir viens no: <i>ascii</i>, <i>7bit</i>, <i>iso</i>, <i>mac</i>; noklus&#x113;jums ir ascii.</p>
+
+</dd>
+<dt id="D---display-enc-ENCODING"><b>-D, --display-enc ENCODING</b></dt>
+<dd>
+
+<p>Iestat&#x12B;t par&#x101;d&#x12B;t&#x101; teksta kod&#x113;jumu. ENCODING ir viens no: <i>ansi</i>, <i>unicode</i>, <i>unicodebom</i>, <i>utf8</i>, <i>utf8bom</i>; noklus&#x113;jums ir ansi.</p>
+
+<p>&Scaron;&#x12B; opcija ir pieejama tikai dos2unix versij&#x101; Windows sist&#x113;mai ar Unicode failu nosaukumu atbalstu. &Scaron;&#x12B; opcija neietekm&#x113; faktiski nolas&#x12B;tos un ierakst&#x12B;tos failu nosaukumus, tikai to, k&#x101; tie tiek par&#x101;d&#x12B;ti.</p>
+
+<p>Ir vair&#x101;kas teksta par&#x101;d&#x12B;&scaron;anas metodes Windows konsol&#x113; atkar&#x12B;b&#x101; no teksta kod&#x113;juma. Katrai no t&#x101;m ir savas priek&scaron;roc&#x12B;bas un tr&#x16B;kumi.</p>
+
+<dl>
+
+<dt id="ansi"><b>ansi</b></dt>
+<dd>
+
+<p>dos2unix noklus&#x113;juma metode ir izmantot ANSI kod&#x113;tu tekstu. Priek&scaron;roc&#x12B;ba ir atpaka&#x13C;sader&#x12B;ba. T&#x101; darbojas ar rastra un TrueType fontiem. Da&#x17E;os re&#x123;ionos var b&#x16B;t nepiecie&scaron;ams nomain&#x12B;t akt&#x12B;vo DOS OEM kodu lappusi uz Windows sist&#x113;mas ANSI kodu lappusi ar komandu <code>chcp</code>, jo dos2unix izmanto Windows sist&#x113;mas kodu lappusi.</p>
+
+<p>ansi tr&#x16B;kums ir t&#x101;ds, ka starptautiski failu nosaukumi ar rakstz&#x12B;m&#x113;m, kas nav sist&#x113;mas noklus&#x113;juma kodu lappus&#x113;, netiek par&#x101;d&#x12B;ti pareizi. To viet&#x101; redz&#x113;siet jaut&#x101;juma z&#x12B;mi vai nepareizu simbolu. Ja nestr&#x101;d&#x101;jat ar sve&scaron;valodu failu nosaukumiem, &scaron;&#x12B; metode ir pietiekama.</p>
+
+</dd>
+<dt id="unicode-unicodebom"><b>unicode, unicodebom</b></dt>
+<dd>
+
+<p>unicode (Windows nosaukums kod&#x113;jumam UTF-16) kod&#x113;juma priek&scaron;roc&#x12B;ba ir t&#x101;, ka teksts parasti tiek par&#x101;d&#x12B;ts pareizi. Nav nepiecie&scaron;ams main&#x12B;t akt&#x12B;vo kodu lappusi. Lai starptautisk&#x101;s rakstz&#x12B;mes tiktu par&#x101;d&#x12B;tas pareizi, konsoles fonts var b&#x16B;t j&#x101;iestata uz TrueType fontu. Ja rakstz&#x12B;me nav iek&#x13C;auta TrueType font&#x101;, parasti redzams mazs kvadr&#x101;ts, da&#x17E;reiz ar jaut&#x101;juma z&#x12B;mi taj&#x101;.</p>
+
+<p>Izmantojot ConEmu konsoli, viss teksts tiek par&#x101;d&#x12B;ts pareizi, jo ConEmu autom&#x101;tiski izv&#x113;las piem&#x113;rotu fontu.</p>
+
+<p>unicode tr&#x16B;kums ir t&#x101;ds, ka tas nav sader&#x12B;gs ar ASCII. Izvadi nav viegli apstr&#x101;d&#x101;t, ja to novirza uz citu programmu.</p>
+
+<p>Ja izmantota metode <code>unicodebom</code>, Unicode tekstam priek&scaron;&#x101; tiks likta BOM (baitu sec&#x12B;bas z&#x12B;me). BOM ir nepiecie&scaron;ama pareizai novirz&#x12B;&scaron;anai vai konveijeriem programm&#x101; PowerShell.</p>
+
+</dd>
+<dt id="utf8-utf8bom"><b>utf8, utf8bom</b></dt>
+<dd>
+
+<p>utf8 priek&scaron;roc&#x12B;ba ir t&#x101;, ka tas ir sader&#x12B;gs ar ASCII. Konsoles fonts j&#x101;iestata uz TrueType fontu. Ar TrueType fontu teksts tiek par&#x101;d&#x12B;ts l&#x12B;dz&#x12B;gi k&#x101; ar kod&#x113;jumu <code>unicode</code>.</p>
+
+<p>Tr&#x16B;kums ir t&#x101;ds, ka, izmantojot noklus&#x113;juma rastra fontu, visas ne-ASCII rakstz&#x12B;mes tiek par&#x101;d&#x12B;tas nepareizi. Nelas&#x101;mi k&#x13C;&#x16B;st ne tikai unicode failu nosaukumi, bet ar&#x12B; tulkotie zi&#x146;ojumi. Windows sist&#x113;m&#x101;, kas konfigur&#x113;ta Austrum&#x101;zijas re&#x123;ionam, zi&#x146;ojumu par&#x101;d&#x12B;&scaron;anas laik&#x101; konsole var stipri mirgot.</p>
+
+<p>ConEmu konsol&#x113; utf8 kod&#x113;&scaron;anas metode darbojas labi.</p>
+
+<p>Ja izmantota metode <code>utf8bom</code>, UTF-8 tekstam priek&scaron;&#x101; tiks likta BOM (baitu sec&#x12B;bas z&#x12B;me). BOM ir nepiecie&scaron;ama pareizai novirz&#x12B;&scaron;anai vai konveijeriem programm&#x101; PowerShell.</p>
+
+</dd>
+</dl>
+
+<p>Noklus&#x113;juma kod&#x113;jumu var main&#x12B;t ar vides main&#x12B;go DOS2UNIX_DISPLAY_ENC, iestatot to uz <code>unicode</code>, <code>unicodebom</code>, <code>utf8</code> vai <code>utf8bom</code>.</p>
+
+</dd>
+<dt id="e---add-eol"><b>-e, --add-eol</b></dt>
+<dd>
+
+<p>Pievienot p&#x113;d&#x113;jai rindai rindas p&#x101;rnesumu, ja t&#x101; nav. Tas darbojas jebkurai p&#x101;rveidei.</p>
+
+<p>Failam, kas p&#x101;rveidots no DOS uz Unix form&#x101;tu, p&#x113;d&#x113;j&#x101; rind&#x101; var tr&#x16B;kt rindas p&#x101;rnesuma. Ir teksta redaktori, kas raksta teksta failus bez rindas p&#x101;rnesuma p&#x113;d&#x113;j&#x101; rind&#x101;. Da&#x17E;&#x101;m Unix programm&#x101;m ir probl&#x113;mas ar &scaron;&#x101;du failu apstr&#x101;di, jo POSIX standarts nosaka, ka katrai teksta faila rindai j&#x101;beidzas ar nosl&#x113;dzo&scaron;u jaunas rindas rakstz&#x12B;mi. Piem&#x113;ram, failu apvieno&scaron;ana var nedot gaid&#x12B;to rezult&#x101;tu.</p>
+
+</dd>
+<dt id="error-binary"><b>--error-binary</b></dt>
+<dd>
+
+<p>Atgriezt k&#x13C;&#x16B;du, ja tiek izlaists bin&#x101;rs fails.</p>
+
+</dd>
+<dt id="f---force"><b>-f, --force</b></dt>
+<dd>
+
+<p>Piespiedu k&#x101;rt&#x101; p&#x101;rveidot bin&#x101;rus failus.</p>
+
+</dd>
+<dt id="gb---gb18030"><b>-gb, --gb18030</b></dt>
+<dd>
+
+<p>Windows sist&#x113;m&#x101; UTF-16 faili p&#x113;c noklus&#x113;juma tiek p&#x101;rveidoti uz UTF-8 neatkar&#x12B;gi no lok&#x101;les iestat&#x12B;juma. Izmantojiet &scaron;o opciju, lai p&#x101;rveidotu UTF-16 failus uz GB18030. &Scaron;&#x12B; opcija ir pieejama tikai sist&#x113;m&#x101; Windows. Skatiet ar&#x12B; sada&#x13C;u GB18030.</p>
+
+</dd>
+<dt id="h---help"><b>-h, --help</b></dt>
+<dd>
+
+<p>Par&#x101;d&#x12B;t pal&#x12B;dz&#x12B;bu un iziet.</p>
+
+</dd>
+<dt id="i-FLAGS---info-FLAGS-FAILS"><b>-i[FLAGS], --info[=FLAGS] FAILS ...</b></dt>
+<dd>
+
+<p>Par&#x101;d&#x12B;t inform&#x101;ciju par failu. P&#x101;rveide netiek veikta.</p>
+
+<p>Tiek izvad&#x12B;ta &scaron;&#x101;da inform&#x101;cija &scaron;&#x101;d&#x101; sec&#x12B;b&#x101;: DOS rindu p&#x101;rnesumu skaits, Unix rindu p&#x101;rnesumu skaits, Mac rindu p&#x101;rnesumu skaits, baitu sec&#x12B;bas z&#x12B;me, teksts vai bin&#x101;rs, faila nosaukums.</p>
+
+<p>Izvades piem&#x113;rs:</p>
+
+<pre><code> 6       0       0  no_bom    text    dos.txt
+ 0       6       0  no_bom    text    unix.txt
+ 0       0       6  no_bom    text    mac.txt
+ 6       6       6  no_bom    text    mixed.txt
+50       0       0  UTF-16LE  text    utf16le.txt
+ 0      50       0  no_bom    text    utf8unix.txt
+50       0       0  UTF-8     text    utf8dos.txt
+ 2     418     219  no_bom    binary  dos2unix.exe</code></pre>
+
+<p>&#x145;emiet v&#x113;r&#x101;, ka da&#x17E;reiz bin&#x101;rs fails var tikt k&#x13C;&#x16B;daini uzskat&#x12B;ts par teksta failu. Skatiet ar&#x12B; opciju <code>-s</code>.</p>
+
+<p>Ja papildus izmantota opcija <code>-e</code> vai <code>--add-eol</code>, tiek izvad&#x12B;ts ar&#x12B; p&#x113;d&#x113;j&#x101;s rindas rindas p&#x101;rnesuma tips vai <code>noeol</code>, ja t&#x101;da nav.</p>
+
+<p>Izvades piem&#x113;rs:</p>
+
+<pre><code>6       0       0  no_bom    text   dos     dos.txt
+0       6       0  no_bom    text   unix    unix.txt
+0       0       6  no_bom    text   mac     mac.txt
+1       0       0  no_bom    text   noeol   noeol_dos.txt</code></pre>
+
+<p>P&#x113;c izv&#x113;les var iestat&#x12B;t papildu karogus, lai main&#x12B;tu izvadi. Var pievienot vienu vai vair&#x101;kus karogus.</p>
+
+<dl>
+
+<dt id="pod0"><b>0</b></dt>
+<dd>
+
+<p>Izvad&#x12B;t failu inform&#x101;cijas rindas, kam seko nulles rakstz&#x12B;me, nevis jaunas rindas rakstz&#x12B;me. Tas &#x13C;auj pareizi interpret&#x113;t failu nosaukumus ar atstarp&#x113;m vai p&#x113;di&#x146;&#x101;m, ja izmantots karogs c. Izmantojiet &scaron;o karogu kop&#x101; ar xargs(1) opciju <code>-0</code> vai <code>--null</code>.</p>
+
+</dd>
+<dt id="d"><b>d</b></dt>
+<dd>
+
+<p>Izvad&#x12B;t DOS rindu p&#x101;rnesumu skaitu.</p>
+
+</dd>
+<dt id="u"><b>u</b></dt>
+<dd>
+
+<p>Izvad&#x12B;t Unix rindu p&#x101;rnesumu skaitu.</p>
+
+</dd>
+<dt id="m"><b>m</b></dt>
+<dd>
+
+<p>Izvad&#x12B;t Mac rindu p&#x101;rnesumu skaitu.</p>
+
+</dd>
+<dt id="b"><b>b</b></dt>
+<dd>
+
+<p>Izvad&#x12B;t baitu sec&#x12B;bas z&#x12B;mi.</p>
+
+</dd>
+<dt id="t"><b>t</b></dt>
+<dd>
+
+<p>Izvad&#x12B;t, vai fails ir teksta vai bin&#x101;rs.</p>
+
+</dd>
+<dt id="e"><b>e</b></dt>
+<dd>
+
+<p>Izvad&#x12B;t p&#x113;d&#x113;j&#x101;s rindas rindas p&#x101;rnesuma tipu vai <code>noeol</code>, ja t&#x101;da nav.</p>
+
+</dd>
+<dt id="c"><b>c</b></dt>
+<dd>
+
+<p>Izvad&#x12B;t tikai tos failus, kas tiktu p&#x101;rveidoti.</p>
+
+<p>Ar karogu <code>c</code> dos2unix izvad&#x12B;s tikai tos failus, kas satur DOS rindu p&#x101;rnesumus, unix2dos izvad&#x12B;s tikai to failu nosaukumus, kuros ir Unix rindu p&#x101;rnesumi.</p>
+
+<p>Ja papildus izmantota opcija <code>-e</code> vai <code>--add-eol</code>, tiks izvad&#x12B;ti ar&#x12B; faili, kuru p&#x113;d&#x113;j&#x101; rind&#x101; tr&#x16B;kst rindas p&#x101;rnesuma.</p>
+
+</dd>
+<dt id="h"><b>h</b></dt>
+<dd>
+
+<p>Izvad&#x12B;t galveni.</p>
+
+</dd>
+<dt id="p"><b>p</b></dt>
+<dd>
+
+<p>R&#x101;d&#x12B;t failu nosaukumus bez ce&#x13C;a.</p>
+
+</dd>
+</dl>
+
+<p>Piem&#x113;ri:</p>
+
+<p>R&#x101;d&#x12B;t inform&#x101;ciju par visiem *.txt failiem:</p>
+
+<pre><code>dos2unix -i *.txt</code></pre>
+
+<p>R&#x101;d&#x12B;t tikai DOS rindu p&#x101;rnesumu un Unix rindu p&#x101;rnesumu skaitu:</p>
+
+<pre><code>dos2unix -idu *.txt</code></pre>
+
+<p>R&#x101;d&#x12B;t tikai baitu sec&#x12B;bas z&#x12B;mi:</p>
+
+<pre><code>dos2unix --info=b *.txt</code></pre>
+
+<p>Uzskait&#x12B;t failus, kuros ir DOS rindu p&#x101;rnesumi:</p>
+
+<pre><code>dos2unix -ic *.txt</code></pre>
+
+<p>Uzskait&#x12B;t failus, kuros ir Unix rindu p&#x101;rnesumi:</p>
+
+<pre><code>unix2dos -ic *.txt</code></pre>
+
+<p>Uzskait&#x12B;t failus, kuros ir DOS rindu p&#x101;rnesumi vai kuru p&#x113;d&#x113;j&#x101; rind&#x101; tr&#x16B;kst rindas p&#x101;rnesuma:</p>
+
+<pre><code>dos2unix -e -ic *.txt</code></pre>
+
+<p>P&#x101;rveidot tikai failus, kuros ir DOS rindu p&#x101;rnesumi, un atst&#x101;t p&#x101;r&#x113;jos failus neaiztiktus:</p>
+
+<pre><code>dos2unix -ic0 *.txt | xargs -0 dos2unix</code></pre>
+
+<p>Atrast teksta failus, kuros ir DOS rindu p&#x101;rnesumi:</p>
+
+<pre><code>find -name &#39;*.txt&#39; -print0 | xargs -0 dos2unix -ic</code></pre>
+
+</dd>
+<dt id="k---keepdate"><b>-k, --keepdate</b></dt>
+<dd>
+
+<p>Saglab&#x101;t izvades faila datumspiedolu t&#x101;du pa&scaron;u k&#x101; ievades failam.</p>
+
+</dd>
+<dt id="L---license"><b>-L, --license</b></dt>
+<dd>
+
+<p>Par&#x101;d&#x12B;t programmas licenci.</p>
+
+</dd>
+<dt id="l---newline"><b>-l, --newline</b></dt>
+<dd>
+
+<p>Pievienot papildu jaunu rindu.</p>
+
+<p><b>dos2unix</b>: tikai DOS rindu p&#x101;rnesumi tiek main&#x12B;ti uz diviem Unix rindu p&#x101;rnesumiem. Mac re&#x17E;&#x12B;m&#x101; tikai Mac rindu p&#x101;rnesumi tiek main&#x12B;ti uz diviem Unix rindu p&#x101;rnesumiem.</p>
+
+<p><b>unix2dos</b>: tikai Unix rindu p&#x101;rnesumi tiek main&#x12B;ti uz diviem DOS rindu p&#x101;rnesumiem. Mac re&#x17E;&#x12B;m&#x101; Unix rindu p&#x101;rnesumi tiek main&#x12B;ti uz diviem Mac rindu p&#x101;rnesumiem.</p>
+
+</dd>
+<dt id="m---add-bom"><b>-m, --add-bom</b></dt>
+<dd>
+
+<p>Rakst&#x12B;t izvades fail&#x101; baitu sec&#x12B;bas z&#x12B;mi (BOM). P&#x113;c noklus&#x113;juma tiek rakst&#x12B;ta UTF-8 BOM.</p>
+
+<p>Ja ievades fails ir UTF-16 un izmantota opcija <code>-u</code>, tiks rakst&#x12B;ta UTF-16 BOM.</p>
+
+<p>Nekad neizmantojiet &scaron;o opciju, ja izvades kod&#x113;jums nav UTF-8, UTF-16 vai GB18030. Skatiet ar&#x12B; sada&#x13C;u UNICODE.</p>
+
+</dd>
+<dt id="n---newfile-IEVADES_FAILS-IZVADES_FAILS"><b>-n, --newfile IEVADES_FAILS IZVADES_FAILS ...</b></dt>
+<dd>
+
+<p>Jaun&#x101; faila re&#x17E;&#x12B;ms. P&#x101;rveidot failu IEVADES_FAILS un rakst&#x12B;t izvadi fail&#x101; IZVADES_FAILS. Failu nosaukumi j&#x101;nor&#x101;da p&#x101;ros, un aizst&#x101;j&#x113;jz&#x12B;mju nosaukumus <i>nedr&#x12B;kst</i> izmantot, cit&#x101;di j&#x16B;s <i>zaud&#x113;siet</i> savus failus.</p>
+
+<p>Persona, kas s&#x101;k p&#x101;rveidi jaun&#x101; faila (p&#x101;ru) re&#x17E;&#x12B;m&#x101;, b&#x16B;s p&#x101;rveidot&#x101; faila &#x12B;pa&scaron;nieks. Jaun&#x101; faila las&#x12B;&scaron;anas/rakst&#x12B;&scaron;anas at&#x13C;aujas b&#x16B;s s&#x101;kotn&#x113;j&#x101; faila at&#x13C;aujas m&#x12B;nus t&#x101;s personas umask(1), kas palai&#x17E; p&#x101;rveidi.</p>
+
+</dd>
+<dt id="no-allow-chown"><b>--no-allow-chown</b></dt>
+<dd>
+
+<p>Neat&#x13C;aut main&#x12B;t faila &#x12B;pa&scaron;nieku vec&#x101; faila re&#x17E;&#x12B;m&#x101; (noklus&#x113;jums).</p>
+
+<p>P&#x101;rtraukt p&#x101;rveidi, ja vec&#x101; faila re&#x17E;&#x12B;m&#x101; nevar saglab&#x101;t s&#x101;kotn&#x113;j&#x101; faila lietot&#x101;ja un/vai grupas &#x12B;pa&scaron;umties&#x12B;bas. Skatiet ar&#x12B; opcijas <code>-o</code> un <code>-n</code>. &Scaron;&#x12B; opcija ir pieejama tikai tad, ja dos2unix ir atbalsts failu lietot&#x101;ja un grupas &#x12B;pa&scaron;umties&#x12B;bu saglab&#x101;&scaron;anai.</p>
+
+</dd>
+<dt id="no-add-eol"><b>--no-add-eol</b></dt>
+<dd>
+
+<p>Nepievienot p&#x113;d&#x113;jai rindai rindas p&#x101;rnesumu, ja t&#x101; nav (noklus&#x113;jums).</p>
+
+</dd>
+<dt id="no-error-binary"><b>--no-error-binary</b></dt>
+<dd>
+
+<p>Neatgriezt k&#x13C;&#x16B;du, ja tiek izlaists bin&#x101;rs fails (noklus&#x113;jums).</p>
+
+</dd>
+<dt id="O---to-stdout"><b>-O, --to-stdout</b></dt>
+<dd>
+
+<p>Rakst&#x12B;t standarta izvad&#x113; k&#x101; Unix filtrs. Izmantojiet opciju <code>-o</code>, lai atgrieztos vec&#x101; faila (uz vietas) re&#x17E;&#x12B;m&#x101;.</p>
+
+<p>Kop&#x101; ar opciju <code>-e</code> failus var pareizi apvienot. Nav sapludin&#x101;tu p&#x113;d&#x113;jo un pirmo rindu un nav Unicode baitu sec&#x12B;bas z&#x12B;mju apvienot&#x101; faila vid&#x16B;. Piem&#x113;rs:</p>
+
+<pre><code>dos2unix -e -O file1.txt file2.txt &gt; output.txt</code></pre>
+
+</dd>
+<dt id="o---oldfile-FAILS"><b>-o, --oldfile FAILS ...</b></dt>
+<dd>
+
+<p>Vec&#x101; faila re&#x17E;&#x12B;ms. P&#x101;rveidot failu FAILS un p&#x101;rrakst&#x12B;t to ar izvadi. P&#x113;c noklus&#x113;juma programma darbojas &scaron;aj&#x101; re&#x17E;&#x12B;m&#x101;. Var izmantot aizst&#x101;j&#x113;jz&#x12B;mju nosaukumus.</p>
+
+<p>Vec&#x101; faila (uz vietas) re&#x17E;&#x12B;m&#x101; p&#x101;rveidotajam failam ir tas pats &#x12B;pa&scaron;nieks, grupa un las&#x12B;&scaron;anas/rakst&#x12B;&scaron;anas at&#x13C;aujas k&#x101; s&#x101;kotn&#x113;jam failam. Ar&#x12B; tad, ja failu p&#x101;rveido cits lietot&#x101;js, kuram ir rakst&#x12B;&scaron;anas at&#x13C;aujas failam (piem., lietot&#x101;js root). P&#x101;rveide tiks p&#x101;rtraukta, ja s&#x101;kotn&#x113;j&#x101;s v&#x113;rt&#x12B;bas nav iesp&#x113;jams saglab&#x101;t. &#x12A;pa&scaron;nieka mai&#x146;a var&#x113;tu noz&#x12B;m&#x113;t, ka s&#x101;kotn&#x113;jais &#x12B;pa&scaron;nieks vairs nevar nolas&#x12B;t failu. Grupas mai&#x146;a var&#x113;tu rad&#x12B;t dro&scaron;&#x12B;bas risku &mdash; fails var&#x113;tu k&#x13C;&#x16B;t las&#x101;ms person&#x101;m, kur&#x101;m tas nav paredz&#x113;ts. &#x12A;pa&scaron;nieka, grupas un las&#x12B;&scaron;anas/rakst&#x12B;&scaron;anas at&#x13C;auju saglab&#x101;&scaron;ana tiek atbalst&#x12B;ta tikai Unix sist&#x113;m&#x101;.</p>
+
+<p>Lai p&#x101;rbaud&#x12B;tu, vai dos2unix ir atbalsts failu lietot&#x101;ja un grupas &#x12B;pa&scaron;umties&#x12B;bu saglab&#x101;&scaron;anai, ierakstiet <code>dos2unix -V</code>.</p>
+
+<p>P&#x101;rveide vienm&#x113;r notiek ar pagaidu faila starpniec&#x12B;bu. Ja p&#x101;rveides vid&#x16B; rodas k&#x13C;&#x16B;da, pagaidu fails tiek izdz&#x113;sts un s&#x101;kotn&#x113;jais fails paliek neskarts. Ja p&#x101;rveide ir veiksm&#x12B;ga, s&#x101;kotn&#x113;jais fails tiek aizst&#x101;ts ar pagaidu failu. Jums var b&#x16B;t rakst&#x12B;&scaron;anas at&#x13C;auja s&#x101;kotn&#x113;jam failam, bet nav at&#x13C;aujas pagaidu failam pie&scaron;&#x137;irt t&#x101;das pa&scaron;as lietot&#x101;ja un/vai grupas &#x12B;pa&scaron;umties&#x12B;bas, k&#x101;das ir s&#x101;kotn&#x113;jam failam. Tas noz&#x12B;m&#x113;, ka j&#x16B;s nevarat saglab&#x101;t s&#x101;kotn&#x113;j&#x101; faila lietot&#x101;ja un/vai grupas &#x12B;pa&scaron;umties&#x12B;bas. &Scaron;&#x101;d&#x101; gad&#x12B;jum&#x101; varat izmantot opciju <code>--allow-chown</code>, lai turpin&#x101;tu p&#x101;rveidi:</p>
+
+<pre><code>dos2unix --allow-chown foo.txt</code></pre>
+
+<p>V&#x113;l viena iesp&#x113;ja ir izmantot jaun&#x101; faila re&#x17E;&#x12B;mu:</p>
+
+<pre><code>dos2unix -n foo.txt foo.txt</code></pre>
+
+<p>Opcijas <code>--allow-chown</code> priek&scaron;roc&#x12B;ba ir t&#x101;, ka varat izmantot aizst&#x101;j&#x113;jz&#x12B;mes, un &#x12B;pa&scaron;umties&#x12B;bu rekviz&#x12B;ti tiks saglab&#x101;ti, kad vien iesp&#x113;jams.</p>
+
+</dd>
+<dt id="q---quiet"><b>-q, --quiet</b></dt>
+<dd>
+
+<p>Klusais re&#x17E;&#x12B;ms. Apspiest visus br&#x12B;din&#x101;jumus un zi&#x146;ojumus. Atgriezt&#x101; v&#x113;rt&#x12B;ba ir nulle. Iz&#x146;emot gad&#x12B;jumus, kad izmantotas nepareizas komandrindas opcijas.</p>
+
+</dd>
+<dt id="r---remove-bom"><b>-r, --remove-bom</b></dt>
+<dd>
+
+<p>No&#x146;emt baitu sec&#x12B;bas z&#x12B;mi (BOM). Nerakst&#x12B;t BOM izvades fail&#x101;. T&#x101; ir noklus&#x113;juma uzved&#x12B;ba, p&#x101;rveidojot uz Unix rindu p&#x101;rnesumiem. Skatiet ar&#x12B; opciju <code>-b</code>.</p>
+
+</dd>
+<dt id="s---safe"><b>-s, --safe</b></dt>
+<dd>
+
+<p>Izlaist bin&#x101;rus failus (noklus&#x113;jums).</p>
+
+<p>Bin&#x101;ro failu izlai&scaron;ana tiek veikta, lai izvair&#x12B;tos no nejau&scaron;&#x101;m k&#x13C;&#x16B;d&#x101;m. &#x145;emiet v&#x113;r&#x101;, ka bin&#x101;ro failu noteik&scaron;ana nav 100% dro&scaron;a. Ievades failos tiek mekl&#x113;ti bin&#x101;rie simboli, kas parasti nav sastopami teksta failos. Ir iesp&#x113;jams, ka bin&#x101;rs fails satur tikai parastas teksta rakstz&#x12B;mes. &Scaron;&#x101;ds bin&#x101;rs fails k&#x13C;&#x16B;daini tiks uzskat&#x12B;ts par teksta failu.</p>
+
+<p>P&#x113;c noklus&#x113;juma, izlai&#x17E;ot bin&#x101;ru failu, k&#x13C;&#x16B;da netiek atgriezta. Ja izmantota opcija <code>--error-binary</code>, tiek atgriezta k&#x13C;&#x16B;da.</p>
+
+</dd>
+<dt id="u---keep-utf16"><b>-u, --keep-utf16</b></dt>
+<dd>
+
+<p>Saglab&#x101;t ievades faila s&#x101;kotn&#x113;jo UTF-16 kod&#x113;jumu. Izvades fails tiks rakst&#x12B;ts taj&#x101; pa&scaron;&#x101; UTF-16 kod&#x113;jum&#x101; (little-endian vai big-endian) k&#x101; ievades fails. Tas nov&#x113;r&scaron; p&#x101;rveidi uz UTF-8. Attiec&#x12B;gi tiks rakst&#x12B;ta UTF-16 BOM. &Scaron;o opciju var atsp&#x113;jot ar opciju <code>-ascii</code>.</p>
+
+</dd>
+<dt id="ul---assume-utf16le"><b>-ul, --assume-utf16le</b></dt>
+<dd>
+
+<p>Pie&#x146;emt, ka ievades faila form&#x101;ts ir UTF-16LE.</p>
+
+<p>Ja ievades fail&#x101; ir baitu sec&#x12B;bas z&#x12B;me, BOM ir priorit&#x101;te p&#x101;r &scaron;o opciju.</p>
+
+<p>Ja pie&#x146;&#x113;mums bija nepareizs (ievades fails nebija UTF-16LE form&#x101;t&#x101;) un p&#x101;rveide izdev&#x101;s, ieg&#x16B;siet UTF-8 izvades failu ar nepareizu tekstu. Nepareizo p&#x101;rveidi var atsaukt ar iconv(1), p&#x101;rveidojot UTF-8 izvades failu atpaka&#x13C; uz UTF-16LE. T&#x101;d&#x113;j&#x101;di tiks atg&#x16B;ts s&#x101;kotn&#x113;jais fails.</p>
+
+<p>UTF-16LE pie&#x146;&#x113;mums darbojas k&#x101; <i>p&#x101;rveides re&#x17E;&#x12B;ms</i>. P&#x101;rsl&#x113;dzoties uz noklus&#x113;juma <i>ascii</i> re&#x17E;&#x12B;mu, UTF-16LE pie&#x146;&#x113;mums tiek izsl&#x113;gts.</p>
+
+</dd>
+<dt id="ub---assume-utf16be"><b>-ub, --assume-utf16be</b></dt>
+<dd>
+
+<p>Pie&#x146;emt, ka ievades faila form&#x101;ts ir UTF-16BE.</p>
+
+<p>&Scaron;&#x12B; opcija darbojas t&#x101;pat k&#x101; opcija <code>-ul</code>.</p>
+
+</dd>
+<dt id="v---verbose"><b>-v, --verbose</b></dt>
+<dd>
+
+<p>R&#x101;d&#x12B;t detaliz&#x113;tus zi&#x146;ojumus. Tiek r&#x101;d&#x12B;ta papildu inform&#x101;cija par baitu sec&#x12B;bas z&#x12B;m&#x113;m un p&#x101;rveidoto rindu p&#x101;rnesumu skaitu.</p>
+
+</dd>
+<dt id="F---follow-symlink"><b>-F, --follow-symlink</b></dt>
+<dd>
+
+<p>Sekot simboliskaj&#x101;m sait&#x113;m un p&#x101;rveidot to m&#x113;r&#x137;us.</p>
+
+</dd>
+<dt id="R---replace-symlink"><b>-R, --replace-symlink</b></dt>
+<dd>
+
+<p>Aizst&#x101;t simbolisk&#x101;s saites ar p&#x101;rveidotajiem failiem (s&#x101;kotn&#x113;jie m&#x113;r&#x137;a faili paliek nemain&#x12B;ti).</p>
+
+</dd>
+<dt id="S---skip-symlink"><b>-S, --skip-symlink</b></dt>
+<dd>
+
+<p>Saglab&#x101;t simbolisk&#x101;s saites un m&#x113;r&#x137;us nemain&#x12B;tus (noklus&#x113;jums).</p>
+
+</dd>
+<dt id="V---version"><b>-V, --version</b></dt>
+<dd>
+
+<p>Par&#x101;d&#x12B;t inform&#x101;ciju par versiju un iziet.</p>
+
+</dd>
+</dl>
+
+<h1 id="MAC-RE-MS">MAC RE&#x17D;&#x12A;MS</h1>
+
+<p>P&#x113;c noklus&#x113;juma rindu p&#x101;rnesumi tiek p&#x101;rveidoti no DOS uz Unix un otr&#x101;di. Mac rindu p&#x101;rnesumi netiek p&#x101;rveidoti.</p>
+
+<p>Mac re&#x17E;&#x12B;m&#x101; rindu p&#x101;rnesumi tiek p&#x101;rveidoti no Mac uz Unix un otr&#x101;di. DOS rindu p&#x101;rnesumi netiek main&#x12B;ti.</p>
+
+<p>Lai darbotos Mac re&#x17E;&#x12B;m&#x101;, izmantojiet komandrindas opciju <code>-c mac</code> vai komandas <code>mac2unix</code> vai <code>unix2mac</code>.</p>
+
+<h1 id="P-RVEIDES-RE-MI">P&#x100;RVEIDES RE&#x17D;&#x12A;MI</h1>
+
+<dl>
+
+<dt id="ascii1"><b>ascii</b></dt>
+<dd>
+
+<p>Tas ir noklus&#x113;juma p&#x101;rveides re&#x17E;&#x12B;ms. &Scaron;is re&#x17E;&#x12B;ms paredz&#x113;ts ASCII un ar ASCII sader&#x12B;gi kod&#x113;tu failu, piem&#x113;ram, UTF-8, p&#x101;rveidei. Iesp&#x113;jojot <b>ascii</b> re&#x17E;&#x12B;mu, tiek atsp&#x113;jots <b>7bit</b> un <b>iso</b> re&#x17E;&#x12B;ms.</p>
+
+<p>Ja dos2unix ir UTF-16 atbalsts, UTF-16 kod&#x113;ti faili POSIX sist&#x113;m&#x101;s tiek p&#x101;rveidoti uz pa&scaron;reiz&#x113;j&#x101;s lok&#x101;les rakstz&#x12B;mju kod&#x113;jumu, bet Windows sist&#x113;m&#x101; &mdash; uz UTF-8. Iesp&#x113;jojot <b>ascii</b> re&#x17E;&#x12B;mu, tiek atsp&#x113;jota opcija UTF-16 kod&#x113;juma saglab&#x101;&scaron;anai (<code>-u</code>) un opcijas UTF-16 ievades pie&#x146;em&scaron;anai (<code>-ul</code> un <code>-ub</code>). Lai uzzin&#x101;tu, vai dos2unix ir UTF-16 atbalsts, ierakstiet <code>dos2unix -V</code>. Skatiet ar&#x12B; sada&#x13C;u UNICODE.</p>
+
+</dd>
+<dt id="bit"><b>7bit</b></dt>
+<dd>
+
+<p>&Scaron;aj&#x101; re&#x17E;&#x12B;m&#x101; visas 8 bitu ne-ASCII rakstz&#x12B;mes (ar v&#x113;rt&#x12B;b&#x101;m no 128 l&#x12B;dz 255) tiek p&#x101;rveidotas par 7 bitu atstarpi.</p>
+
+</dd>
+<dt id="iso1"><b>iso</b></dt>
+<dd>
+
+<p>Rakstz&#x12B;mes tiek p&#x101;rveidotas starp DOS rakstz&#x12B;mju kopu (kodu lappusi) un ISO rakstz&#x12B;mju kopu ISO-8859-1 (Latin-1) Unix sist&#x113;m&#x101;. DOS rakstz&#x12B;mes bez ISO-8859-1 ekvivalenta, kur&#x101;m p&#x101;rveide nav iesp&#x113;jama, tiek p&#x101;rveidotas par punktu. Tas pats attiecas uz ISO-8859-1 rakstz&#x12B;m&#x113;m bez DOS atbilsmes.</p>
+
+<p>Ja izmantota tikai opcija <code>-iso</code>, dos2unix m&#x113;&#x123;in&#x101;s noteikt akt&#x12B;vo kodu lappusi. Ja tas nav iesp&#x113;jams, dos2unix izmantos noklus&#x113;juma kodu lappusi CP437, ko galvenok&#x101;rt izmanto ASV. Lai piespiestu konkr&#x113;tu kodu lappusi, izmantojiet opcijas <code>-437</code> (ASV), <code>-850</code> (Rietumeiropas), <code>-860</code> (portug&#x101;&#x13C;u), <code>-863</code> (Kan&#x101;das fran&#x10D;u) vai <code>-865</code> (Zieme&#x13C;valstu). Tiek atbalst&#x12B;ta ar&#x12B; Windows kodu lappuse CP1252 (Rietumeiropas) ar opciju <code>-1252</code>. Cit&#x101;m kodu lappus&#x113;m izmantojiet dos2unix kop&#x101; ar iconv(1). Iconv var p&#x101;rveidot starp garu rakstz&#x12B;mju kod&#x113;jumu sarakstu.</p>
+
+<p>Nekad neizmantojiet ISO p&#x101;rveidi Unicode teksta failiem. T&#x101; saboj&#x101;s UTF-8 kod&#x113;tus failus.</p>
+
+<p>Da&#x17E;i piem&#x113;ri:</p>
+
+<p>P&#x101;rveidot no DOS noklus&#x113;juma kodu lappuses uz Unix Latin-1:</p>
+
+<pre><code>dos2unix -iso -n in.txt out.txt</code></pre>
+
+<p>P&#x101;rveidot no DOS CP850 uz Unix Latin-1:</p>
+
+<pre><code>dos2unix -850 -n in.txt out.txt</code></pre>
+
+<p>P&#x101;rveidot no Windows CP1252 uz Unix Latin-1:</p>
+
+<pre><code>dos2unix -1252 -n in.txt out.txt</code></pre>
+
+<p>P&#x101;rveidot no Windows CP1252 uz Unix UTF-8 (Unicode):</p>
+
+<pre><code>iconv -f CP1252 -t UTF-8 in.txt | dos2unix &gt; out.txt</code></pre>
+
+<p>P&#x101;rveidot no Unix Latin-1 uz DOS noklus&#x113;juma kodu lappusi:</p>
+
+<pre><code>unix2dos -iso -n in.txt out.txt</code></pre>
+
+<p>P&#x101;rveidot no Unix Latin-1 uz DOS CP850:</p>
+
+<pre><code>unix2dos -850 -n in.txt out.txt</code></pre>
+
+<p>P&#x101;rveidot no Unix Latin-1 uz Windows CP1252:</p>
+
+<pre><code>unix2dos -1252 -n in.txt out.txt</code></pre>
+
+<p>P&#x101;rveidot no Unix UTF-8 (Unicode) uz Windows CP1252:</p>
+
+<pre><code>unix2dos &lt; in.txt | iconv -f UTF-8 -t CP1252 &gt; out.txt</code></pre>
+
+<p>Skatiet ar&#x12B; <a href="https://czyborra.com/charsets/codepages.html">https://czyborra.com/charsets/codepages.html</a> un <a href="https://czyborra.com/charsets/iso8859.html">https://czyborra.com/charsets/iso8859.html</a>.</p>
+
+</dd>
+</dl>
+
+<h1 id="UNICODE">UNICODE</h1>
+
+<h2 id="Kod-jumi">Kod&#x113;jumi</h2>
+
+<p>Past&#x101;v da&#x17E;&#x101;di Unicode kod&#x113;jumi. Unix un Linux sist&#x113;m&#x101;s Unicode faili parasti ir kod&#x113;ti UTF-8 kod&#x113;jum&#x101;. Windows sist&#x113;m&#x101; Unicode teksta failus var kod&#x113;t UTF-8, UTF-16 vai UTF-16 big-endian, bet visbie&#x17E;&#x101;k tie ir kod&#x113;ti UTF-16 form&#x101;t&#x101;.</p>
+
+<h2 id="P-rveide">P&#x101;rveide</h2>
+
+<p>Unicode teksta failos var b&#x16B;t DOS, Unix vai Mac rindu p&#x101;rnesumi, t&#x101;pat k&#x101; ASCII teksta failos.</p>
+
+<p>Visas dos2unix un unix2dos versijas var p&#x101;rveidot UTF-8 kod&#x113;tus failus, jo UTF-8 tika izstr&#x101;d&#x101;ts atpaka&#x13C;sader&#x12B;bai ar ASCII.</p>
+
+<p>dos2unix un unix2dos ar Unicode UTF-16 atbalstu var nolas&#x12B;t little-endian un big-endian UTF-16 kod&#x113;tus teksta failus. Lai uzzin&#x101;tu, vai dos2unix ir b&#x16B;v&#x113;ts ar UTF-16 atbalstu, ierakstiet <code>dos2unix -V</code>.</p>
+
+<p>Unix/Linux sist&#x113;m&#x101; UTF-16 kod&#x113;ti faili tiek p&#x101;rveidoti uz lok&#x101;les rakstz&#x12B;mju kod&#x113;jumu. Lai uzzin&#x101;tu, k&#x101;ds ir lok&#x101;les rakstz&#x12B;mju kod&#x113;jums, izmantojiet komandu locale(1). Ja p&#x101;rveide nav iesp&#x113;jama, rad&#x12B;sies p&#x101;rveides k&#x13C;&#x16B;da, un fails tiks izlaists.</p>
+
+<p>Windows sist&#x113;m&#x101; UTF-16 faili p&#x113;c noklus&#x113;juma tiek p&#x101;rveidoti uz UTF-8. UTF-8 form&#x101;ta teksta faili ir labi atbalst&#x12B;ti gan Windows, gan Unix/Linux sist&#x113;m&#x101;.</p>
+
+<p>UTF-16 un UTF-8 kod&#x113;jumi ir piln&#x12B;b&#x101; sader&#x12B;gi, p&#x101;rveid&#x113; netiks zaud&#x113;ts nek&#x101;ds teksts. Ja rodas UTF-16 uz UTF-8 p&#x101;rveides k&#x13C;&#x16B;da, piem&#x113;ram, ja UTF-16 ievades fail&#x101; ir k&#x13C;&#x16B;da, fails tiks izlaists.</p>
+
+<p>Ja izmantota opcija <code>-u</code>, izvades fails tiks rakst&#x12B;ts taj&#x101; pa&scaron;&#x101; UTF-16 kod&#x113;jum&#x101; k&#x101; ievades fails. Opcija <code>-u</code> nov&#x113;r&scaron; p&#x101;rveidi uz UTF-8.</p>
+
+<p>dos2unix un unix2dos nav opcijas UTF-8 failu p&#x101;rveidei uz UTF-16.</p>
+
+<p>ISO un 7 bitu re&#x17E;&#x12B;ma p&#x101;rveide nedarbojas UTF-16 failiem.</p>
+
+<h2 id="Baitu-sec-bas-z-me">Baitu sec&#x12B;bas z&#x12B;me</h2>
+
+<p>Windows sist&#x113;m&#x101; Unicode teksta failiem parasti ir baitu sec&#x12B;bas z&#x12B;me (BOM), jo daudzas Windows programmas (tostarp Notepad) p&#x113;c noklus&#x113;juma pievieno BOM. Skatiet ar&#x12B; <a href="https://en.wikipedia.org/wiki/Byte_order_mark">https://en.wikipedia.org/wiki/Byte_order_mark</a>.</p>
+
+<p>Unix sist&#x113;m&#x101; Unicode failiem parasti nav BOM. Tiek pie&#x146;emts, ka teksta faili ir kod&#x113;ti lok&#x101;les rakstz&#x12B;mju kod&#x113;jum&#x101;.</p>
+
+<p>dos2unix var noteikt, vai fails ir UTF-16 form&#x101;t&#x101;, tikai tad, ja failam ir BOM. Ja UTF-16 failam nav BOM, dos2unix uzskat&#x12B;s failu par bin&#x101;ru failu.</p>
+
+<p>Lai p&#x101;rveidotu UTF-16 failu bez BOM, izmantojiet opciju <code>-ul</code> vai <code>-ub</code>.</p>
+
+<p>dos2unix p&#x113;c noklus&#x113;juma neraksta BOM izvades fail&#x101;. Ar opciju <code>-b</code> dos2unix raksta BOM, ja ievades failam ir BOM.</p>
+
+<p>unix2dos p&#x113;c noklus&#x113;juma raksta BOM izvades fail&#x101;, ja ievades failam ir BOM. Izmantojiet opciju <code>-r</code>, lai no&#x146;emtu BOM.</p>
+
+<p>dos2unix un unix2dos vienm&#x113;r raksta BOM, ja izmantota opcija <code>-m</code>.</p>
+
+<h2 id="Unicode-failu-nosaukumi-sist-m-Windows">Unicode failu nosaukumi sist&#x113;m&#x101; Windows</h2>
+
+<p>dos2unix ir neoblig&#x101;ts atbalsts Unicode failu nosaukumu las&#x12B;&scaron;anai un rakst&#x12B;&scaron;anai Windows komandu uzvedn&#x113;. Tas noz&#x12B;m&#x113;, ka dos2unix var atv&#x113;rt failus, kuru nosaukum&#x101; ir rakstz&#x12B;mes, kas nav da&#x13C;a no noklus&#x113;juma sist&#x113;mas ANSI kodu lappuses. Lai uzzin&#x101;tu, vai dos2unix Windows sist&#x113;mai ir b&#x16B;v&#x113;ts ar Unicode failu nosaukumu atbalstu, ierakstiet <code>dos2unix -V</code>.</p>
+
+<p>Ir da&#x17E;as probl&#x113;mas ar Unicode failu nosaukumu par&#x101;d&#x12B;&scaron;anu Windows konsol&#x113;. Skatiet opciju <code>-D</code>, <code>--display-enc</code>. Failu nosaukumi konsol&#x113; var tikt par&#x101;d&#x12B;ti nepareizi, bet faili tiks rakst&#x12B;ti ar pareizu nosaukumu.</p>
+
+<h2 id="Unicode-piem-ri">Unicode piem&#x113;ri</h2>
+
+<p>P&#x101;rveidot no Windows UTF-16 (ar BOM) uz Unix UTF-8:</p>
+
+<pre><code>dos2unix -n in.txt out.txt</code></pre>
+
+<p>P&#x101;rveidot no Windows UTF-16LE (bez BOM) uz Unix UTF-8:</p>
+
+<pre><code>dos2unix -ul -n in.txt out.txt</code></pre>
+
+<p>P&#x101;rveidot no Unix UTF-8 uz Windows UTF-8 ar BOM:</p>
+
+<pre><code>unix2dos -m -n in.txt out.txt</code></pre>
+
+<p>P&#x101;rveidot no Unix UTF-8 uz Windows UTF-16:</p>
+
+<pre><code>unix2dos &lt; in.txt | iconv -f UTF-8 -t UTF-16 &gt; out.txt</code></pre>
+
+<h1 id="GB18030">GB18030</h1>
+
+<p>GB18030 ir &#x136;&#x12B;nas vald&#x12B;bas standarts. GB18030 standarta oblig&#x101;t&#x101; apak&scaron;kopa ir ofici&#x101;li pras&#x12B;ta visiem programmat&#x16B;ras produktiem, ko p&#x101;rdod &#x136;&#x12B;n&#x101;. Skatiet ar&#x12B; <a href="https://en.wikipedia.org/wiki/GB_18030">https://en.wikipedia.org/wiki/GB_18030</a>.</p>
+
+<p>GB18030 ir piln&#x12B;b&#x101; sader&#x12B;gs ar Unicode, un to var uzskat&#x12B;t par Unicode transform&#x101;cijas form&#x101;tu. T&#x101;pat k&#x101; UTF-8, GB18030 ir sader&#x12B;gs ar ASCII. GB18030 ir sader&#x12B;gs ar&#x12B; ar Windows kodu lappusi 936, ko sauc ar&#x12B; par GBK.</p>
+
+<p>Unix/Linux sist&#x113;m&#x101; UTF-16 faili tiek p&#x101;rveidoti uz GB18030, ja lok&#x101;les kod&#x113;jums ir iestat&#x12B;ts uz GB18030. &#x145;emiet v&#x113;r&#x101;, ka tas darbosies tikai tad, ja sist&#x113;ma atbalsta &scaron;o lok&#x101;li. Lai ieg&#x16B;tu atbalst&#x12B;to lok&#x101;&#x13C;u sarakstu, izmantojiet komandu <code>locale -a</code>.</p>
+
+<p>Windows sist&#x113;m&#x101;, lai p&#x101;rveidotu UTF-16 failus uz GB18030, j&#x101;izmanto opcija <code>-gb</code>.</p>
+
+<p>GB18030 kod&#x113;tiem failiem var b&#x16B;t baitu sec&#x12B;bas z&#x12B;me, t&#x101;pat k&#x101; Unicode failiem.</p>
+
+<h1 id="PIEM-RI">PIEM&#x112;RI</h1>
+
+<p>Las&#x12B;t ievadi no &#39;stdin&#39; un rakst&#x12B;t izvadi uz &#39;stdout&#39;:</p>
+
+<pre><code>dos2unix &lt; a.txt
+cat a.txt | dos2unix</code></pre>
+
+<p>P&#x101;rveidot un aizst&#x101;t a.txt. P&#x101;rveidot un aizst&#x101;t b.txt:</p>
+
+<pre><code>dos2unix a.txt b.txt
+dos2unix -o a.txt b.txt</code></pre>
+
+<p>P&#x101;rveidot un aizst&#x101;t a.txt ascii p&#x101;rveides re&#x17E;&#x12B;m&#x101;:</p>
+
+<pre><code>dos2unix a.txt</code></pre>
+
+<p>P&#x101;rveidot un aizst&#x101;t a.txt ascii p&#x101;rveides re&#x17E;&#x12B;m&#x101;, p&#x101;rveidot un aizst&#x101;t b.txt 7bit p&#x101;rveides re&#x17E;&#x12B;m&#x101;:</p>
+
+<pre><code>dos2unix a.txt -c 7bit b.txt
+dos2unix -c ascii a.txt -c 7bit b.txt
+dos2unix -ascii a.txt -7 b.txt</code></pre>
+
+<p>P&#x101;rveidot a.txt no Mac uz Unix form&#x101;tu:</p>
+
+<pre><code>dos2unix -c mac a.txt
+mac2unix a.txt</code></pre>
+
+<p>P&#x101;rveidot a.txt no Unix uz Mac form&#x101;tu:</p>
+
+<pre><code>unix2dos -c mac a.txt
+unix2mac a.txt</code></pre>
+
+<p>P&#x101;rveidot un aizst&#x101;t a.txt, saglab&#x101;jot s&#x101;kotn&#x113;jo datumspiedolu:</p>
+
+<pre><code>dos2unix -k a.txt
+dos2unix -k -o a.txt</code></pre>
+
+<p>P&#x101;rveidot a.txt un rakst&#x12B;t e.txt:</p>
+
+<pre><code>dos2unix -n a.txt e.txt</code></pre>
+
+<p>P&#x101;rveidot a.txt un rakst&#x12B;t e.txt, saglab&#x101;t e.txt datumspiedolu t&#x101;du pa&scaron;u k&#x101; a.txt:</p>
+
+<pre><code>dos2unix -k -n a.txt e.txt</code></pre>
+
+<p>P&#x101;rveidot un aizst&#x101;t a.txt, p&#x101;rveidot b.txt un rakst&#x12B;t e.txt:</p>
+
+<pre><code>dos2unix a.txt -n b.txt e.txt
+dos2unix -o a.txt -n b.txt e.txt</code></pre>
+
+<p>P&#x101;rveidot c.txt un rakst&#x12B;t e.txt, p&#x101;rveidot un aizst&#x101;t a.txt, p&#x101;rveidot un aizst&#x101;t b.txt, p&#x101;rveidot d.txt un rakst&#x12B;t f.txt:</p>
+
+<pre><code>dos2unix -n c.txt e.txt -o a.txt b.txt -n d.txt f.txt</code></pre>
+
+<h1 id="REKURS-V-P-RVEIDE">REKURS&#x12A;V&#x100; P&#x100;RVEIDE</h1>
+
+<p>Unix &#x10D;aul&#x101; var izmantot komandas find(1) un xargs(1), lai rekurs&#x12B;vi palaistu dos2unix visiem teksta failiem direktoriju kok&#x101;. Piem&#x113;ram, lai p&#x101;rveidotu visus .txt failus direktoriju kok&#x101; zem pa&scaron;reiz&#x113;j&#x101;s direktorijas, ierakstiet:</p>
+
+<pre><code>find . -name &#39;*.txt&#39; -print0 |xargs -0 dos2unix</code></pre>
+
+<p>find(1) opcija <code>-print0</code> un atbilsto&scaron;&#x101; xargs(1) opcija <code>-0</code> ir nepiecie&scaron;amas, ja ir faili ar atstarp&#x113;m vai p&#x113;di&#x146;&#x101;m nosaukum&#x101;. Pret&#x113;j&#x101; gad&#x12B;jum&#x101; &scaron;&#x12B;s opcijas var izlaist. Cita iesp&#x113;ja ir izmantot find(1) ar opciju <code>-exec</code>:</p>
+
+<pre><code>find . -name &#39;*.txt&#39; -exec dos2unix {} \;</code></pre>
+
+<p>Windows komandu uzvedn&#x113; var izmantot &scaron;o komandu:</p>
+
+<pre><code>for /R %G in (*.txt) do dos2unix &quot;%G&quot;</code></pre>
+
+<p>PowerShell lietot&#x101;ji Windows PowerShell var izmantot &scaron;o komandu:</p>
+
+<pre><code>get-childitem -path . -filter &#39;*.txt&#39; -recurse | foreach-object {dos2unix $_.Fullname}</code></pre>
+
+<h1 id="LOKALIZ-CIJA">LOKALIZ&#x100;CIJA</h1>
+
+<dl>
+
+<dt id="LANG"><b>LANG</b></dt>
+<dd>
+
+<p>Prim&#x101;ro valodu izv&#x113;las ar vides main&#x12B;go LANG. Main&#x12B;gais LANG sast&#x101;v no vair&#x101;k&#x101;m da&#x13C;&#x101;m. Pirm&#x101; da&#x13C;a ir valodas kods mazajiem burtiem. Otr&#x101; da&#x13C;a nav oblig&#x101;ta, un t&#x101; ir valsts kods lielajiem burtiem, kam priek&scaron;&#x101; ir pasv&#x12B;tra. Ir ar&#x12B; neoblig&#x101;ta tre&scaron;&#x101; da&#x13C;a: rakstz&#x12B;mju kod&#x113;jums, kam priek&scaron;&#x101; ir punkts. Da&#x17E;i piem&#x113;ri POSIX standarta tipa &#x10D;aul&#x101;m:</p>
+
+<pre><code>export LANG=nl               holandie&scaron;u
+export LANG=nl_NL            holandie&scaron;u, N&#x12B;derlande
+export LANG=nl_BE            holandie&scaron;u, Be&#x13C;&#x123;ija
+export LANG=es_ES            sp&#x101;&#x146;u, Sp&#x101;nija
+export LANG=es_MX            sp&#x101;&#x146;u, Meksika
+export LANG=en_US.iso88591   ang&#x13C;u, ASV, Latin-1 kod&#x113;jums
+export LANG=en_GB.UTF-8      ang&#x13C;u, Apvienot&#x101; Karaliste, UTF-8 kod&#x113;jums</code></pre>
+
+<p>Pilnu valodu un valstu kodu sarakstu skatiet gettext rokasgr&#x101;mat&#x101;: <a href="https://www.gnu.org/software/gettext/manual/html_node/Usual-Language-Codes.html">https://www.gnu.org/software/gettext/manual/html_node/Usual-Language-Codes.html</a></p>
+
+<p>Unix sist&#x113;m&#x101;s lok&#x101;lei specifisku inform&#x101;ciju var ieg&#x16B;t ar komandu locale(1).</p>
+
+</dd>
+<dt id="LANGUAGE"><b>LANGUAGE</b></dt>
+<dd>
+
+<p>Ar vides main&#x12B;go LANGUAGE var nor&#x101;d&#x12B;t ar koliem atdal&#x12B;tu valodu priorit&#x101;&scaron;u sarakstu. dos2unix dod priek&scaron;roku LANGUAGE p&#x101;r LANG. Piem&#x113;ram, vispirms holandie&scaron;u un tad v&#x101;cu: <code>LANGUAGE=nl:de</code>. Pirms varat izmantot valodu priorit&#x101;&scaron;u sarakstu ar main&#x12B;go LANGUAGE, vispirms j&#x101;iesp&#x113;jo lokaliz&#x101;cija, iestatot LANG (vai LC_ALL) uz v&#x113;rt&#x12B;bu, kas nav &quot;C&quot;. Skatiet ar&#x12B; gettext rokasgr&#x101;matu: <a href="https://www.gnu.org/software/gettext/manual/html_node/The-LANGUAGE-variable.html">https://www.gnu.org/software/gettext/manual/html_node/The-LANGUAGE-variable.html</a></p>
+
+<p>Ja izv&#x113;laties valodu, kas nav pieejama, sa&#x146;emsiet standarta ang&#x13C;u zi&#x146;ojumus.</p>
+
+</dd>
+<dt id="DOS2UNIX_LOCALEDIR"><b>DOS2UNIX_LOCALEDIR</b></dt>
+<dd>
+
+<p>Ar vides main&#x12B;go DOS2UNIX_LOCALEDIR var ignor&#x113;t kompil&#x113;&scaron;anas laik&#x101; iestat&#x12B;to LOCALEDIR. LOCALEDIR izmanto valodu failu atra&scaron;anai. GNU noklus&#x113;juma v&#x113;rt&#x12B;ba ir <code>/usr/local/share/locale</code>. Opcija <b>--version</b> par&#x101;d&#x12B;s izmantoto LOCALEDIR.</p>
+
+<p>Piem&#x113;rs (POSIX &#x10D;aula):</p>
+
+<pre><code>export DOS2UNIX_LOCALEDIR=$HOME/share/locale</code></pre>
+
+</dd>
+</dl>
+
+<h1 id="ATGRIEZT-V-RT-BA">ATGRIEZT&#x100; V&#x112;RT&#x12A;BA</h1>
+
+<p>Veiksmes gad&#x12B;jum&#x101; tiek atgriezta nulle. Ja rodas sist&#x113;mas k&#x13C;&#x16B;da, tiek atgriezta p&#x113;d&#x113;j&#x101; sist&#x113;mas k&#x13C;&#x16B;da. Citu k&#x13C;&#x16B;du gad&#x12B;jum&#x101; tiek atgriezts 1.</p>
+
+<p>Klusaj&#x101; re&#x17E;&#x12B;m&#x101; atgriezt&#x101; v&#x113;rt&#x12B;ba vienm&#x113;r ir nulle, iz&#x146;emot gad&#x12B;jumus, kad izmantotas nepareizas komandrindas opcijas.</p>
+
+<h1 id="STANDARTI">STANDARTI</h1>
+
+<p><a href="https://en.wikipedia.org/wiki/Text_file">https://en.wikipedia.org/wiki/Text_file</a></p>
+
+<p><a href="https://en.wikipedia.org/wiki/Carriage_return">https://en.wikipedia.org/wiki/Carriage_return</a></p>
+
+<p><a href="https://en.wikipedia.org/wiki/Newline">https://en.wikipedia.org/wiki/Newline</a></p>
+
+<p><a href="https://en.wikipedia.org/wiki/Unicode">https://en.wikipedia.org/wiki/Unicode</a></p>
+
+<h1 id="AUTORI">AUTORI</h1>
+
+<p>Benjamin Lin - &lt;blin@socs.uts.edu.au&gt;, Bernd Johannes Wuebben (mac2unix re&#x17E;&#x12B;ms) - &lt;wuebben@kde.org&gt;, Christian Wurll (papildu jauna rinda) - &lt;wurll@ira.uka.de&gt;, Erwin Waterlander - &lt;waterlan@xs4all.nl&gt; (uztur&#x113;t&#x101;js)</p>
+
+<p>Projekta lapa: <a href="https://waterlander.net/dos2unix/">https://waterlander.net/dos2unix/</a></p>
+
+<p>SourceForge lapa: <a href="https://sourceforge.net/projects/dos2unix/">https://sourceforge.net/projects/dos2unix/</a></p>
+
+<h1 id="SKAT-T-AR">SKAT&#x12A;T AR&#x12A;</h1>
+
+<p>file(1) find(1) iconv(1) locale(1) xargs(1)</p>
+
+
+</body>
+
+</html>
+
+
