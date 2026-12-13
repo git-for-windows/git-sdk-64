@@ -25,7 +25,15 @@ extern "C" {
 
 // Please note that section names are truncated to eight bytes
 // on Windows!
-#if defined(MS_WINDOWS)
+#if defined(__MINGW32__)
+// MSVC's linker truncates section names to eight bytes. MinGW's linker
+// can keep long names in a string table. Use the truncated names directly
+// so they match what the debugger expects.
+#define _Py_MINGW_DEBUG_SECTION_PyRuntime "PyRuntim"
+#define _Py_MINGW_DEBUG_SECTION_AsyncioDebug "AsyncioD"
+#define _GENERATE_DEBUG_SECTION_WINDOWS(name) \
+   __attribute__((section(_Py_MINGW_DEBUG_SECTION_##name), used))
+#elif defined(MS_WINDOWS)
 #define _GENERATE_DEBUG_SECTION_WINDOWS(name)                       \
    _Pragma(Py_STRINGIFY(section(Py_STRINGIFY(name), read, write))) \
    __declspec(allocate(Py_STRINGIFY(name)))

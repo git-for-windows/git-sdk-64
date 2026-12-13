@@ -9,7 +9,7 @@ BEGIN { @JSON::ISA = 'Exporter' }
 @JSON::EXPORT = qw(from_json to_json jsonToObj objToJson encode_json decode_json);
 
 BEGIN {
-    $JSON::VERSION = '4.11';
+    $JSON::VERSION = '4.12';
     $JSON::DEBUG   = 0 unless (defined $JSON::DEBUG);
     $JSON::DEBUG   = $ENV{ PERL_JSON_DEBUG } if exists $ENV{ PERL_JSON_DEBUG };
 }
@@ -42,6 +42,13 @@ my @PPOnlyMethods = qw/
     allow_singlequote allow_bignum loose allow_barekey escape_slash as_nonblessed
 /; # JSON::PP specific
 
+# options to_json and from_json accept, besides those the backend has a getter for
+my %Options = map { $_ => 1 } (
+    @PublicMethods, @PublicMethodsSince4_0, @PPOnlyMethods,
+    qw/pretty boolean_values core_bools unblessed_bool/,
+);
+delete $Options{$_} for qw/encode decode decode_prefix/;
+
 
 # used in _load_xs and _load_pp ($INSTALL_ONLY is not used currently)
 my $_INSTALL_DONT_DIE  = 1; # When _load_xs fails to load XS, don't die.
@@ -68,18 +75,19 @@ unless ($JSON::Backend) {
     $backend =~ s/\s+//g;
 
     my @backend_modules = split /,/, $backend;
-    while(my $module = shift @backend_modules) {
-        if ($module =~ /JSON::XS/) {
+    while(my $name = shift @backend_modules) {
+        # the name is loaded with a string eval: take it from this list,
+        # not from the environment (this also untaints it)
+        my ($module) = grep { $_ eq $name }
+            qw/JSON::XS Cpanel::JSON::XS JSON::PP JSON::backportPP/;
+        if (!defined $module) {
+            Carp::croak "The value of environmental variable 'PERL_JSON_BACKEND' is invalid.";
+        }
+        elsif ($module =~ /::XS\z/) {
             _load_xs($module, @backend_modules ? $_INSTALL_DONT_DIE : 0);
         }
-        elsif ($module =~ /JSON::PP/) {
-            _load_pp($module);
-        }
-        elsif ($module =~ /JSON::backportPP/) {
-            _load_pp($module);
-        }
         else {
-            Carp::croak "The value of environmental variable 'PERL_JSON_BACKEND' is invalid.";
+            _load_pp($module);
         }
         last if $JSON::Backend;
     }
@@ -166,6 +174,7 @@ sub to_json ($@) {
     if (@_ == 2 and ref $_[1] eq 'HASH') {
         my $opt  = $_[1];
         for my $method (keys %$opt) {
+            _check_option($json, $method, 'to_json', $opt->{$method});
             $json->$method( $opt->{$method} );
         }
     }
@@ -183,11 +192,35 @@ sub from_json ($@) {
     if (@_ == 2 and ref $_[1] eq 'HASH') {
         my $opt  = $_[1];
         for my $method (keys %$opt) {
+            _check_option($json, $method, 'from_json', $opt->{$method});
             $json->$method( $opt->{$method} );
         }
     }
 
     return $json->decode( $_[0] );
+}
+
+# option names are used as method names; refuse anything that is not an
+# option (e.g. "import" or a fully qualified sub name)
+sub _check_option {
+    my ($json, $name, $caller, $value) = @_;
+    Carp::croak("'$name' is not an option of $caller")
+        unless $name =~ /\A[a-z][a-z0-9_]*\z/
+           and ($Options{$name} or $json->can("get_$name"));
+
+    # callbacks may also be given as sub names, which would call any
+    # loaded function: accept code references only (and for sort_by,
+    # a number or an unqualified name, which JSON::PP looks up in its
+    # own package)
+    # (blessed code references are code references too)
+    return if !defined $value
+           or ref $value and do { require Scalar::Util; (Scalar::Util::reftype($value) || '') eq 'CODE' };
+    if ($name eq 'filter_json_object') {
+        Carp::croak("the value of '$name' for $caller must be a code reference");
+    }
+    if ($name eq 'sort_by' and $value !~ /\A[A-Za-z0-9_]+\z/) {
+        Carp::croak("the value of '$name' for $caller must be a code reference, a number or an unqualified sub name");
+    }
 }
 
 
@@ -247,6 +280,9 @@ sub property {
         Carp::croak('property() can take only the option within 2 arguments.');
     }
     elsif (@_ == 2) {
+        # as with the setter, a name with "::" or "'" would make this a
+        # fully qualified sub name
+        return unless $name =~ /\A[a-z][a-z0-9_]*\z/;
         if ( my $method = $self->can('get_' . $name) ) {
             if ($name eq 'max_size') {
                 my $value = $self->$method();
@@ -256,6 +292,7 @@ sub property {
         }
     }
     else {
+        _check_option($self, $name, 'property', $value);
         $self->$name($value);
     }
 
@@ -317,12 +354,12 @@ sub __load_pp {
         Carp::croak $@ if $@;
     }
     $JSON::BackendModulePP = $module;
-    return 1;
+    return $module;
 }
 
 sub _load_pp {
     my ($module, $opt) = @_;
-    __load_pp($module, $opt);
+    $module = __load_pp($module, $opt);
 
     JSON::Backend::PP->init($module);
 };
@@ -438,9 +475,14 @@ sub support_by_pp {
             if (!$_[0]->isa('JSON::PP')) {
                 my $xs_self = $_[0];
                 my $pp_self = JSON::PP->new;
-                for (@Properties) {
-                     my $getter = "get_$_";
+                for (@Properties, @PropertiesSince4_0) {
+                    my $getter = "get_$_";
+                    next unless $xs_self->can($getter) and $pp_self->can($_);
                     $pp_self->$_($xs_self->$getter);
+                }
+                if ($xs_self->can('get_boolean_values') and $pp_self->can('boolean_values')) {
+                    my @values = $xs_self->get_boolean_values;
+                    $pp_self->boolean_values(@values) if @values;
                 }
                 $_[0] = $pp_self;
             }
@@ -512,6 +554,11 @@ If you prefer Cpanel::JSON::XS to JSON::XS, then:
 
   > export PERL_JSON_BACKEND=Cpanel::JSON::XS,JSON::XS,JSON::PP
 
+The variable takes C<JSON::XS>, C<Cpanel::JSON::XS>, C<JSON::PP> and
+C<JSON::backportPP>, separated by commas, or C<0> (JSON::PP), C<1>
+(the default, JSON::XS then JSON::PP) or C<2> (JSON::XS). JSON croaks on
+any other value.
+
 You may also want to set this variable at the top of your test files, in order
 not to be bothered with incompatibilities between backends (you need to wrap
 this in C<BEGIN>, and set before actually C<use>-ing JSON module, as it decides
@@ -548,6 +595,13 @@ something that allows you to hook JSON::XS to change its behavior while
 keeping its speed. JSON::XS and JSON::PP objects are quite different
 (JSON::XS object is a blessed scalar reference, while JSON::PP object is
 a blessed hash reference), and can't share their internals.
+
+The settings copied include C<boolean_values> and C<allow_tags>.
+Settings JSON::PP doesn't have (such as some of Cpanel::JSON::XS) are
+lost. The callbacks set with C<filter_json_object> and
+C<filter_json_single_key_object> cannot be copied, as XS objects
+don't report them: set JSON::PP-only flags before them, or they are
+lost.
 
 To avoid needless overhead (by copying settings), you are advised not
 to use this option and just to use JSON::PP explicitly when you need
@@ -661,6 +715,15 @@ C<ENCODING/CODESET FLAG NOTES> for details).
    $json_text = to_json($perl_scalar, {utf8 => 1, pretty => 1})
    # => JSON->new->utf8(1)->pretty(1)->encode($perl_scalar)
 
+The keys of the hash reference must be names of options (methods that
+change the settings of a JSON object, such as C<utf8>, C<pretty> or
+C<canonical>). C<to_json> croaks on any other key, instead of calling
+a method or function of that name.
+
+Callbacks (C<filter_json_object>, C<sort_by>) must be code references;
+C<sort_by> also takes a number or the name of a sub in the JSON::PP
+package, but not a fully qualified name.
+
 =head2 from_json
 
    $perl_scalar = from_json($json_text[, $optional_hashref])
@@ -678,6 +741,9 @@ C<ENCODING/CODESET FLAG NOTES> for details).
 
     $perl_scalar = from_json($json_text, {utf8 => 1})
     # => JSON->new->utf8(1)->decode($json_text)
+
+As with C<to_json>, the keys of the hash reference must be names of
+options; C<from_json> croaks on any other key.
 
 =head2 JSON::is_bool
 
@@ -1254,6 +1320,7 @@ Returns a reference to a hash that holds all the common flag settings.
     $value = $json->property('utf8') # 1
 
 You can use this to get/set a value of a particular flag.
+Setting croaks if the name is not that of an option.
 
 =head2 boolean
 

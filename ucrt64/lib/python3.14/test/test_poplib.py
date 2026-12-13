@@ -6,7 +6,6 @@
 import poplib
 import socket
 import os
-import errno
 import threading
 
 import unittest
@@ -189,9 +188,9 @@ class DummyPOP3Handler(asynchat.async_chat):
                       "SSLV3_ALERT_CERTIFICATE_UNKNOWN" in err.args[1]):
                     return self.handle_close()
                 raise
-            except OSError as err:
-                if err.args[0] == errno.ECONNABORTED:
-                    return self.handle_close()
+            except (ConnectionAbortedError, ConnectionResetError):
+                # A transport failure leaves the TLS handshake unrecoverable.
+                return self.handle_close()
             else:
                 self.tls_active = True
                 self.tls_starting = False
