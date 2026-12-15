@@ -14,7 +14,7 @@ use Exporter;
 our @ISA = qw(Exporter);
 our @EXPORT = qw(&strtotime &str2time &strptime);
 
-our $VERSION = '2.36'; # VERSION: generated
+our $VERSION = '2.37'; # VERSION: generated
 # ABSTRACT: Parse date strings into time values
 
 my %month = (
@@ -71,20 +71,31 @@ my $strptime = <<'ESQ';
 sub {
 
   my $dtstr = lc shift;
+  return if length $dtstr > 1024; # no real date is this long
   my $merid = 24;
 
   my($century,$year,$month,$day,$hh,$mm,$ss,$zone,$dst,$frac);
 
   $zone = tz_offset(shift) if @_;
 
-  1 while $dtstr =~ s#\([^\(\)]*\)# #o;
+  # One pass: each balanced top-level (...) becomes one space, nesting
+  # included; an unmatched "(" or ")" is kept as is.
+  my ($nocomment, @open) = (q{});
+  for my $tok (split /([()])/, $dtstr) {
+    if ($tok eq "(") { push @open, length $nocomment; $nocomment .= $tok }
+    elsif ($tok eq ")" && @open) { substr($nocomment, pop @open) = " " }
+    else { $nocomment .= $tok }
+  }
+  $dtstr = $nocomment;
 
   $dtstr =~ s#(\A|\n|\Z)# #sog;
 
   # ignore day names
   $dtstr =~ s#([\d\w\s])[\.\,]\s#$1 #sog;
   $dtstr =~ s/(?<!\d),|,(?!\d)/ /g;
-  $dtstr =~ s#($daypat)(?![a-zA-Z])(\s+(den\s)?|\s*)# #o;
+  # A leading (?=\S) on a name alternation (no name starts with a space)
+  # turns off perl's trie start scan, quadratic on "janjan..." runs.
+  $dtstr =~ s#(?=\S)($daypat)(?![a-zA-Z])(\s+(den\s)?|\s*)# #o;
   # Time: 12:00 or 12:00:00 with optional am/pm
 
   return unless $dtstr =~ /\S/;
@@ -175,24 +186,24 @@ sub {
     return if length($year) > 2 and $year < 1901;
       }
     }
-    elsif ($dtstr =~ s#\s(\d+)\s*($sufpat)?\s*($monpat)# #o) {
+    elsif ($dtstr =~ s#\s(\d+)\s*(?:($sufpat)\s*)?($monpat)# #o) {
       ($month,$day) = ($month{$3},$1);
     }
-    elsif ($dtstr =~ s#($monpat)\s*(\d+)\s*($sufpat)?\s# #o) {
+    elsif ($dtstr =~ s#(?=\S)($monpat)\s*(\d+)\s*($sufpat)?\s# #o) {
       $month = $month{$1};
       # If the number is > 31 and no four-digit year remains in the string,
       # treat it as a year (e.g. 'December 2009' or 'January 95').
       # If a four-digit year still follows (e.g. 'September 34, 1984'), the
-      # number must be a day — leave it as-is so the range check rejects it.
+      # number must be a day - leave it as-is so the range check rejects it.
       # Save $2 before the lookahead: any regex with no captures resets $2.
       my $num = $2;
       if ($num > 31 && $dtstr !~ /\s\d{4}\s/) { $year = $num } else { $day = $num }
     }
-    elsif ($dtstr =~ s#($monpat)([\/-])(\d+)[\/-]# #o) {
+    elsif ($dtstr =~ s#(?=\S)($monpat)([\/-])(\d+)[\/-]# #o) {
       ($month,$day) = ($month{$1},$3);
     }
 
-    # Date: 961212 (YYMMDD — only consume if month is in range 1-12)
+    # Date: 961212 (YYMMDD - only consume if month is in range 1-12)
 
     elsif ($dtstr =~ /\s(\d\d)(\d\d)(\d\d)\s/o && $2 >= 1 && $2 <= 12) {
       $dtstr =~ s/\s(\d\d)(\d\d)(\d\d)\s/ /;
@@ -258,7 +269,7 @@ sub {
 
   # Reject inputs that produced only a timezone with no date/time components.
   # A bare number like '1' or '+0500' gets consumed by the timezone regex,
-  # leaving no meaningful date or time information — these are not valid dates.
+  # leaving no meaningful date or time information - these are not valid dates.
   return unless defined $hh || defined $mm || defined $ss
              || defined $day || defined $month || defined $year;
 
@@ -325,7 +336,7 @@ sub str2time
  # Time::Local's own windowing varies across versions, so we do it ourselves.
  # Convention: 69-99 -> 1969-1999, 0-68 -> 2000-2068 (POSIX strptime behavior).
  # Note: first-century dates (years 1-99 AD) are not representable through
- # str2time — same limitation as POSIX strptime.
+ # str2time - same limitation as POSIX strptime.
  $year += ($year >= 69 ? 1900 : 2000) if $year < 100;
 
  return undef
@@ -382,7 +393,7 @@ Date::Parse - Parse date strings into time values
 
 =head1 VERSION
 
-version 2.36
+version 2.37
 
 =head1 SYNOPSIS
 
@@ -415,6 +426,9 @@ C<strptime> takes the same arguments as str2time but returns an array of
 values C<($ss,$mm,$hh,$day,$month,$year,$zone,$century)>. Elements are only
 defined if they could be extracted from the date string. An empty array is
 returned upon failure.
+
+Both routines treat C<DATE> longer than 1024 characters as a failure, and
+ignore any balanced parenthesised comment in it, nested ones included.
 
 The return values follow the same conventions as Perl's built-in C<localtime>
 and C<gmtime> functions:

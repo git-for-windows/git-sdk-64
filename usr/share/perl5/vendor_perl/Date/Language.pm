@@ -7,7 +7,7 @@ use     Carp;
 
 require Date::Format;
 
-our $VERSION = '2.36'; # VERSION: generated
+our $VERSION = '2.37'; # VERSION: generated
 # ABSTRACT: Language specific date formatting and parsing
 
 use base qw(Date::Format::Generic);
@@ -155,7 +155,7 @@ Date::Language - Language specific date formatting and parsing
 
 =head1 VERSION
 
-version 2.36
+version 2.37
 
 =head1 SYNOPSIS
 

@@ -7,7 +7,7 @@ package Date::Format;
 use     strict;
 require Exporter;
 
-our $VERSION = '2.36'; # VERSION: generated
+our $VERSION = '2.37'; # VERSION: generated
 # ABSTRACT: Date formatting subroutines
 
 use Date::Format::Generic;
@@ -55,7 +55,7 @@ Date::Format - Date formatting subroutines
 
 =head1 VERSION
 
-version 2.36
+version 2.37
 
 =head1 SYNOPSIS
 

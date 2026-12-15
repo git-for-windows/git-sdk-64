@@ -19,7 +19,7 @@ use Date::Language ();
 
 use base 'Date::Language';
 
-our $VERSION = '2.36'; # VERSION: generated
+our $VERSION = '2.37'; # VERSION: generated
 # ABSTRACT: Greek localization for Date::Format
 
 our (@DoW, @DoWs, @MoY, @MoYs, @AMPM, @Dsuf, %MoY, %DoW);
@@ -103,7 +103,7 @@ Date::Language::Greek - Greek localization for Date::Format
 
 =head1 VERSION
 
-version 2.36
+version 2.37
 
 =head1 AUTHOR
 

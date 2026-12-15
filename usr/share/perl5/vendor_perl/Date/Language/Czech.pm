@@ -12,7 +12,7 @@ use Date::Language ();
 
 use base 'Date::Language';
 
-our $VERSION = '2.36'; # VERSION: generated
+our $VERSION = '2.37'; # VERSION: generated
 # ABSTRACT: Czech localization for Date::Format
 
 our @MoY = qw(leden únor březen duben květen červen červenec srpen září
@@ -74,7 +74,7 @@ Date::Language::Czech - Czech localization for Date::Format
 
 =head1 VERSION
 
-version 2.36
+version 2.37
 
 =head1 AUTHOR
 
