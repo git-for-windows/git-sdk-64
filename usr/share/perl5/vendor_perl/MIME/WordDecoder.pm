@@ -89,6 +89,7 @@ Generally, you should use the UTF-8 decoder in preference to "unmime".
 =cut
 
 use strict;
+use warnings;
 use Carp qw( carp croak );
 use MIME::Words qw(decode_mimewords);
 use Exporter;
@@ -405,6 +406,7 @@ so-called C1 set from ISO 6429.
 package MIME::WordDecoder::ISO_8859;
 
 use strict;
+use warnings;
 use vars qw(@ISA);
 @ISA = qw( MIME::WordDecoder );
 
@@ -571,6 +573,7 @@ You're probably better off using ISO-8859-1.
 package MIME::WordDecoder::US_ASCII;
 
 use strict;
+use warnings;
 use vars qw(@ISA);
 @ISA = qw( MIME::WordDecoder::ISO_8859 );
 
@@ -598,6 +601,7 @@ sub decode {
 
 package MIME::WordDecoder::UTF_8;
 use strict;
+use warnings;
 use Encode qw();
 use Carp qw( carp );
 use vars qw(@ISA);
@@ -628,6 +632,8 @@ sub new {
 #------------------------------------------------------------
 
 package MIME::WordDecoder;
+use strict;
+use warnings;
 
 ### Now we can init the default handler.
 $Default = (MIME::WordDecoder::ISO_8859->new('1'));

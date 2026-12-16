@@ -127,6 +127,7 @@ This is the abstract superclass of all "filer" objects.
 =cut
 
 use strict;
+use warnings;
 
 ### Kit modules:
 use MIME::Tools qw(:msgtypes);
@@ -787,6 +788,7 @@ into a given directory.
 package MIME::Parser::FileInto;
 
 use strict;
+use warnings;
 use vars qw(@ISA);
 @ISA = qw(MIME::Parser::Filer);
 
@@ -838,6 +840,7 @@ all message parts in the same directory.
 package MIME::Parser::FileUnder;
 
 use strict;
+use warnings;
 use vars qw(@ISA);
 @ISA = qw(MIME::Parser::Filer);
 

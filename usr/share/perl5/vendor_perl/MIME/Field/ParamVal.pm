@@ -1,6 +1,8 @@
 package MIME::Field::ParamVal;
-
-use MIME::Words;
+use strict;
+use warnings;
+use Encode ();
+use MIME::Words qw(decode_mimewords);
 
 =head1 NAME
 
@@ -60,6 +62,7 @@ require 5.001;
 
 # Pragmas:
 use strict;
+use warnings;
 use re 'taint';
 use vars qw($VERSION @ISA);
 
@@ -80,7 +83,7 @@ use MIME::Tools qw(:config :msgs);
 #------------------------------
 
 # The package version, both in 1.23 style *and* usable by MakeMaker:
-$VERSION = "5.523";
+$VERSION = "5.524";
 
 
 #------------------------------
@@ -114,6 +117,10 @@ my $ENCTOKEN = "=\\?[^?;\"]*\\?[A-Za-z]\\?[^?;\"]+\\?=";
 # (one that holds ; or " would hide a parameter from other readers)
 my $COMMENT  = '\([^();"]*\)';
 
+# pattern to match any flat comment, including ones holding ';' or '"'
+# that $COMMENT does not skip; used by _suspicious_comments
+my $FLATCOMMENT = '\([^()]*\)';
+
 # Pattern to match spaces or comments:
 my $SPCZ     = '(?:\s|' . $COMMENT . ')*';
 
@@ -123,6 +130,18 @@ my $BADTOKEN = '[^;]+';
 
 # Pattern to match whitespace allowed in header
 my $WSP      = '[\t\ ]';
+
+# Parameters whose values are case-insensitive per their defining RFC;
+# only Content-Type and Content-Disposition parameters are queried:
+my %case_insensitive_parameters = (
+    'charset'     => 1,   # RFC 2046 4.1.2: explicitly NOT case sensitive
+    'format'      => 1,   # RFC 3676 4: explicitly not case sensitive
+    'delsp'       => 1,   # RFC 3676 4: explicitly not case sensitive
+    'access-type' => 1,   # RFC 2046 5.2.3.1: explicitly not case sensitive
+    'protocol'    => 1,   # RFC 1847 2.1: value is a media type (RFC 2045 5.1)
+    'report-type' => 1,   # RFC 6522 3: value is a MIME subtype (RFC 2045 5.1)
+    'type'        => 1,   # RFC 2387 3.1: value is a media type (RFC 2045 5.1)
+);
 
 #------------------------------
 #
@@ -191,6 +210,14 @@ Like field names, parameter names are coerced to lowercase.
 The special '_' parameter means the default parameter for the
 field.
 
+In addition to the parameters, the returned hash may contain the
+special keys C<@unparsed_parameters>, C<@duplicate_parameters>,
+C<@empty_parameters>, C<@bare_cr>, C<@boundary_ambiguous> and
+C<@suspicious_comments> (see L<MIME::Head>).
+They are independent signals that may be combined.  If none of them is
+set, the values returned are what a conformant reader would derive
+from the field.
+
 B<NOTE:> This has been provided as a public method to support backwards
 compatibility, but you probably shouldn't use it.
 
@@ -223,6 +250,134 @@ sub rfc2231percent {
     return $str;
 }
 
+# Junk skipped by the parameter parser (between parameters, after the
+# last parameter, or where parsing gave up) can hide content from, or
+# feed false content to, readers that split on ";", count quotes or
+# strip comments.  Return true if junk may do any of that.
+sub _ambiguous_junk {
+    my ($junk) = @_;
+    # a comment the parser skips (one that holds no ';' or '"') is read
+    # the same by readers that strip comments or split on ';', so strip
+    # it before the checks
+    $junk =~ s/$COMMENT//g;
+    # a comment still open at the end of the junk hides the text after it;
+    # rindex is a single linear pass (a regex would rescale with the run
+    # of "(" before a ")")
+    return 1 if rindex($junk, '(') > rindex($junk, ')');
+    # an odd '"' makes readers that count quotes split elsewhere; a
+    # comment holding '"' is not skipped, so its quotes count here
+    return 1 if ($junk =~ tr/"//) % 2;
+    # junk can hide a param=value from readers that split on ';';
+    # an '=' inside a comment holding ';' or '"' is not skipped either
+    return 1 if $junk =~ /=/;
+    return 0;
+}
+
+# Comment content that other readers could parse differently: RFC
+# 2045 5.1.1 allows comments anywhere, and RFC 5322 3.2.2 allows ';',
+# '"' and '=' as comment text (ctext), quoted-pairs and nested
+# comments, so such comments are RFC-conformant, but readers that
+# split on ';' or '=', count quotes, or strip comments with flat
+# patterns could derive a different parameter list from their content.
+sub _suspicious_comments {
+    my ($junk) = @_;
+    return 0 unless $junk =~ /\(/;
+    # a '(' inside a quoted string or encoded word is not a comment
+    $junk =~ s/$QUOTED_STRING//g;
+    $junk =~ s/$ENCTOKEN//g;
+    while ($junk =~ /($FLATCOMMENT)/g) {
+        return 1 if $1 =~ /[;"=\\]/;
+    }
+    # a complete comment left over after removing the flat ones is
+    # nested; flat comment-strippers close at the first ')' and read
+    # the rest as parameters
+    $junk =~ s/$FLATCOMMENT//g;
+    return 1 if $junk =~ /\([^()]*\)/;
+    return 0;
+}
+
+
+
+# If parameter appears twice with exactly the same value, then we can
+# ignore the duplicate (return 1). If values differ only in case, we can
+# ignore this for certain case-insensitive parameters like "charset"
+# boundary is exempt: treat any repeated boundary tag as a security risk
+# Values are compared after decoding to Perl strings; if a value cannot
+# be decoded to a string, the field is flagged as unparsed (readers may
+# then disagree on it); the duplicate is still reported unless the two
+# values are byte-identical.
+# Side effect: flags $params->{'@unparsed_parameters'} when a value
+# cannot be decoded.
+sub _duplicate_value_is_benign {
+    my ($params, $param, $value1, $kind1, $value2, $kind2) = @_;
+    return 0 if $param eq 'boundary';
+    my $str1 = _decode_to_perl_string($value1, $kind1);
+    my $str2 = _decode_to_perl_string($value2, $kind2);
+    if (!defined($str1) || !defined($str2)) {
+        $params->{'@unparsed_parameters'} ||= 1;
+        return $value1 eq $value2;   # byte-identical duplicate is benign
+    }
+    return 1 if $str1 eq $str2;
+    return 1 if $case_insensitive_parameters{$param}
+             && lc($str1) eq lc($str2);
+    return 0;
+}
+
+# Decode a parameter value to a Perl (Unicode) string for the duplicate
+# comparison; return undef if the value cannot be decoded.  $kind is:
+#   'plain'           literal value as written; RFC 2047 encoded words
+#                     are decoded, raw 8-bit text is read as UTF-8
+#   'rfc2231'         RFC 2231 value that used the charset/encoding
+#                     form; parse_params re-encoded it as an encoded
+#                     word, so decode it via its charset
+#   'rfc2231-literal' RFC 2231 value from sections without the
+#                     charset/encoding form; the value is literal text
+#                     and nothing in it is decoded (RFC 2047 5, RFC 2231 3)
+# RFCs sanction raw UTF-8 in parameter values, so raw 8-bit text is
+# decoded as UTF-8; values that cannot be decoded (invalid UTF-8,
+# unknown charset, 8-bit bytes without charset information) yield undef.
+sub _decode_to_perl_string {
+    my ($value, $kind) = @_;
+    if ($kind eq 'rfc2231-literal') {
+        return $value if $value =~ /\A[\x00-\x7F]*\z/;
+        my $utf8 = eval { Encode::decode('UTF-8', $value, Encode::FB_CROAK) };
+        return undef unless defined $utf8;
+        return $utf8;
+    }
+    if ($kind ne 'rfc2231' && $value =~ /\A[\x00-\x7F]*\z/ && $value !~ /=\?/) {
+        return $value;               # pure ASCII without encoded words
+    }
+    my $string = '';
+    foreach my $chunk (decode_mimewords($value)) {
+        my ($data, $charset) = @$chunk;
+        if (!defined($charset)) {
+            # raw text: 8-bit is read as UTF-8
+            if ($data =~ /[\x80-\xFF]/) {
+                my $utf8 = eval { Encode::decode('UTF-8', $data, Encode::FB_CROAK) };
+                return undef unless defined $utf8;
+                $string .= $utf8;
+            } else {
+                $string .= $data;
+            }
+        } else {
+            $charset =~ s/\*.*\z//s; # RFC 2231 language suffix
+            my $enc = Encode::find_encoding($charset);
+            return undef unless $enc;
+            if ($kind eq 'rfc2231') {
+                # an 8-bit "US-ASCII" value was re-encoded from a missing
+                # or blank charset: RFC 2231 4 assigns no default charset,
+                # so the bytes are uninterpretable
+                return undef if $enc->name =~ /\Aascii\z/i && $data =~ /[\x80-\xFF]/;
+            }
+            # decode strictly: bytes invalid for the charset are undecodable
+            my $decoded = eval { $enc->decode($data, Encode::FB_CROAK) };
+            return undef unless defined $decoded;
+            $string .= $decoded;
+        }
+    }
+    return $string;
+}
+
 sub parse_params {
     my ($self, $raw) = @_;
     my %params;
@@ -236,13 +391,21 @@ sub parse_params {
 
     # Get raw field, and unfold it:
     defined($raw) or $raw = '';
-    $raw =~ s/\n//g;
+    # a bare CR (not part of a CRLF fold) is data that other readers
+    # keep or treat as a line break: strip it, and flag the field
+    $params{'@bare_cr'} = 1 if $raw =~ /\r(?!\n)/;
+    $raw =~ tr/\r\n//d;             # unfold: remove CR and LF
     $raw =~ s/\s+\z//;              # Strip trailing whitespace
+
+    $params{'@suspicious_comments'} = 1 if _suspicious_comments($raw);
 
     local($1,$2,$3,$4,$5);
     # Extract special first parameter:
-    $raw =~ m/\A$SPCZ($FIRST)$SPCZ/og or return {};    # nada!
+    $raw =~ m/\A$SPCZ($FIRST)$SPCZ/og or return \%params;    # nada!
     $params{'_'} = $1;
+    # text after the first value that is not comment/whitespace extends
+    # the value for readers that split on ';'
+    $params{'@unparsed_parameters'} = 1 if substr($raw, pos($raw)) !~ /\A$SPCZ(?:;|\z)/;
 
     my $boundary_leftover = 0;
     my $saw_semicolon= 0;
@@ -251,27 +414,34 @@ sub parse_params {
     # No, we can't just "split" on semicolons: they're legal in quoted strings!
     while (1) {                     # keep chopping away until done...
 	$saw_semicolon = 0;
-	$raw =~ m/\G([^;]*)(\;$SPCZ)+/ogc or last;             # skip leading separator
+	$raw =~ m/\G([^;]*)((?:\;$SPCZ)+)/ogc or last;        # skip leading separator
 	my $leftover = $1;
-	# a comment still open at this ";" hides it from other readers
-	$params{'@unparsed_parameters'} = 1 if rindex($leftover, '(') > rindex($leftover, ')');
-	# an odd '"' here makes readers that count quotes split elsewhere
-	$params{'@unparsed_parameters'} = 1 if ($leftover =~ tr/"//) % 2;
+	my $sepfiller = $2;
+	# junk and comments between parameters can hide content from or
+	# mislead readers that split on ';' or count quotes and comments
+	$params{'@unparsed_parameters'} = 1 if _ambiguous_junk($leftover . $sepfiller);
 	$saw_semicolon = 1;
 
-	# the previous param was 'boundary' and we had leftover data
-	if (defined($leftover) && length($leftover) > 0 && defined($param) && $param eq 'boundary') {
-	    $boundary_leftover = 1;
+	# the previous param was 'boundary' and we had leftover data,
+	# ignoring whitespace and comments (CFWS)
+	if (defined($leftover) && defined($param) && $param eq 'boundary') {
+	    $leftover =~ s/$SPCZ//g;
+	    $boundary_leftover = 1 if length($leftover) > 0;
 	}
 
 	unless ($raw =~ m/\G($PARAMNAME)($COMMENT|$WSP)*=($COMMENT|$WSP)*/ogc) {
-	    # give up if not a param, noting if a later parameter is lost
-	    $params{'@unparsed_parameters'} = 1 if substr($raw, pos($raw)) =~ /=/;
+	    # give up if not a param, noting if later parameters are lost
+	    $params{'@unparsed_parameters'} = 1 if _ambiguous_junk(substr($raw, pos($raw)));
 	    last;
 	}
 	$param = lc($1);
 	$raw =~ m/\G(?:$QUOTED_STRING|($ENCTOKEN)|($TOKEN)|($BADTOKEN)|())/gc or last;
 	my ($qstr, $enctoken, $token, $badtoken, $empty_value) = ($1, $2, $3, $4, $5);
+	# text between the value and the next ';' must be comment/whitespace,
+	# or readers that split on ';' see a longer value; deliberately no
+	# /g, so a failed match leaves pos($raw) in place and the \G loop
+	# below does not restart the scan
+	$params{'@unparsed_parameters'} = 1 if $raw !~ /\G$SPCZ(?:;|\z)/;
 	if (defined($qstr)) {
 	    # readers that count quotes take a final \" as escaped
 	    $params{'@unparsed_parameters'} = 1 if $qstr =~ /\\\z/;
@@ -287,11 +457,16 @@ sub parse_params {
 	    # cut it off at the first non-token char.  CPAN RT #105455
 	    my $old_badtoken = $badtoken;
 	    $badtoken =~ /^($TOKEN)*/;
-	    $badtoken = $1;
+	    $badtoken = defined($1) ? $1 : '';
 	    if (defined($badtoken)) {
 		    # Cut it off at first whitespace too
 		    $badtoken =~ s/\s.*//;
 	    }
+
+	    # a value we had to truncate is kept whole by other readers,
+	    # which then see a different value
+	    $params{'@unparsed_parameters'} = 1 if
+		!defined($badtoken) || $badtoken ne $old_badtoken;
 
 	    # there was a leftover after the last valid token
 	    if ($param eq 'boundary') {
@@ -319,22 +494,30 @@ sub parse_params {
 		$rfc2231encoding_is_used{$name} = 1;
 	    }
 	    # A section number is digits, and "0" and "00" are the same section
-	    if ($num !~ /\A[0-9]+\z/ || exists($rfc2231params{$name}{0 + $num})) {
-	        $dup_params{$name} = 1;
+	    if ($num !~ /\A[0-9]+\z/) {
+	        # a non-numeric section number (RFC 2231 3) cannot be parsed;
+	        # flag and skip storing in rfc2231params
+	        $params{'@unparsed_parameters'} ||= 1;
+	    } else {
+	        my $section = 0 + $num;
+	        $dup_params{$name} = 1 if exists($rfc2231params{$name}{$section});
+	        $rfc2231params{$name}{$section} .= defined($val) ? $val : '';
 	    }
-	    $num = 0 + $num if $num =~ /\A[0-9]+\z/;
-	    $rfc2231params{$name}{$num} .= $val;
 	} else {
 	    # Assign non-rfc2231 value directly.  If we
 	    # did get a mix of rfc2231 and non-rfc2231 values,
             # the non-rfc2231 will be blown away in the
             # "extract reconstructed parameters" loop.
             if (defined($params{$param})) {
-                $dup_params{$param} = 1;
+                # only flag as duplicate if value really differs
+                $dup_params{$param} = 1
+                    unless _duplicate_value_is_benign(\%params, $param,
+                                                      $params{$param}, 'plain',
+                                                      $val, 'plain');
             }
             $params{$param} = $val;
 	}
-        if (($val // '') eq '') {
+        if (!defined($val) || ($val  eq '')) {
             # Allow filename and name parameters to be empty
             if ($param ne 'name' && $param ne 'filename') {
                 $empty_params{$param} = 1;
@@ -342,33 +525,37 @@ sub parse_params {
         }
     }
 
-    # the last field was 'boundary' and there were non separator characters left
+    # the last field was 'boundary' and there were non separator characters left,
+    # ignoring whitespace and comments (CFWS)
     my $pos = pos($raw);
-    if (($param // '') eq 'boundary' && defined($pos) && $pos < length($raw) && !$saw_semicolon) {
-	$boundary_leftover = 1;
+    if (defined($param) && $param eq 'boundary' && defined($pos) && $pos < length($raw) && !$saw_semicolon) {
+	my $leftover = substr($raw, $pos);
+	$leftover =~ s/$SPCZ//g;
+	$boundary_leftover = 1 if length($leftover) > 0;
+    }
+    # junk after the last parameter without a ';' can hide content as well
+    if (defined($pos) && $pos < length($raw) && !$saw_semicolon) {
+	$params{'@unparsed_parameters'} = 1 if _ambiguous_junk(substr($raw, $pos));
     }
 
     my $boundary_is_rfc2231 = 0;
 
     # Extract reconstructed parameters
     foreach $param (keys %rfc2231params) {
-	# If we got any rfc-2231 parameters, then
-        # blow away any potential non-rfc-2231 parameter.
-        if (defined($params{$param})) {
-            $dup_params{$param} = 1;
-        }
-	$params{$param} = '';
+	# If we got any RFC 2231 parameters, then
+        # blow away any potential non-RFC 2231 parameter.
+        my $this_param = '';
 	# sections must run 0, 1, 2, ... or other readers join another value
 	my @parts = sort { $a <=> $b } keys %{$rfc2231params{$param}};
-	$dup_params{$param} = 1 if grep { $parts[$_] ne $_ } 0 .. $#parts;
+	$params{'@unparsed_parameters'} ||= 1 if grep { $parts[$_] ne $_ } 0 .. $#parts;
 	foreach $part (sort { $a <=> $b } keys %{$rfc2231params{$param}}) {
-	    $params{$param} .= $rfc2231params{$param}{$part};
+	    $this_param .= $rfc2231params{$param}{$part};
 	}
 	if ($rfc2231encoding_is_used{$param}) {
 	    # there is no reason for the boundary to be encoded this way, since
 	    # non-ascii characters are not allowed later anyway, so mark this
 	    $boundary_is_rfc2231 = 1 if $param eq 'boundary';
-	    my($enc, $lang, $val) = rfc2231decode($params{$param});
+	    my($enc, $lang, $val) = rfc2231decode($this_param);
 	    if (defined $enc) {
 		# an empty or malformed charset is read as US-ASCII
 		$enc = 'US-ASCII' unless $enc =~ /\A[A-Za-z0-9!#\$%&+^_`{}~-]+\z/;
@@ -376,16 +563,26 @@ sub parse_params {
 		$val =~ s{([=?_\x00-\x1F\x7F-\xFF])}
 			 {sprintf("=%02X", ord($1))}eg;
 		$val =~ tr/ /_/;
-		$params{$param} = '=?' . $enc . '?Q?' . $val . '?=';
+		$this_param = '=?' . $enc . '?Q?' . $val . '?=';
 	    }
 	}
-        if ($params{$param} eq '') {
+        if ($this_param eq '') {
             # Allow filename and name parameters to be empty
             if ($param ne 'name' && $param ne 'filename') {
                 $empty_params{$param} = 1;
             }
         }
-	debug "   field param <$param> = <$params{$param}>";
+	debug "   field param <$param> = <$this_param>";
+        # Now store it back in the $params array
+        if (defined($params{$param})) {
+            # only flag as duplicate if value really differs
+            my $kind = $rfc2231encoding_is_used{$param} ? 'rfc2231' : 'rfc2231-literal';
+            $dup_params{$param} = 1
+                unless _duplicate_value_is_benign(\%params, $param,
+                                                  $this_param, $kind,
+                                                  $params{$param}, 'plain');
+        }
+        $params{$param} = $this_param;
     }
 
     # Check the boundary as multipart_boundary() sees it, after any
@@ -422,6 +619,8 @@ sub parse_params {
     if ($boundary_is_rfc2231 || $boundary_leftover) {
 	$params{'@boundary_ambiguous'} = 1;
     }
+
+    # Existence of '@unparsed_parameters' means "flagged":
 
     # Done:
     \%params;

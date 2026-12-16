@@ -41,13 +41,14 @@ Dianne Skoll (dianne@skoll.ca)
 
 require 5.001;
 use strict;
+use warnings;
 use MIME::Field::ParamVal;
 use vars qw($VERSION @ISA);
 
 @ISA = qw(MIME::Field::ParamVal);
 
 # The package version, both in 1.23 style *and* usable by MakeMaker:
-$VERSION = "5.523";
+$VERSION = "5.524";
 
 # Install it:
 bless([])->register('Content-transfer-encoding');

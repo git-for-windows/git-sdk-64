@@ -51,6 +51,7 @@ it and/or modify it under the same terms as Perl itself.
 
 require 5.002;
 use strict;
+use warnings;
 use vars qw(@ISA $VERSION $GZIP $GUNZIP);
 use MIME::Decoder;
 use MIME::Base64;
@@ -61,7 +62,7 @@ use MIME::Tools qw(tmpopen whine);
 @ISA = qw(MIME::Decoder::Base64);
 
 # The package version, both in 1.23 style *and* usable by MakeMaker:
-$VERSION = "5.523";
+$VERSION = "5.524";
 
 # How to compress stdin to stdout:
 $GZIP   = "gzip -c";

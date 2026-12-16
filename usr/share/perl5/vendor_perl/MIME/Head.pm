@@ -111,6 +111,7 @@ require 5.002;
 
 ### Pragmas:
 use strict;
+use warnings;
 use vars qw($VERSION @ISA @EXPORT_OK);
 
 ### System modules:
@@ -159,7 +160,7 @@ my $singleton_parameter_headers =
 #------------------------------
 
 ### The package version, both in 1.23 style *and* usable by MakeMaker:
-$VERSION = "5.523";
+$VERSION = "5.524";
 
 ### Sanity (we put this test after our own version, for CPAN::):
 use Mail::Header 1.06 ();
@@ -200,13 +201,22 @@ Returns true if this header has any the following properties:
 =over 4
 
 More than one Content-Type, Content-ID, Content-Transfer-Encoding or
-Content-Disposition header.
+Content-Disposition header, unless all copies carry the same value
+after unfolding.
 
 A Content-Type or Content-Disposition header contains a repeated
-parameter, or a parameter list that cannot be parsed unambiguously
-(see C<@unparsed_parameters> under mime_attr).
+parameter (unless the repetition is benign), or a parameter
+list that cannot be parsed unambiguously (see C<@unparsed_parameters>
+under mime_attr).
+
+A Content-Type or Content-Disposition header contains a comment
+whose content other readers could parse differently (see
+C<@suspicious_comments> under mime_attr).
 
 A Content-Type header contains a boundary that is ambiguous.
+
+A Content-Type or Content-Disposition header contains a bare CR
+(see C<@bare_cr> under mime_attr).
 
 =back
 
@@ -219,9 +229,29 @@ sub ambiguous_content {
     my ($self) = @_;
 
     foreach my $hdr (@$singleton_headers) {
-        if ($self->count($hdr) > 1) {
-            return 1;
+        my @header_lines = $self->get_all($hdr);
+
+        # Only interested if there are multiple header lines
+        next if scalar @header_lines <= 1;
+
+        # Normalize headers: remove CR/LF of continuation lines, keep fold whitespace
+        s/\r?\n//g for @header_lines;
+
+        # Normalize headers: trim trailing whitespace (leading is stripped by get())
+        s/[ \t]+$// for @header_lines;
+
+        # Check if all values are perfectly equal
+        my $first_line = $header_lines[0];
+        my $all_equal = 1;
+        for my $val (@header_lines) {
+            if ($val ne $first_line) {
+                $all_equal = 0;
+                last;
+            }
         }
+
+        # Only flag as ambiguous if values differ
+        return 1 unless $all_equal;
     }
 
     foreach my $hdr (@$singleton_parameter_headers) {
@@ -232,6 +262,12 @@ sub ambiguous_content {
             return 1;
         }
         if ($self->mime_attr($hdr . '.@unparsed_parameters')) {
+            return 1;
+        }
+        if ($self->mime_attr($hdr . '.@suspicious_comments')) {
+            return 1;
+        }
+        if ($self->mime_attr($hdr . '.@bare_cr')) {
             return 1;
         }
     }
@@ -733,8 +769,16 @@ or undefined if it isn't there:
 In all cases, the new/current value is returned.
 
 The special sub-field tag C<@duplicate_parameters> (which can never be
-a real tag) returns an arrayref of tags that were duplicated in the header,
-or C<undef> if no such tags were found.  For example, given the header:
+a real tag) returns an arrayref of tags that were duplicated in the
+header with different values, or C<undef> if no such tags were found.
+Not reported are identical repetitions of the same tag=value pair;
+values are compared after decoding (RFC 2047 encoded words, RFC 2231
+charset forms, raw UTF-8), and case-only differences are ignored for
+parameters whose values are case-insensitive.  Identical RFC 2231
+section repeats, and mixed plain/RFC 2231 repeats of the same
+parameter with different values after decoding, are still reported.
+
+For example, given the header:
 
     Content-Type: multipart/mixed; boundary="foo"; boundary="bar"
 
@@ -763,16 +807,47 @@ would return:
 
     [ 'boundary' ]
 
-The special sub-field tag C<@unparsed_parameters> is true if parsing
-stopped at a parameter it could not read and the rest of the field
-contains "=", as in:
+The special sub-field tag C<@unparsed_parameters> is true if the field
+could not be parsed unambiguously: parsing may have stopped at a
+parameter it could not read (parameters after that point are lost), as
+in:
 
     Content-Type: multipart/mixed; x:y=1; boundary="foo"
 
-Any parameters after that point are lost.  It is also true if text
-skipped between parameters holds an odd number of '"' or a comment
-still open at a ";", or a quoted value ends in a backslash, any of
-which makes other parsers split the field at different semicolons.
+It is also true if skipped text holds an unclosed comment, an odd
+number of '"' or an "=" outside a comment the parser skips (a
+param=value without a separating ";"; comments holding ';' or '"' are
+not skipped, so their content counts as well), if a quoted value ends
+in a backslash, if a value is followed by junk or had to be truncated
+(e.g. filename=/tmp/foo), or if RFC 2231 section numbers are non-numeric
+or gapped, or if a repeated parameter's value cannot be decoded to a
+string (an unknown charset, or bytes that are invalid for the declared
+or implied charset): readers may then derive different values, so the
+field is flagged even when the repetition itself is benign.
+
+The special sub-field tag C<@suspicious_comments> is true if the field
+contains a comment that is RFC-conformant (RFC 2045 5.1.1 allows
+comments anywhere; RFC 5322 3.2.2 allows ';', '"' and '=' as comment
+text, quoted-pairs and nested comments) but whose content other
+readers could parse differently: readers that split on ';' or '=',
+count quotes, or strip comments with flat patterns could derive a
+different parameter list.  The field may parse fine, or, if the
+comment holds ';' or '"' or is nested, parsing may stop and
+C<@unparsed_parameters> be set as well; the two flags are independent.
+This flag exists so that RFC-conformant but suspicious messages can
+still be treated as suspect by default, while a custom
+C<ambiguous_content> policy can ignore it.
+
+The special sub-field tag C<@bare_cr> is true if the raw field
+contained a bare CR, i.e. a CR not followed by LF and so not part of
+a fold.  Such a CR is data that other readers keep or treat as a line
+break; the value other readers derive may then differ from the
+stripped one.
+
+The special sub-field tag C<@boundary_ambiguous> is true if the
+boundary parameter is ambiguous: it is RFC 2231- or MIME-word-encoded,
+has leftover data after it, or ends in whitespace, so other readers
+may derive a different boundary (see L<MIME::Field::ParamVal>).
 
 A duplicate or empty "boundary" tag should be treated as a security risk, as
 should duplicate Content-Type headers in a message.  Since such messages

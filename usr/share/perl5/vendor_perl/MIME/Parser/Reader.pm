@@ -34,6 +34,7 @@ This class has no official public interface
 =cut
 
 use strict;
+use warnings;
 
 ### All possible end-of-line sequences.
 ### Note that "" is included because last line of stream may have no newline!

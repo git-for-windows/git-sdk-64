@@ -63,29 +63,16 @@ def make_interpreter(interp_id, threads):
     return InterpreterInfo((interp_id, threads))
 
 
-def extract_lineno(location):
-    """Extract line number from location (tuple or int or None)."""
-    if location is None:
-        return 0  # Treat None as 0
-    if isinstance(location, tuple):
-        return location[0] if location[0] is not None else 0
-    return location
-
-
 def extract_location(location):
     """Extract full location info as dict from location tuple or None."""
     if location is None:
         return {"lineno": 0, "end_lineno": 0, "column": 0, "end_column": 0}
-    if isinstance(location, tuple) and len(location) >= 4:
-        return {
-            "lineno": location[0] if location[0] is not None else 0,
-            "end_lineno": location[1] if location[1] is not None else 0,
-            "column": location[2] if location[2] is not None else 0,
-            "end_column": location[3] if location[3] is not None else 0,
-        }
-    # Fallback for old-style location
-    lineno = location[0] if isinstance(location, tuple) else location
-    return {"lineno": lineno or 0, "end_lineno": lineno or 0, "column": 0, "end_column": 0}
+    return {
+        "lineno": location[0],
+        "end_lineno": location[1],
+        "column": location[2],
+        "end_column": location[3],
+    }
 
 
 def frame_to_dict(frame):
@@ -738,6 +725,34 @@ class TestBinaryEdgeCases(BinaryFormatTestBase):
                 collector, count = self.roundtrip(samples)
                 self.assertEqual(count, 1)
                 self.assert_samples_equal(samples, collector)
+
+    def test_surrogates_in_frame_names(self):
+        cases = [
+            ("\udce9", r"\udce9"),  # A surrogate-escaped filename byte.
+            ("\uddd0", r"\uddd0"),  # The surrogate from gh-160601.
+            ("\ud800", r"\ud800"),
+            ("\udfff", r"\udfff"),
+            ("\ud800\udfff", r"\ud800\udfff"),
+            ("caf\xe9\udce9\U0001f40d", "caf\xe9\\udce9\U0001f40d"),
+        ]
+        for name, escaped_name in cases:
+            with self.subTest(name=name):
+                frames = [
+                    make_frame(f"/path/{name}.py", 42, f"func_{name}"),
+                    make_frame("test.py", 1, "main"),
+                ]
+                samples = [[make_interpreter(0, [make_thread(1, frames)])]] * 3
+                collector, count = self.roundtrip(samples)
+                self.assertEqual(count, 3)
+
+                expected_frames = [
+                    make_frame(f"/path/{escaped_name}.py", 42,
+                               f"func_{escaped_name}"),
+                    frames[1],
+                ]
+                expected = [[make_interpreter(
+                    0, [make_thread(1, expected_frames)])]] * 3
+                self.assert_samples_equal(expected, collector)
 
     def test_special_char_filenames(self):
         """Filenames with special characters roundtrip exactly."""

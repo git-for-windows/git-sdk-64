@@ -134,6 +134,7 @@ should I<not> assume that the body has an underlying filehandle.
 
 ### Pragmas:
 use strict;
+use warnings;
 use vars qw($VERSION);
 
 ### System modules:
@@ -141,7 +142,7 @@ use Carp;
 use IO::File;
 
 ### The package version, both in 1.23 style *and* usable by MakeMaker:
-$VERSION = "5.523";
+$VERSION = "5.524";
 
 
 #------------------------------
@@ -401,6 +402,7 @@ But you're best off not doing this.
 ### Pragmas:
 use vars qw(@ISA);
 use strict;
+use warnings;
 
 ### System modules:
 use IO::File;
@@ -484,6 +486,7 @@ elements of that array together:
 
 use vars qw(@ISA);
 use strict;
+use warnings;
 
 use Carp;
 
@@ -559,6 +562,7 @@ scalars that it holds:
 
 use vars qw(@ISA);
 use strict;
+use warnings;
 
 use Carp;
 

@@ -126,6 +126,13 @@ require 5.004;
 
 ### Pragmas:
 use strict;
+use warnings;
+
+# Deeply-nested MIME messages can emit a "Deep recursion"
+# warning; we don't want that because we have checks in
+# place to limit recursion
+no warnings qw(recursion);
+
 use vars (qw($VERSION $CAT $CRLF));
 
 ### core Perl modules
@@ -152,7 +159,7 @@ use MIME::Parser::Results;
 #------------------------------
 
 ### The package version, both in 1.23 style *and* usable by MakeMaker:
-$VERSION = "5.523";
+$VERSION = "5.524";
 
 ### How to catenate:
 $CAT = '/bin/cat';

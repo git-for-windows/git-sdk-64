@@ -40,6 +40,7 @@ Results from the last MIME::Parser parse.
 =cut
 
 use strict;
+use warnings;
 
 ### Kit modules:
 use MIME::Tools qw(:msgs);

@@ -231,6 +231,8 @@ Debug:
 ### Pragmas:
 use vars qw(@ISA $VERSION);
 use strict;
+use warnings;
+no warnings qw(recursion);
 
 ### System modules:
 use Carp;
@@ -255,7 +257,7 @@ use MIME::Decoder;
 #------------------------------
 
 ### The package version, both in 1.23 style *and* usable by MakeMaker:
-$VERSION = "5.523";
+$VERSION = "5.524";
 
 ### Boundary counter:
 my $BCount = 0;

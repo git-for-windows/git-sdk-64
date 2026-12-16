@@ -82,6 +82,7 @@ encoding action.
 
 ### Pragmas:
 use strict;
+use warnings;
 use vars qw($VERSION %DecoderFor);
 
 ### System modules:
@@ -126,7 +127,7 @@ use Carp;
 );
 
 ### The package version, both in 1.23 style *and* usable by MakeMaker:
-$VERSION = "5.523";
+$VERSION = "5.524";
 
 ### Me:
 my $ME = 'MIME::Decoder';
