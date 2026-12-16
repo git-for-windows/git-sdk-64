@@ -7,7 +7,7 @@
 # licence).
 
 package Error::Simple;
-$Error::Simple::VERSION = '0.17031';
+$Error::Simple::VERSION = '0.17032';
 use strict;
 use warnings;
 
@@ -27,7 +27,7 @@ Error::Simple - the simple error sub-class of Error
 
 =head1 VERSION
 
-version 0.17031
+version 0.17032
 
 =head1 SYNOPSIS
 

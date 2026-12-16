@@ -10,7 +10,7 @@
 # but modified ***significantly***
 
 package Error;
-$Error::VERSION = '0.17031';
+$Error::VERSION = '0.17032';
 use strict;
 use warnings;
 
@@ -277,8 +277,23 @@ sub value
 }
 
 package Error::Simple;
-$Error::Simple::VERSION = '0.17031';
+$Error::Simple::VERSION = '0.17032';
 @Error::Simple::ISA = qw(Error);
+
+sub _last_line
+{
+    my $text = shift;
+    my $len = length($text);
+
+    if ($len < 2)
+    {
+        return ("", $text);
+    }
+    my $cut = rindex($text, "\n", $len-2);
+    my $i = (($cut < 0) ? 0 : ($cut + 1));
+    return (substr($text, 0, $i), substr($text, $i));
+}
+
 
 sub new
 {
@@ -289,11 +304,15 @@ sub new
 
     local $Error::Depth = $Error::Depth + 1;
 
+    my ($pref, $l) = _last_line($text);
+
     @args = ( -file => $1, -line => $2 )
-        if ( $text =~
-        s/\s+at\s+(\S+)\s+line\s+(\d+)(?:,\s*<[^>]*>\s+line\s+\d+)?\.?\n?$//s );
+        if ( $l =~
+        s/\s+at\s+(\S+)\s+line\s+(\d+)(?:,\s*<[^\s>]*>\s+line\s+\d+)?\.?\n?$//s );
     push( @args, '-value', 0 + $value )
         if defined($value);
+
+    $text = ($pref . $l);
 
     $self->SUPER::new( -text => $text, @args );
 }
@@ -314,7 +333,7 @@ sub stringify
 # Peter Seibel <peter@weblogic.com>
 
 package Error::subs;
-$Error::subs::VERSION = '0.17031';
+$Error::subs::VERSION = '0.17032';
 use Exporter ();
 use vars qw(@EXPORT_OK @ISA %EXPORT_TAGS);
 
@@ -567,7 +586,7 @@ sub otherwise (&;$)
 1;
 
 package Error::WarnDie;
-$Error::WarnDie::VERSION = '0.17031';
+$Error::WarnDie::VERSION = '0.17032';
 sub gen_callstack($)
 {
     my ($start) = @_;
@@ -683,7 +702,7 @@ Error - Error/exception handling in an OO-ish way
 
 =head1 VERSION
 
-version 0.17031
+version 0.17032
 
 =head1 SYNOPSIS
 
@@ -732,6 +751,16 @@ subsequent catch, or can simply be recorded.
 
 Errors in the class C<Error> should not be thrown directly, but the
 user should throw errors from a sub-class of C<Error>.
+
+=for removed     if (my ($l) = $text =~ m#(?:\A|\n)([^\n]*\n?)\z#ms)
+    {
+        my $lenl = length($l);
+        return (substr($text, 0, $len-$lenl), $l);
+    }
+    else
+    {
+        die;
+    }
 
 =head1 WARNING
 
