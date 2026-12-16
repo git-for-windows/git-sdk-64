@@ -11,7 +11,7 @@ use Date::Language ();
 
 use base 'Date::Language';
 
-our $VERSION = '2.37'; # VERSION: generated
+our $VERSION = '2.38'; # VERSION: generated
 # ABSTRACT: Russian localization for Date::Format (KOI8-R variant)
 
 our (@DoW, @DoWs, @MoY, @MoYs, @AMPM, @Dsuf, %MoY, %DoW);
@@ -54,7 +54,7 @@ our (@DoW, @DoWs, @MoY, @MoYs, @AMPM, @Dsuf, %MoY, %DoW);
 @MoYs = map { substr($_,0,3) } @MoY;
 @AMPM = qw(AM PM);
 
-@Dsuf = ('e') x 31;
+@Dsuf = ('e') x 32;
 
 Date::Language::_build_lookups();
 
@@ -82,7 +82,7 @@ Date::Language::Russian_koi8r - Russian localization for Date::Format (KOI8-R va
 
 =head1 VERSION
 
-version 2.37
+version 2.38
 
 =head1 AUTHOR
 

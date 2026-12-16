@@ -9,7 +9,7 @@ our @ISA       = qw(Exporter);
 our @EXPORT;
 our @EXPORT_OK = qw( clone );
 
-our $VERSION = '0.51';
+our $VERSION = '0.52';
 our $WARN    = 1;
 
 XSLoader::load('Clone', $VERSION);
@@ -22,7 +22,7 @@ __END__
 Clone - recursively copy Perl datatypes
 
 =for html
-<a href="https://github.com/garu/Clone/actions/workflows/test.yml"><img src="https://github.com/garu/Clone/actions/workflows/test.yml/badge.svg" alt="Build Status"></a>
+<a href="https://github.com/cpan-authors/Clone/actions/workflows/test.yml"><img src="https://github.com/cpan-authors/Clone/actions/workflows/test.yml/badge.svg" alt="Build Status"></a>
 <a href="https://metacpan.org/pod/Clone"><img src="https://badge.fury.io/pl/Clone.svg" alt="CPAN version"></a>
 
 =head1 SYNOPSIS
@@ -68,6 +68,55 @@ arrays or hashes, pass them in by reference, e.g.
     # or
 
     my %copy = %{ clone (\%hash) };
+
+=head2 Limiting the clone depth
+
+C<clone()> takes an optional second argument that B<limits> how deep the
+copy goes. It does not raise any limit -- see L</LIMITATIONS> for the
+recursion limit, which is a separate, compile-time constant.
+
+    my $copy = clone($data, $depth);
+
+=over 4
+
+=item * C<$depth> omitted or negative (the default is C<-1>)
+
+Unlimited: the whole structure is deep-copied.
+
+=item * C<$depth = 0>
+
+No copy at all. C<clone()> returns the argument itself (its reference
+count incremented), so the "clone" and the original are the same thing.
+
+=item * C<$depth = N> (positive)
+
+Copy C<N> levels of containers, then B<share> whatever is below. Each
+hash or array traversed consumes one unit; dereferencing a reference
+does not.
+
+=back
+
+Sharing is the part worth being careful about: beyond the limit, the
+"clone" holds the original's own SVs, so writes through either one are
+visible in the other.
+
+    my $inner = { v => 1 };
+    my $outer = { child => $inner };
+
+    my $copy = clone($outer, 1);     # one level: $outer only
+
+    $copy->{child}{v} = 99;
+    print $inner->{v};               # '99' -- same hash, not a copy
+
+So a depth-limited clone is a partial copy with shared innards, not a
+shallower independent structure. Use it only when you know the shared
+part is read-only or does not outlive the copy; otherwise omit the
+argument.
+
+B<Caveat:> if the structure is deep enough for C<clone()> to fall back
+to its iterative path (see L</LIMITATIONS>), the depth limit is silently
+dropped from that point down and the rest is deep-copied in full
+(L<GH #154|https://github.com/garu/Clone/issues/154>).
 
 =head1 EXAMPLES
 
@@ -147,10 +196,9 @@ To silence it:
 
     $Clone::WARN = 0;
 
-You can override the depth limit by passing it as the second argument
-to C<clone()>:
-
-    my $copy = clone($data, 8000);  # allow deeper recursion
+The recursion limit is a compile-time constant; it cannot be raised at
+runtime. The second argument to C<clone()> is unrelated to it -- see
+L</"Limiting the clone depth"> below.
 
 =item * Filehandles and IO Objects
 
@@ -159,6 +207,30 @@ same underlying filehandle object as the original (reference count is
 incremented). For DBI database handles, Clone skips opaque XS magic
 to avoid dangling pointers, but the resulting clone should not be used
 as a database handle.
+
+=item * Objects Backed by XS Data
+
+Some XS classes keep their data outside Perl, and Clone cannot copy it:
+
+=over 4
+
+=item * Data in extension magic (for example Math::BigInt::GMP or
+HTTP::XSHeaders): the clone is a blessed copy of the Perl structure
+without that data, and methods called on it usually croak.
+
+=item * A C pointer stored in a blessed scalar (the C<T_PTROBJ> typemap,
+for example Compress::Raw::Zlib): the clone copies only the pointer
+value. Such objects must not be cloned with Clone.
+
+=back
+
+Use the class's own copy method (C<< $x->copy >>, C<< $h->clone >>), or
+L<Storable>'s C<dclone()> for classes that provide Storable hooks.
+
+=item * @ISA Arrays
+
+A clone of an C<@ISA> array is a plain array: changing it does not
+change the inheritance of any class.
 
 =item * Code References
 
@@ -254,11 +326,11 @@ L<Data::Dumper> - For debugging and inspecting data structures
 
 =item * Bug Reports and Feature Requests
 
-Please report bugs on GitHub: L<https://github.com/garu/Clone/issues>
+Please report bugs on GitHub: L<https://github.com/cpan-authors/Clone/issues>
 
 =item * Source Code
 
-The source code is available on GitHub: L<https://github.com/garu/Clone>
+The source code is available on GitHub: L<https://github.com/cpan-authors/Clone>
 
 =back
 

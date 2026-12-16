@@ -11,7 +11,7 @@ use Date::Language ();
 
 use base 'Date::Language';
 
-our $VERSION = '2.37'; # VERSION: generated
+our $VERSION = '2.38'; # VERSION: generated
 # ABSTRACT: Chinese localization for Date::Format (GB2312)
 
 our (@DoW, @DoWs, @MoY, @MoYs, @AMPM, @Dsuf, %MoY, %DoW);
@@ -49,7 +49,7 @@ our (@DoW, @DoWs, @MoY, @MoYs, @AMPM, @Dsuf, %MoY, %DoW);
     "\xcf\xc2\xce\xe7",  # 下午
 );
 
-@Dsuf = ("\xc8\xd5") x 31;  # 日
+@Dsuf = ("\xc8\xd5") x 32;  # 日
 
 Date::Language::_build_lookups();
 
@@ -78,7 +78,7 @@ Date::Language::Chinese_GB - Chinese localization for Date::Format (GB2312)
 
 =head1 VERSION
 
-version 2.37
+version 2.38
 
 =head1 AUTHOR
 

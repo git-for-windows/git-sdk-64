@@ -12,7 +12,7 @@ use Date::Language::English ();
 
 use base 'Date::Language';
 
-our $VERSION = '2.37'; # VERSION: generated
+our $VERSION = '2.38'; # VERSION: generated
 # ABSTRACT: German localization for Date::Format
 
 our @MoY  = qw(Januar Februar März April Mai Juni
@@ -61,7 +61,7 @@ Date::Language::German - German localization for Date::Format
 
 =head1 VERSION
 
-version 2.37
+version 2.38
 
 =head1 AUTHOR
 

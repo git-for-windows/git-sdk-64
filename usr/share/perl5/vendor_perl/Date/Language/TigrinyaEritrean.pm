@@ -8,7 +8,7 @@ use strict;
 use warnings;
 use base 'Date::Language';
 
-our $VERSION = '2.37'; # VERSION: generated
+our $VERSION = '2.38'; # VERSION: generated
 # ABSTRACT: TigrinyaEritrean localization for Date::Format
 
 our (@DoW, @DoWs, @MoY, @MoYs, @AMPM, @Dsuf, %MoY, %DoW);
@@ -44,7 +44,7 @@ if ( $] >= 5.006 ) {
 "\x{12F5}/\x{1230}"
 );
 
-@Dsuf = ("\x{12ed}") x 31;
+@Dsuf = ("\x{12ed}") x 32;
 }
 else {
 @DoW = (
@@ -77,7 +77,7 @@ else {
 "ድ/ሰ"
 );
 
-@Dsuf = ("ይ") x 31;
+@Dsuf = ("ይ") x 32;
 }
 
 Date::Language::_build_lookups();
@@ -105,7 +105,7 @@ Date::Language::TigrinyaEritrean - TigrinyaEritrean localization for Date::Forma
 
 =head1 VERSION
 
-version 2.37
+version 2.38
 
 =head1 AUTHOR
 

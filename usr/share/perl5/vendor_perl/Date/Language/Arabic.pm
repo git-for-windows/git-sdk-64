@@ -6,19 +6,19 @@ use utf8;
 use Date::Language ();
 use base 'Date::Language';
 
-our $VERSION = '2.37'; # VERSION: generated
+our $VERSION = '2.38'; # VERSION: generated
 # ABSTRACT: Arabic localization for Date::Format
 
 our (@DoW, @DoWs, @MoY, @MoYs, @AMPM, @Dsuf, %MoY, %DoW);
 
 @DoW = qw(الأحد الاثنين الثلاثاء الأربعاء الخميس الجمعة السبت);
-@MoY = qw(يناير فبراير مسيرة أبريل مايو يونيو يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر);
+@MoY = qw(يناير فبراير مارس أبريل مايو يونيو يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر);
 @DoWs = map { substr($_,0,3) } @DoW;
 @MoYs = map { substr($_,0,3) } @MoY;
 $MoYs[6] = 'يوليو';
 @AMPM = qw(صباحا مساءا);
 
-@Dsuf = ((qw(er e e e e e e e e e)) x 3, 'er'); #To be amended
+@Dsuf = ('') x 32;
 
 Date::Language::_build_lookups();
 
@@ -45,7 +45,7 @@ Date::Language::Arabic - Arabic localization for Date::Format
 
 =head1 VERSION
 
-version 2.37
+version 2.38
 
 =head1 AUTHOR
 

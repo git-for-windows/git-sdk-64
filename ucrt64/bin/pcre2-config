@@ -76,9 +76,10 @@ while test $# -gt 0; do
       echo $exec_prefix
       ;;
     --version)
-      echo 10.49
+      echo 10.50
       ;;
     --cflags)
+      includes=
       if test ${prefix}/include != /usr/include ; then
         includes=-I${prefix}/include
       fi
@@ -86,40 +87,46 @@ while test $# -gt 0; do
       ;;
     --cflags-posix)
       if test yes = yes ; then
+        includes=
         if test ${prefix}/include != /usr/include ; then
           includes=-I${prefix}/include
         fi
         echo $includes -DPCRE2POSIX_SHARED
       else
         echo "${usage}" 1>&2
+        exit 1
       fi
       ;;
     --libs-posix)
       if test yes = yes ; then
-        echo $libS$libR -lpcre2-posix -lpcre2-8
+        echo $libS$libR -lpcre2-posix -lpcre2-8  
       else
         echo "${usage}" 1>&2
+        exit 1
       fi
       ;;
     --libs8)
       if test yes = yes ; then
-        echo $libS$libR -lpcre2-8
+        echo $libS$libR -lpcre2-8  
       else
         echo "${usage}" 1>&2
+        exit 1
       fi
       ;;
     --libs16)
       if test yes = yes ; then
-        echo $libS$libR -lpcre2-16
+        echo $libS$libR -lpcre2-16  
       else
         echo "${usage}" 1>&2
+        exit 1
       fi
       ;;
     --libs32)
       if test yes = yes ; then
-        echo $libS$libR -lpcre2-32
+        echo $libS$libR -lpcre2-32  
       else
         echo "${usage}" 1>&2
+        exit 1
       fi
       ;;
     *)

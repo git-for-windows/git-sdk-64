@@ -11,7 +11,7 @@ use Date::Language ();
 
 use base 'Date::Language';
 
-our $VERSION = '2.37'; # VERSION: generated
+our $VERSION = '2.38'; # VERSION: generated
 # ABSTRACT: Spanish localization for Date::Format
 
 our @DoW = qw(domingo lunes martes miércoles jueves viernes sábado);
@@ -21,7 +21,7 @@ our @DoWs = map { substr($_,0,3) } @DoW;
 our @MoYs = map { substr($_,0,3) } @MoY;
 our @AMPM = qw(AM PM);
 
-our @Dsuf = ((qw(ro do ro to to to mo vo no mo)) x 3, 'ro');
+our @Dsuf = ('', (qw(ro do ro to to to mo vo no mo)) x 3, 'ro');
 
 our ( %MoY, %DoW );
 Date::Language::_build_lookups();
@@ -49,7 +49,7 @@ Date::Language::Spanish - Spanish localization for Date::Format
 
 =head1 VERSION
 
-version 2.37
+version 2.38
 
 =head1 AUTHOR
 

@@ -1,422 +1,270 @@
-<html>
-<head>
-<title>pcre2partial specification</title>
-</head>
-<body bgcolor="#FFFFFF" text="#00005A" link="#0066FF" alink="#3399FF" vlink="#2222BB">
-<h1>pcre2partial man page</h1>
-<p>
-Return to the <a href="index.html">PCRE2 index page</a>.
-</p>
-<p>
-This page is part of the PCRE2 HTML documentation. It was generated
-automatically from the original man page. If there is any nonsense in it,
-please consult the man page, in case the conversion went wrong.
-<br>
-<ul>
-<li><a name="TOC1" href="#SEC1">PARTIAL MATCHING IN PCRE2</a>
-<li><a name="TOC2" href="#SEC2">REQUIREMENTS FOR A PARTIAL MATCH</a>
-<li><a name="TOC3" href="#SEC3">PARTIAL MATCHING USING pcre2_match()</a>
-<li><a name="TOC4" href="#SEC4">MULTI-SEGMENT MATCHING WITH pcre2_match()</a>
-<li><a name="TOC5" href="#SEC5">PARTIAL MATCHING USING pcre2_dfa_match()</a>
-<li><a name="TOC6" href="#SEC6">MULTI-SEGMENT MATCHING WITH pcre2_dfa_match()</a>
-<li><a name="TOC7" href="#SEC7">AUTHOR</a>
-<li><a name="TOC8" href="#SEC8">REVISION</a>
-</ul>
-<h2><a name="SEC1" href="#TOC1">PARTIAL MATCHING IN PCRE2</a></h2>
-<p>
-In normal use of PCRE2, if there is a match up to the end of a subject string,
-but more characters are needed to match the entire pattern, PCRE2_ERROR_NOMATCH
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="Asciidoctor 2.0.26"><meta name="description" content="Using PCRE2 for partial matching"><title>pcre2partial(3)</title><link rel="stylesheet" href="./css/document.css"><link rel="stylesheet" href="./css/standalone.css"><meta name="color-scheme" content="light dark"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#0085cc"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#33b8ff"></head><body class="manpage toc2 toc-right offline-manual"><header class="offline-nav"><nav><a class="offline-index" href="./index.html">Index</a><a class="offline-home" href="https://www.pcre2.org/"><span aria-hidden="true">🌐︎</span> PCRE2 homepage</a></nav></header><main class="document-page"><header class="document-title"><h1>pcre2partial(3)</h1><p class="document-meta">PCRE2 10.50 manual; updated <time datetime="2026-12-05">5 Dec 2026</time></p></header><div class="document-layout"><nav id="toc" class="toc2" role="doc-toc"><h2 id="toc-title">Contents</h2><ol class="toc-list level-1"><li><a href="#_partial_matching_in_pcre2" title="Partial matching in PCRE2">Partial matching in PCRE2</a></li><li><a href="#_requirements_for_a_partial_match" title="Requirements for a partial match">Requirements for a partial match</a></li><li><a href="#_partial_matching_using_pcre2_match" title="Partial matching using pcre2_match()">Partial matching using <code class="function pcre2-api rouge"><span class="nf">pcre2_match()</span></code></a><ol class="toc-list level-2"><li><a href="#_how_a_partial_match_is_processed_by_pcre2_match" title="How a partial match is processed by pcre2_match()">How a partial match is processed by <code class="function pcre2-api rouge"><span class="nf">pcre2_match()</span></code></a></li><li><a href="#_example_of_partial_matching_using_pcre2test" title="Example of partial matching using pcre2test">Example of partial matching using pcre2test</a></li></ol></li><li><a href="#_multi_segment_matching_with_pcre2_match" title="Multi-segment matching with pcre2_match()">Multi-segment matching with <code class="function pcre2-api rouge"><span class="nf">pcre2_match()</span></code></a></li><li><a href="#_partial_matching_using_pcre2_dfa_match" title="Partial matching using pcre2_dfa_match()">Partial matching using <code class="function pcre2-api rouge"><span class="nf">pcre2_dfa_match()</span></code></a></li><li><a href="#_multi_segment_matching_with_pcre2_dfa_match" title="Multi-segment matching with pcre2_dfa_match()">Multi-segment matching with <code class="function pcre2-api rouge"><span class="nf">pcre2_dfa_match()</span></code></a></li></ol></nav><article class="prose" id="content"><section class="doc-section level-1"><h2 id="_partial_matching_in_pcre2">Partial matching in PCRE2</h2><p>In normal use of PCRE2, if there is a match up to the end of a subject string,
+but more characters are needed to match the entire pattern, <code class="constant pcre2-api rouge"><span class="no">PCRE2_ERROR_NOMATCH</span></code>
 is returned, just like any other failing match. There are circumstances where
-it might be helpful to distinguish this "partial match" case.
-</p>
-<p>
-One example is an application where the subject string is very long, and not
+it might be helpful to distinguish this "partial match" case.</p>
+<p>One example is an application where the subject string is very long, and not
 all available at once. The requirement here is to be able to do the matching
 segment by segment, but special action is needed when a matched substring spans
-the boundary between two segments.
-</p>
-<p>
-Another example is checking a user input string as it is typed, to ensure that
+the boundary between two segments.</p>
+<p>Another example is checking a user input string as it is typed, to ensure that
 it conforms to a required format. Invalid characters can be immediately
-diagnosed and rejected, giving instant feedback.
-</p>
-<p>
-Partial matching is a PCRE2-specific feature; it is not Perl-compatible. It is
-requested by setting one of the PCRE2_PARTIAL_HARD or PCRE2_PARTIAL_SOFT
+diagnosed and rejected, giving instant feedback.</p>
+<p>Partial matching is a PCRE2-specific feature; it is not Perl-compatible. It is
+requested by setting one of the <code class="constant pcre2-api rouge"><span class="no">PCRE2_PARTIAL_HARD</span></code> or <code class="constant pcre2-api rouge"><span class="no">PCRE2_PARTIAL_SOFT</span></code>
 options when calling a matching function. The difference between the two
 options is whether or not a partial match is preferred to an alternative
 complete match, though the details differ between the two types of matching
-function. If both options are set, PCRE2_PARTIAL_HARD takes precedence.
-</p>
-<p>
-If you want to use partial matching with just-in-time optimized code, as well
+function. If both options are set, <code class="constant pcre2-api rouge"><span class="no">PCRE2_PARTIAL_HARD</span></code> takes precedence.</p>
+<p>Partial matching cannot be combined with <code class="constant pcre2-api rouge"><span class="no">PCRE2_ENDANCHORED</span></code>, whether it is set at compile time or at match time.
+<code class="function pcre2-api rouge"><span class="nf">pcre2_match()</span></code> and <code class="function pcre2-api rouge"><span class="nf">pcre2_dfa_match()</span></code> reject such a match with <code class="constant pcre2-api rouge"><span class="no">PCRE2_ERROR_BADOPTION</span></code>.</p>
+<p>If you want to use partial matching with just-in-time optimized code, as well
 as setting a partial match option for the matching function, you must also call
-<b>pcre2_jit_compile()</b> with one or both of these options:
-<pre>
-  PCRE2_JIT_PARTIAL_HARD
-  PCRE2_JIT_PARTIAL_SOFT
-</pre>
-PCRE2_JIT_COMPLETE should also be set if you are going to run non-partial
+<code class="function pcre2-api rouge"><span class="nf">pcre2_jit_compile()</span></code> with one or both of these options:</p>
+<dl class="options spaced" style="--tab-width: 12"><div class="dlist-item"><dt><span><code class="constant pcre2-api rouge"><span class="no">PCRE2_JIT_PARTIAL_HARD</span></code><br><code class="constant pcre2-api rouge"><span class="no">PCRE2_JIT_PARTIAL_SOFT</span></code></span></dt></div></dl>
+<p><code class="constant pcre2-api rouge"><span class="no">PCRE2_JIT_COMPLETE</span></code> should also be set if you are going to run non-partial
 matches on the same pattern. Separate code is compiled for each mode. If the
-appropriate JIT mode has not been compiled, interpretive matching code is used.
-</p>
-<p>
-Setting a partial matching option disables two of PCRE2's standard
+appropriate JIT mode has not been compiled, interpretive matching code is used.</p>
+<p>Setting a partial matching option disables two of PCRE2’s standard
 optimization hints. PCRE2 remembers the last literal code unit in a pattern,
 and abandons matching immediately if it is not present in the subject string.
 This optimization cannot be used for a subject string that might match only
 partially. PCRE2 also remembers a minimum length of a matching string, and does
 not bother to run the matching function on shorter strings. This optimization
-is also disabled for partial matching.
-</p>
-<h2><a name="SEC2" href="#TOC1">REQUIREMENTS FOR A PARTIAL MATCH</a></h2>
-<p>
-A possible partial match occurs during matching when the end of the subject
+is also disabled for partial matching.</p></section>
+<section class="doc-section level-1"><h2 id="_requirements_for_a_partial_match">Requirements for a partial match</h2><p>A possible partial match occurs during matching when the end of the subject
 string is reached successfully, but either more characters are needed to
 complete the match, or the addition of more characters might change what is
-matched.
-</p>
-<p>
-Example 1: if the pattern is /abc/ and the subject is "ab", more characters are
+matched.</p>
+<p>Example 1: if the pattern is <code class="regex rouge"><span class="pcre2-semantic">abc</span></code> and the subject is <code class="subject rouge"><span class="pcre2-semantic">ab</span></code>, more characters are
 definitely needed to complete a match. In this case both hard and soft matching
-options yield a partial match.
-</p>
-<p>
-Example 2: if the pattern is /ab+/ and the subject is "ab", a complete match
+options yield a partial match.</p>
+<p>Example 2: if the pattern is <code class="regex rouge"><span class="pcre2-semantic">ab+</span></code> and the subject is <code class="subject rouge"><span class="pcre2-semantic">ab</span></code>, a complete match
 can be found, but the addition of more characters might change what is
-matched. In this case, only PCRE2_PARTIAL_HARD returns a partial match;
-PCRE2_PARTIAL_SOFT returns the complete match.
-</p>
-<p>
-On reaching the end of the subject, when PCRE2_PARTIAL_HARD is set, if the next
-pattern item is \z, \Z, \b, \B, or $ there is always a partial match.
+matched. In this case, only <code class="constant pcre2-api rouge"><span class="no">PCRE2_PARTIAL_HARD</span></code> returns a partial match;
+<code class="constant pcre2-api rouge"><span class="no">PCRE2_PARTIAL_SOFT</span></code> returns the complete match.</p>
+<p>On reaching the end of the subject, when <code class="constant pcre2-api rouge"><span class="no">PCRE2_PARTIAL_HARD</span></code> is set, if the next
+pattern item is <code class="regex rouge"><span class="pcre2-semantic">\z</span></code>, <code class="regex rouge"><span class="pcre2-semantic">\Z</span></code>, <code class="regex rouge"><span class="pcre2-semantic">\b</span></code>, <code class="regex rouge"><span class="pcre2-semantic">\B</span></code>, or <code class="regex rouge"><span class="pcre2-semantic">$</span></code> there is always a partial match.
 Otherwise, for both options, the next pattern item must be one that inspects a
-character, and at least one of the following must be true:
-</p>
-<p>
-(1) At least one character has already been inspected. An inspected character
+character, and at least one of the following must be true:</p>
+<ol class="arabic compact"><li>At least one character has already been inspected. An inspected character
 need not form part of the final matched string; lookbehind assertions and the
-\K escape sequence provide ways of inspecting characters before the start of a
-matched string.
-</p>
-<p>
-(2) The pattern contains one or more lookbehind assertions. This condition
+<code class="regex rouge"><span class="pcre2-semantic">\K</span></code> escape sequence provide ways of inspecting characters before the start of a
+matched string.</li><li>The pattern contains one or more lookbehind assertions. This condition
 exists in case there is a lookbehind that inspects characters before the start
-of the match.
-</p>
-<p>
-(3) There is a special case when the whole pattern can match an empty string.
+of the match.</li><li>There is a special case when the whole pattern can match an empty string.
 When the starting point is at the end of the subject, the empty string match is
-a possibility, and if PCRE2_PARTIAL_SOFT is set and neither of the above
+a possibility, and if <code class="constant pcre2-api rouge"><span class="no">PCRE2_PARTIAL_SOFT</span></code> is set and neither of the above
 conditions is true, it is returned. However, because adding more characters
-might result in a non-empty match, PCRE2_PARTIAL_HARD returns a partial match,
+might result in a non-empty match, <code class="constant pcre2-api rouge"><span class="no">PCRE2_PARTIAL_HARD</span></code> returns a partial match,
 which in this case means "there is going to be a match at this point, but until
 some more characters are added, we do not know if it will be an empty string or
-something longer".
-</p>
-<h2><a name="SEC3" href="#TOC1">PARTIAL MATCHING USING pcre2_match()</a></h2>
-<p>
-When a partial matching option is set, the result of calling
-<b>pcre2_match()</b> can be one of the following:
-</p>
-<p>
-<b>A successful match</b>
-A complete match has been found, starting and ending within this subject.
-</p>
-<p>
-<b>PCRE2_ERROR_NOMATCH</b>
-No match can start anywhere in this subject.
-</p>
-<p>
-<b>PCRE2_ERROR_PARTIAL</b>
-Adding more characters may result in a complete match that uses one or more
-characters from the end of this subject.
-</p>
-<p>
-When a partial match is returned, the first two elements in the ovector point
+something longer".</li></ol></section>
+<section class="doc-section level-1"><h2 id="_partial_matching_using_pcre2_match">Partial matching using <code class="function pcre2-api rouge"><span class="nf">pcre2_match()</span></code></h2><p>When a partial matching option is set, the result of calling
+<code class="function pcre2-api rouge"><span class="nf">pcre2_match()</span></code> can be one of the following:</p>
+<dl class="returns compact" style="--tab-width: 12"><div class="dlist-item"><dt><span>A successful match</span></dt><dd>A complete match has been found, starting and ending within this subject.</dd></div><div class="dlist-item"><dt><span><code class="constant pcre2-api rouge"><span class="no">PCRE2_ERROR_NOMATCH</span></code></span></dt><dd>No match can start anywhere in this subject.</dd></div><div class="dlist-item"><dt><span><code class="constant pcre2-api rouge"><span class="no">PCRE2_ERROR_PARTIAL</span></code></span></dt><dd>Adding more characters may result in a complete match that uses one or more
+characters from the end of this subject.</dd></div></dl>
+<p>When a partial match is returned, the first two elements in the ovector point
 to the portion of the subject that was matched, but the values in the rest of
-the ovector are undefined. The appearance of \K in the pattern has no effect
-for a partial match. Consider this pattern:
-<pre>
-  /abc\K123/
-</pre>
-If it is matched against "456abc123xyz" the result is a complete match, and the
-ovector defines the matched string as "123", because \K resets the "start of
+the ovector are undefined. The appearance of <code class="regex rouge"><span class="pcre2-semantic">\K</span></code> in the pattern has no effect
+for a partial match. Consider this pattern:</p>
+<div class="listing-block"><pre class="rouge highlight"><code data-lang="regex"><span class="pcre2-semantic">abc\K123</span></code></pre></div>
+<p>If it is matched against <code class="subject rouge"><span class="pcre2-semantic">456abc123xyz</span></code> the result is a complete match, and the
+ovector defines the matched string as <code class="subject rouge"><span class="pcre2-semantic">123</span></code>, because <code class="regex rouge"><span class="pcre2-semantic">\K</span></code> resets the "start of
 match" point. However, if a partial match is requested and the subject string
-is "456abc12", a partial match is found for the string "abc12", because all
+is <code class="subject rouge"><span class="pcre2-semantic">456abc12</span></code>, a partial match is found for the string <code class="subject rouge"><span class="pcre2-semantic">abc12</span></code>, because all
 these characters are needed for a subsequent re-match with additional
-characters.
-</p>
-<p>
-If there is more than one partial match, the first one that was found provides
-the data that is returned. Consider this pattern:
-<pre>
-  /123\w+X|dogY/
-</pre>
-If this is matched against the subject string "abc123dog", both alternatives
+characters.</p>
+<p>If there is more than one partial match, the first one that was found provides
+the data that is returned. Consider this pattern:</p>
+<div class="listing-block"><pre class="rouge highlight"><code data-lang="regex"><span class="pcre2-semantic">123\w+X|dogY</span></code></pre></div>
+<p>If this is matched against the subject string <code class="subject rouge"><span class="pcre2-semantic">abc123dog</span></code>, both alternatives
 fail to match, but the end of the subject is reached during matching, so
-PCRE2_ERROR_PARTIAL is returned. The offsets are set to 3 and 9, identifying
-"123dog" as the first partial match. (In this example, there are two partial
-matches, because "dog" on its own partially matches the second alternative.)
-</p>
-<h3>
-How a partial match is processed by pcre2_match()
-</h3>
-<p>
-What happens when a partial match is identified depends on which of the two
-partial matching options is set.
-</p>
-<p>
-If PCRE2_PARTIAL_HARD is set, PCRE2_ERROR_PARTIAL is returned as soon as a
+<code class="constant pcre2-api rouge"><span class="no">PCRE2_ERROR_PARTIAL</span></code> is returned. The offsets are set to 3 and 9, identifying
+<code class="subject rouge"><span class="pcre2-semantic">123dog</span></code> as the first partial match. (In this example, there are two partial
+matches, because <code class="subject rouge"><span class="pcre2-semantic">dog</span></code> on its own partially matches the second alternative.)</p>
+<section class="doc-section level-2"><h3 id="_how_a_partial_match_is_processed_by_pcre2_match">How a partial match is processed by <code class="function pcre2-api rouge"><span class="nf">pcre2_match()</span></code></h3><p>What happens when a partial match is identified depends on which of the two
+partial matching options is set.</p>
+<p>If <code class="constant pcre2-api rouge"><span class="no">PCRE2_PARTIAL_HARD</span></code> is set, <code class="constant pcre2-api rouge"><span class="no">PCRE2_ERROR_PARTIAL</span></code> is returned as soon as a
 partial match is found, without continuing to search for possible complete
 matches. This option is "hard" because it prefers an earlier partial match over
 a later complete match. For this reason, the assumption is made that the end of
 the supplied subject string is not the true end of the available data, which is
-why \z, \Z, \b, \B, and $ always give a partial match.
-</p>
-<p>
-If PCRE2_PARTIAL_SOFT is set, the partial match is remembered, but matching
+why <code class="regex rouge"><span class="pcre2-semantic">\z</span></code>, <code class="regex rouge"><span class="pcre2-semantic">\Z</span></code>, <code class="regex rouge"><span class="pcre2-semantic">\b</span></code>, <code class="regex rouge"><span class="pcre2-semantic">\B</span></code>, and <code class="regex rouge"><span class="pcre2-semantic">$</span></code> always give a partial match.</p>
+<p>If <code class="constant pcre2-api rouge"><span class="no">PCRE2_PARTIAL_SOFT</span></code> is set, the partial match is remembered, but matching
 continues as normal, and other alternatives in the pattern are tried. If no
-complete match can be found, PCRE2_ERROR_PARTIAL is returned instead of
-PCRE2_ERROR_NOMATCH. This option is "soft" because it prefers a complete match
+complete match can be found, <code class="constant pcre2-api rouge"><span class="no">PCRE2_ERROR_PARTIAL</span></code> is returned instead of
+<code class="constant pcre2-api rouge"><span class="no">PCRE2_ERROR_NOMATCH</span></code>. This option is "soft" because it prefers a complete match
 over a partial match. All the various matching items in a pattern behave as if
-the subject string is potentially complete; \z, \Z, and $ match at the end of
-the subject, as normal, and for \b and \B the end of the subject is treated
-as a non-alphanumeric.
-</p>
-<p>
-The difference between the two partial matching options can be illustrated by a
-pattern such as:
-<pre>
-  /dog(sbody)?/
-</pre>
-This matches either "dog" or "dogsbody", greedily (that is, it prefers the
-longer string if possible). If it is matched against the string "dog" with
-PCRE2_PARTIAL_SOFT, it yields a complete match for "dog". However, if
-PCRE2_PARTIAL_HARD is set, the result is PCRE2_ERROR_PARTIAL. On the other
-hand, if the pattern is made ungreedy the result is different:
-<pre>
-  /dog(sbody)??/
-</pre>
-In this case the result is always a complete match because that is found first,
+the subject string is potentially complete; <code class="regex rouge"><span class="pcre2-semantic">\z</span></code>, <code class="regex rouge"><span class="pcre2-semantic">\Z</span></code>, and <code class="regex rouge"><span class="pcre2-semantic">$</span></code> match at the end of
+the subject, as normal, and for <code class="regex rouge"><span class="pcre2-semantic">\b</span></code> and <code class="regex rouge"><span class="pcre2-semantic">\B</span></code> the end of the subject is treated
+as a non-alphanumeric.</p>
+<p>The difference between the two partial matching options can be illustrated by a
+pattern such as:</p>
+<div class="listing-block"><pre class="rouge highlight"><code data-lang="regex"><span class="pcre2-semantic">dog(sbody)?</span></code></pre></div>
+<p>This matches either <code class="subject rouge"><span class="pcre2-semantic">dog</span></code> or <code class="subject rouge"><span class="pcre2-semantic">dogsbody</span></code>, greedily (that is, it prefers the
+longer string if possible). If it is matched against the string <code class="subject rouge"><span class="pcre2-semantic">dog</span></code> with
+<code class="constant pcre2-api rouge"><span class="no">PCRE2_PARTIAL_SOFT</span></code>, it yields a complete match for <code class="subject rouge"><span class="pcre2-semantic">dog</span></code>. However, if
+<code class="constant pcre2-api rouge"><span class="no">PCRE2_PARTIAL_HARD</span></code> is set, the result is <code class="constant pcre2-api rouge"><span class="no">PCRE2_ERROR_PARTIAL</span></code>. On the other
+hand, if the pattern is made ungreedy the result is different:</p>
+<div class="listing-block"><pre class="rouge highlight"><code data-lang="regex"><span class="pcre2-semantic">dog(sbody)??</span></code></pre></div>
+<p>In this case the result is always a complete match because that is found first,
 and matching never continues after finding a complete match. It might be easier
-to follow this explanation by thinking of the two patterns like this:
-<pre>
-  /dog(sbody)?/    is the same as  /dogsbody|dog/
-  /dog(sbody)??/   is the same as  /dog|dogsbody/
-</pre>
-The second pattern will never match "dogsbody", because it will always find the
-shorter match first.
-</p>
-<h3>
-Example of partial matching using pcre2test
-</h3>
-<p>
-The <b>pcre2test</b> data modifiers <b>partial_hard</b> (or <b>ph</b>) and
-<b>partial_soft</b> (or <b>ps</b>) set PCRE2_PARTIAL_HARD and PCRE2_PARTIAL_SOFT,
-respectively, when calling <b>pcre2_match()</b>. Here is a run of
-<b>pcre2test</b> using a pattern that matches the whole subject in the form of a
-date:
-<pre>
-    re&#62; /^\d?\d(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\d\d$/
-  data&#62; 25dec3\=ph
-  Partial match: 23dec3
-  data&#62; 3ju\=ph
-  Partial match: 3ju
-  data&#62; 3juj\=ph
-  No match
-</pre>
-This example gives the same results for both hard and soft partial matching
-options. Here is an example where there is a difference:
-<pre>
-    re&#62; /^\d?\d(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\d\d$/
-  data&#62; 25jun04\=ps
-   0: 25jun04
-   1: jun
-  data&#62; 25jun04\=ph
-  Partial match: 25jun04
-</pre>
-With PCRE2_PARTIAL_SOFT, the subject is matched completely. For
-PCRE2_PARTIAL_HARD, however, the subject is assumed not to be complete, so
-there is only a partial match.
-</p>
-<h2><a name="SEC4" href="#TOC1">MULTI-SEGMENT MATCHING WITH pcre2_match()</a></h2>
-<p>
-PCRE was not originally designed with multi-segment matching in mind. However,
+to follow this explanation by thinking of the two patterns like this:</p>
+<ul class="compact"><li><code class="regex rouge"><span class="pcre2-semantic">dog(sbody)?</span></code>    is the same as  <code class="regex rouge"><span class="pcre2-semantic">dogsbody|dog</span></code></li><li><code class="regex rouge"><span class="pcre2-semantic">dog(sbody)??</span></code>   is the same as  <code class="regex rouge"><span class="pcre2-semantic">dog|dogsbody</span></code></li></ul>
+<p>The second pattern will never match <code class="subject rouge"><span class="pcre2-semantic">dogsbody</span></code>, because it will always find the
+shorter match first.</p></section>
+<section class="doc-section level-2"><h3 id="_example_of_partial_matching_using_pcre2test">Example of partial matching using pcre2test</h3><p>The <code>pcre2test</code> data modifiers <code>partial_hard</code> (or <code>ph</code>) and
+<code>partial_soft</code> (or <code>ps</code>) set <code class="constant pcre2-api rouge"><span class="no">PCRE2_PARTIAL_HARD</span></code> and <code class="constant pcre2-api rouge"><span class="no">PCRE2_PARTIAL_SOFT</span></code>,
+respectively, when calling <code class="function pcre2-api rouge"><span class="nf">pcre2_match()</span></code>. Here is a run of
+<code>pcre2test</code> using a pattern that matches the whole subject in the form of a
+date:</p>
+<div class="listing-block"><pre class="rouge highlight"><code data-lang="text">  re&gt; /^\d?\d(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\d\d$/
+data&gt; 25dec3\=ph
+Partial match: 23dec3
+data&gt; 3ju\=ph
+Partial match: 3ju
+data&gt; 3juj\=ph
+No match</code></pre></div>
+<p>This example gives the same results for both hard and soft partial matching
+options. Here is an example where there is a difference:</p>
+<div class="listing-block"><pre class="rouge highlight"><code data-lang="text">  re&gt; /^\d?\d(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\d\d$/
+data&gt; 25jun04\=ps
+ 0: 25jun04
+ 1: jun
+data&gt; 25jun04\=ph
+Partial match: 25jun04</code></pre></div>
+<p>With <code class="constant pcre2-api rouge"><span class="no">PCRE2_PARTIAL_SOFT</span></code>, the subject is matched completely. For
+<code class="constant pcre2-api rouge"><span class="no">PCRE2_PARTIAL_HARD</span></code>, however, the subject is assumed not to be complete, so
+there is only a partial match.</p></section></section>
+<section class="doc-section level-1"><h2 id="_multi_segment_matching_with_pcre2_match">Multi-segment matching with <code class="function pcre2-api rouge"><span class="nf">pcre2_match()</span></code></h2><p>PCRE was not originally designed with multi-segment matching in mind. However,
 over time, features (including partial matching) that make multi-segment
 matching possible have been added. A very long string can be searched segment
-by segment by calling <b>pcre2_match()</b> repeatedly, with the aim of achieving
+by segment by calling <code class="function pcre2-api rouge"><span class="nf">pcre2_match()</span></code> repeatedly, with the aim of achieving
 the same results that would happen if the entire string was available for
 searching all the time. Normally, the strings that are being sought are much
 shorter than each individual segment, and are in the middle of very long
-strings, so the pattern is normally not anchored.
-</p>
-<p>
-Special logic must be implemented to handle a matched substring that spans a
-segment boundary. PCRE2_PARTIAL_HARD should be used, because it returns a
+strings, so the pattern is normally not anchored.</p>
+<p>Special logic must be implemented to handle a matched substring that spans a
+segment boundary. <code class="constant pcre2-api rouge"><span class="no">PCRE2_PARTIAL_HARD</span></code> should be used, because it returns a
 partial match at the end of a segment whenever there is the possibility of
-changing the match by adding more characters. The PCRE2_NOTBOL option should
-also be set for all but the first segment.
-</p>
-<p>
-When a partial match occurs, the next segment must be added to the current
-subject and the match re-run, using the <i>startoffset</i> argument of
-<b>pcre2_match()</b> to begin at the point where the partial match started.
-For example:
-<pre>
-    re&#62; /\d?\d(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\d\d/
-  data&#62; ...the date is 23ja\=ph
-  Partial match: 23ja
-  data&#62; ...the date is 23jan19 and on that day...\=offset=15
-   0: 23jan19
-   1: jan
-</pre>
-Note the use of the <b>offset</b> modifier to start the new match where the
+changing the match by adding more characters. The <code class="constant pcre2-api rouge"><span class="no">PCRE2_NOTBOL</span></code> option should
+also be set for all but the first segment.</p>
+<p>When a partial match occurs, the next segment must be added to the current
+subject and the match re-run, using the <code class="parameter pcre2-api rouge"><span class="nv">startoffset</span></code> argument of
+<code class="function pcre2-api rouge"><span class="nf">pcre2_match()</span></code> to begin at the point where the partial match started.
+For example:</p>
+<div class="listing-block"><pre class="rouge highlight"><code data-lang="text">  re&gt; /\d?\d(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\d\d/
+data&gt; ...the date is 23ja\=ph
+Partial match: 23ja
+data&gt; ...the date is 23jan19 and on that day...\=offset=15
+ 0: 23jan19
+ 1: jan</code></pre></div>
+<p>Note the use of the <code>offset</code> modifier to start the new match where the
 partial match was found. In this example, the next segment was added to the one
 in which the partial match was found. This is the most straightforward
 approach, typically using a memory buffer that is twice the size of each
 segment. After a partial match, the first half of the buffer is discarded, the
 second half is moved to the start of the buffer, and a new segment is added
 before repeating the match as in the example above. After a no match, the
-entire buffer can be discarded.
-</p>
-<p>
-If there are memory constraints, you may want to discard text that precedes a
+entire buffer can be discarded.</p>
+<p>If there are memory constraints, you may want to discard text that precedes a
 partial match before adding the next segment. Unfortunately, this is not at
 present straightforward. In cases such as the above, where the pattern does not
 contain any lookbehinds, it is sufficient to retain only the partially matched
 substring. However, if the pattern contains a lookbehind assertion, characters
 that precede the start of the partial match may have been inspected during the
-matching process. When <b>pcre2test</b> displays a partial match, it indicates
-these characters with '&#60;' if the <b>allusedtext</b> modifier is set:
-<pre>
-    re&#62; "(?&#60;=123)abc"
-  data&#62; xx123ab\=ph,allusedtext
-  Partial match: 123ab
-                 &#60;&#60;&#60;
-</pre>
-However, the <b>allusedtext</b> modifier is not available for JIT matching,
+matching process. When <code>pcre2test</code> displays a partial match, it indicates
+these characters with <code>&lt;</code> if the <code>allusedtext</code> modifier is set:</p>
+<div class="listing-block"><pre class="rouge highlight"><code data-lang="text">  re&gt; "(?&lt;=123)abc"
+data&gt; xx123ab\=ph,allusedtext
+Partial match: 123ab
+               &lt;&lt;&lt;</code></pre></div>
+<p>However, the <code>allusedtext</code> modifier is not available for JIT matching,
 because JIT matching does not record the first (or last) consulted characters.
 For this reason, this information is not available via the API. It is therefore
 not possible in general to obtain the exact number of characters that must be
 retained in order to get the right match result. If you cannot retain the
-entire segment, you must find some heuristic way of choosing.
-</p>
-<p>
-If you know the approximate length of the matching substrings, you can use that
+entire segment, you must find some heuristic way of choosing.</p>
+<p>If you know the approximate length of the matching substrings, you can use that
 to decide how much text to retain. The only lookbehind information that is
 currently available via the API is the length of the longest individual
 lookbehind in a pattern, but this can be misleading if there are nested
-lookbehinds. The value returned by calling <b>pcre2_pattern_info()</b> with the
-PCRE2_INFO_MAXLOOKBEHIND option is the maximum number of characters (not code
+lookbehinds. The value returned by calling <code class="function pcre2-api rouge"><span class="nf">pcre2_pattern_info()</span></code> with the
+<code class="constant pcre2-api rouge"><span class="no">PCRE2_INFO_MAXLOOKBEHIND</span></code> option is the maximum number of characters (not code
 units) that any individual lookbehind moves back when it is processed. A
-pattern such as "(?&#60;=(?&#60;!b)a)" has a maximum lookbehind value of one, but
-inspects two characters before its starting point.
-</p>
-<p>
-In a non-UTF or a 32-bit case, moving back is just a subtraction, but in
+pattern such as <code class="regex rouge"><span class="pcre2-semantic">(?&lt;=(?&lt;!b)a)</span></code> has a maximum lookbehind value of one, but
+inspects two characters before its starting point.</p>
+<p>In a non-UTF or a 32-bit case, moving back is just a subtraction, but in
 UTF-8 or UTF-16 you have to count characters while moving back through the code
-units.
-</p>
-<h2><a name="SEC5" href="#TOC1">PARTIAL MATCHING USING pcre2_dfa_match()</a></h2>
-<p>
-The DFA function moves along the subject string character by character, without
+units.</p></section>
+<section class="doc-section level-1"><h2 id="_partial_matching_using_pcre2_dfa_match">Partial matching using <code class="function pcre2-api rouge"><span class="nf">pcre2_dfa_match()</span></code></h2><p>The DFA function moves along the subject string character by character, without
 backtracking, searching for all possible matches simultaneously. If the end of
 the subject is reached before the end of the pattern, there is the possibility
-of a partial match.
-</p>
-<p>
-When PCRE2_PARTIAL_SOFT is set, PCRE2_ERROR_PARTIAL is returned only if there
+of a partial match.</p>
+<p>When <code class="constant pcre2-api rouge"><span class="no">PCRE2_PARTIAL_SOFT</span></code> is set, <code class="constant pcre2-api rouge"><span class="no">PCRE2_ERROR_PARTIAL</span></code> is returned only if there
 have been no complete matches. Otherwise, the complete matches are returned.
-If PCRE2_PARTIAL_HARD is set, a partial match takes precedence over any
+If <code class="constant pcre2-api rouge"><span class="no">PCRE2_PARTIAL_HARD</span></code> is set, a partial match takes precedence over any
 complete matches. The portion of the string that was matched when the longest
-partial match was found is set as the first matching string.
-</p>
-<p>
-Because the DFA function always searches for all possible matches, and there is
+partial match was found is set as the first matching string.</p>
+<p>Because the DFA function always searches for all possible matches, and there is
 no difference between greedy and ungreedy repetition, its behaviour is
-different from the <b>pcre2_match()</b>. Consider the string "dog" matched
-against this ungreedy pattern:
-<pre>
-  /dog(sbody)??/
-</pre>
-Whereas the standard function stops as soon as it finds the complete match for
-"dog", the DFA function also finds the partial match for "dogsbody", and so
-returns that when PCRE2_PARTIAL_HARD is set.
-</p>
-<h2><a name="SEC6" href="#TOC1">MULTI-SEGMENT MATCHING WITH pcre2_dfa_match()</a></h2>
-<p>
-When a partial match has been found using the DFA matching function, it is
+different from <code class="function pcre2-api rouge"><span class="nf">pcre2_match()</span></code>. Consider the string <code class="subject rouge"><span class="pcre2-semantic">dog</span></code> matched
+against this ungreedy pattern:</p>
+<div class="listing-block"><pre class="rouge highlight"><code data-lang="regex"><span class="pcre2-semantic">dog(sbody)??</span></code></pre></div>
+<p>Whereas the standard function stops as soon as it finds the complete match for
+<code class="subject rouge"><span class="pcre2-semantic">dog</span></code>, the DFA function also finds the partial match for <code class="subject rouge"><span class="pcre2-semantic">dogsbody</span></code>, and so
+returns that when <code class="constant pcre2-api rouge"><span class="no">PCRE2_PARTIAL_HARD</span></code> is set.</p></section>
+<section class="doc-section level-1"><h2 id="_multi_segment_matching_with_pcre2_dfa_match">Multi-segment matching with <code class="function pcre2-api rouge"><span class="nf">pcre2_dfa_match()</span></code></h2><p>When a partial match has been found using the DFA matching function, it is
 possible to continue the match by providing additional subject data and calling
 the function again with the same compiled regular expression, this time setting
-the PCRE2_DFA_RESTART option. You must pass the same working space as before,
+the <code class="constant pcre2-api rouge"><span class="no">PCRE2_DFA_RESTART</span></code> option. You must pass the same working space as before,
 because this is where details of the previous partial match are stored. You can
-set the PCRE2_PARTIAL_SOFT or PCRE2_PARTIAL_HARD options with PCRE2_DFA_RESTART
+set the <code class="constant pcre2-api rouge"><span class="no">PCRE2_PARTIAL_SOFT</span></code> or <code class="constant pcre2-api rouge"><span class="no">PCRE2_PARTIAL_HARD</span></code> options with <code class="constant pcre2-api rouge"><span class="no">PCRE2_DFA_RESTART</span></code>
 to continue partial matching over multiple segments. Here is an example using
-<b>pcre2test</b>:
-<pre>
-    re&#62; /^\d?\d(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\d\d$/
-  data&#62; 23ja\=dfa,ps
-  Partial match: 23ja
-  data&#62; n05\=dfa,dfa_restart
-   0: n05
-</pre>
-The first call has "23ja" as the subject, and requests partial matching; the
-second call has "n05" as the subject for the continued (restarted) match.
+<code>pcre2test</code>:</p>
+<div class="listing-block"><pre class="rouge highlight"><code data-lang="text">  re&gt; /^\d?\d(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\d\d$/
+data&gt; 23ja\=dfa,ps
+Partial match: 23ja
+data&gt; n05\=dfa,dfa_restart
+ 0: n05</code></pre></div>
+<p>The first call has <code class="subject rouge"><span class="pcre2-semantic">23ja</span></code> as the subject, and requests partial matching; the
+second call has <code class="subject rouge"><span class="pcre2-semantic">n05</span></code> as the subject for the continued (restarted) match.
 Notice that when the match is complete, only the last part is shown; PCRE2 does
 not retain the previously partially-matched string. It is up to the calling
 program to do that if it needs to. This means that, for an unanchored pattern,
 if a continued match fails, it is not possible to try again at a new starting
 point. All this facility is capable of doing is continuing with the previous
-match attempt. For example, consider this pattern:
-<pre>
-  1234|3789
-</pre>
-If the first part of the subject is "ABC123", a partial match of the first
+match attempt. For example, consider this pattern:</p>
+<div class="listing-block"><pre class="rouge highlight"><code data-lang="regex"><span class="pcre2-semantic">1234|3789</span></code></pre></div>
+<p>If the first part of the subject is <code class="subject rouge"><span class="pcre2-semantic">ABC123</span></code>, a partial match of the first
 alternative is found at offset 3. There is no partial match for the second
 alternative, because such a match does not start at the same point in the
-subject string. Attempting to continue with the string "7890" does not yield a
+subject string. Attempting to continue with the string <code class="subject rouge"><span class="pcre2-semantic">7890</span></code> does not yield a
 match because only those alternatives that match at one point in the subject
 are remembered. Depending on the application, this may or may not be what you
-want.
-</p>
-<p>
-If you do want to allow for starting again at the next character, one way of
+want.</p>
+<p>If you do want to allow for starting again at the next character, one way of
 doing it is to retain some or all of the segment and try a new complete match,
-as described for <b>pcre2_match()</b> above. Another possibility is to work with
-two buffers. If a partial match at offset <i>n</i> in the first buffer is
-followed by "no match" when PCRE2_DFA_RESTART is used on the second buffer, you
-can then try a new match starting at offset <i>n+1</i> in the first buffer.
-</p>
-<p>
-Therefore, PCRE2_DFA_RESTART does not remove the need to keep earlier subject
+as described for <code class="function pcre2-api rouge"><span class="nf">pcre2_match()</span></code> above. Another possibility is to work with
+two buffers. If a partial match at offset <em>n</em> in the first buffer is
+followed by "no match" when <code class="constant pcre2-api rouge"><span class="no">PCRE2_DFA_RESTART</span></code> is used on the second buffer, you
+can then try a new match starting at offset <em>n</em>+1 in the first buffer.</p>
+<p>Therefore, <code class="constant pcre2-api rouge"><span class="no">PCRE2_DFA_RESTART</span></code> does not remove the need to keep earlier subject
 data. In order to perform a bumpalong and continue matching at the next
 character, all subject data from the current match start must be retained,
 together with enough preceding data to satisfy the requirements of lookbehind
-assertions (remembering as above that PCRE2_INFO_MAXLOOKBEHIND only describes
+assertions (remembering as above that <code class="constant pcre2-api rouge"><span class="no">PCRE2_INFO_MAXLOOKBEHIND</span></code> only describes
 the buffer requirement of a single lookbehind, and nested lookbehinds can read
 back further from the match start). This makes streaming match processing
-using PCRE2_DFA_RESTART challenging, and the application cannot easily set a
+using <code class="constant pcre2-api rouge"><span class="no">PCRE2_DFA_RESTART</span></code> challenging, and the application cannot easily set a
 bound on the number of chunks to buffer. For multi-segment searching that is
 intended to produce the same result as searching the whole subject, it is
-usually simpler to avoid PCRE2_DFA_RESTART and run a fresh match, using either
-matching function, over the retained text.
-</p>
-<h2><a name="SEC7" href="#TOC1">AUTHOR</a></h2>
-<p>
-Philip Hazel
-<br>
-Retired from University Computing Service
-<br>
-Cambridge, England.
-<br>
-</p>
-<h2><a name="SEC8" href="#TOC1">REVISION</a></h2>
-<p>
-Last updated: 16 August 2026
-<br>
-Copyright &copy; 1997-2019 University of Cambridge.
-<br>
-<p>
-Return to the <a href="index.html">PCRE2 index page</a>.
-</p>
+usually simpler to avoid <code class="constant pcre2-api rouge"><span class="no">PCRE2_DFA_RESTART</span></code> and run a fresh match, using either
+matching function, over the retained text.</p>
+<h2 id="_author" class="discrete">Author</h2>
+<p>Philip Hazel<br>
+Retired from University Computing Service<br>
+Cambridge, England.</p>
+<h2 id="_revision" class="discrete">Revision</h2>
+<p>Last updated: 05 December 2026<br>
+Copyright © 1997-2019 University of Cambridge.</p></section></article></div></main><footer class="offline-footer"></footer></body></html>

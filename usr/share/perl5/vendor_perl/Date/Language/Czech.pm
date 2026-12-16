@@ -12,7 +12,7 @@ use Date::Language ();
 
 use base 'Date::Language';
 
-our $VERSION = '2.37'; # VERSION: generated
+our $VERSION = '2.38'; # VERSION: generated
 # ABSTRACT: Czech localization for Date::Format
 
 our @MoY = qw(leden únor březen duben květen červen červenec srpen září
@@ -26,7 +26,7 @@ our @DoW = qw(neděle pondělí úterý středa čtvrtek pátek sobota);
 our @DoWs = qw(Ne Po Út St Čt Pá So);
 
 our @AMPM = qw(dop. odp.);
-our @Dsuf = ('.') x 31;
+our @Dsuf = ('.') x 32;
 
 our ( %MoY, %DoW );
 Date::Language::_build_lookups();
@@ -74,7 +74,7 @@ Date::Language::Czech - Czech localization for Date::Format
 
 =head1 VERSION
 
-version 2.37
+version 2.38
 
 =head1 AUTHOR
 

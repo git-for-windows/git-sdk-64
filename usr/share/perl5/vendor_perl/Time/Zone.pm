@@ -9,14 +9,28 @@ use Carp;
 use strict;
 use POSIX qw(tzset tzname);
 
-our $VERSION = '2.37'; # VERSION: generated
+our $VERSION = '2.38'; # VERSION: generated
 # ABSTRACT: miscellaneous timezone manipulations routines
 our @ISA = qw(Exporter);
 our @EXPORT = qw(tz2zone tz_local_offset tz_offset tz_name);
 
 # Parts stolen from code by Paul Foley <paul@ascent.com>
 
-my %tzn_cache;
+# tz2zone memo keyed by caller input: emptied once it reaches $TZN_CACHE_MAX
+# entries, so attacker-chosen zone strings cannot grow it without limit.
+our %tzn_cache;
+my $TZN_CACHE_MAX = 1024;
+
+sub _tzn_cache_store {
+    my ($key, $std, $dst) = @_;
+    %tzn_cache = () if keys %tzn_cache >= $TZN_CACHE_MAX;
+    $tzn_cache{$key} = [ $std, $dst ];
+}
+
+# POSIX::tzset() dies on platforms that lack it (MSWin32): IANA names then
+# resolve to undef, like an unknown zone (GH#149).
+my $HAS_TZSET = eval { tzset(); 1 } ? 1 : 0;
+
 sub tz2zone (;$$$)
 {
     my($TZ, $time, $isdst) = @_;
@@ -31,11 +45,11 @@ sub tz2zone (;$$$)
 
     if (! defined $isdst) {
         my $j;
-        $time = time() unless $time;
+        $time = time() unless defined $time && length $time;
         ($j, $j, $j, $j, $j, $j, $j, $j, $isdst) = localtime($time);
     }
 
-    if (defined $tzn_cache{$TZ}->[$isdst]) {
+    if (exists $tzn_cache{$TZ} && defined $tzn_cache{$TZ}->[$isdst]) {
         return $tzn_cache{$TZ}->[$isdst];
     }
 
@@ -43,7 +57,7 @@ sub tz2zone (;$$$)
     if ($TZ =~ m{/}) {
         return undef unless $from_env || _is_safe_tz($TZ);
         my ($std, $dst_name) = _iana_tzname($TZ);
-        $tzn_cache{$TZ} = [ $std, $dst_name ];
+        _tzn_cache_store($TZ, $std, $dst_name);
         return $isdst ? $dst_name : $std;
     }
 
@@ -58,9 +72,9 @@ sub tz2zone (;$$$)
         ) {
         my $dsttz = defined($4) ? $4 : $1;
         $TZ = $isdst ? $dsttz : $1;
-        $tzn_cache{$TZ} = [ $1, $dsttz ];
+        _tzn_cache_store($TZ, $1, $dsttz);
     } else {
-        $tzn_cache{$TZ} = [ $TZ, $TZ ];
+        _tzn_cache_store($TZ, $TZ, $TZ);
     }
     return $TZ;
 }
@@ -70,7 +84,7 @@ sub tz_local_offset (;$)
 {
     my ($time) = @_;
 
-    $time = time() unless $time;
+    $time = time() unless defined $time && length $time;
     my (@l) = localtime($time);
     my $isdst = $l[8];
 
@@ -118,26 +132,32 @@ sub calc_off
 
 # True when $tz cannot name a file outside the zoneinfo directory: no control
 # character, not absolute (":/x" or "/x"), no ".." component. A FIFO or device
-# path would block tzset() (GHSA-978p-9q5g-2633).
+# path would block tzset() (GHSA-978p-9q5g-2633). Non-ASCII is refused too.
 sub _is_safe_tz {
     my ($tz) = @_;
     return 0 if $tz =~ /[[:cntrl:]]/;
+    return 0 if $tz =~ /[^\x20-\x7e]/;
     (my $path = $tz) =~ s/\A://;
     return 0 if $path =~ m{\A/};
     return 0 if $path =~ m{(?:\A|/)\.\.(?:/|\z)};
     return 1;
 }
 
-# Helper: temporarily set TZ to an IANA name, run a block, restore original TZ.
+# Helper: run a block with TZ set to an IANA name. The caller's TZ and the
+# C library state come back on every exit path; an error is rethrown.
 sub _with_iana_tz (&$) {
     my ($code, $tz) = @_;
-    my $had_tz  = exists $ENV{TZ};
-    my $saved   = $ENV{TZ};
-    $ENV{TZ} = $tz;
+    return () unless $HAS_TZSET;
+    my @result;
+    my $ok = eval {
+        local $ENV{TZ} = $tz;
+        tzset();
+        @result = $code->();
+        1;
+    };
+    my $err = $@;
     tzset();
-    my @result = $code->();
-    if ($had_tz) { $ENV{TZ} = $saved } else { delete $ENV{TZ} }
-    tzset();
+    die $err unless $ok;
     return @result;
 }
 
@@ -149,12 +169,47 @@ sub _iana_tzname {
     return ($std, $dst);
 }
 
-# Return the UTC offset in seconds for an IANA timezone string at a given time.
+# Return the UTC offset in seconds for an IANA timezone string at a given time,
+# or undef for an Area/Location name with no zone file or a string of neither
+# shape: libc would read a UTC fallback or a POSIX prefix ("EST5/x") from it.
 sub _iana_offset {
     my ($tz, $time) = @_;
-    $time = time() unless $time;
+    return undef unless _is_iana_name($tz) || _is_posix_tz($tz);
+    return undef if _iana_unknown($tz);
+    $time = time() unless defined $time && length $time;
     my ($off) = _with_iana_tz { calc_off($time) } $tz;
     return $off;
+}
+
+# True when $tz is a POSIX TZ rule string: std offset [dst [offset]
+# [,start[/time],end[/time]]], names alphabetic or <quoted> ("EST5EDT,M3.2.0/2,M11.1.0").
+my $POSIX_NAME = qr{(?:[A-Za-z]{3,}|<[A-Za-z0-9+\-]{3,}>)};
+my $POSIX_TIME = qr{[+-]?\d{1,3}(?::\d{1,2}){0,2}};
+my $POSIX_DATE = qr{(?:[Jj]\d{1,3}|\d{1,3}|[Mm]\d{1,2}\.\d\.\d)(?:/$POSIX_TIME)?};
+sub _is_posix_tz {
+    my ($tz) = @_;
+    return $tz =~ m{\A:?$POSIX_NAME$POSIX_TIME(?:$POSIX_NAME(?:$POSIX_TIME)?(?:,$POSIX_DATE,$POSIX_DATE)?)?\z} ? 1 : 0;
+}
+
+my @ZONEINFO_DIRS = ('/usr/share/zoneinfo', '/usr/lib/zoneinfo', '/usr/share/lib/zoneinfo');
+
+# True when $tz has the IANA Area/Location shape ("America/Chicago",
+# ":Etc/GMT+5"); POSIX rule strings ("EST5EDT,M3.2.0/2,M11.1.0") do not.
+sub _is_iana_name {
+    my ($tz) = @_;
+    return $tz =~ m{\A:?[A-Za-z0-9_+\-]+(?:/[A-Za-z0-9_+\-]+)+\z} ? 1 : 0;
+}
+
+# True when $tz is an Area/Location name with no zone file in any zoneinfo
+# directory, so libc would use UTC or a POSIX prefix (GH#145). POSIX rule strings and hosts
+# without a zoneinfo directory are left to libc. $tz already passed _is_safe_tz.
+sub _iana_unknown {
+    my ($tz) = @_;
+    return 0 unless _is_iana_name($tz);
+    (my $name = $tz) =~ s/\A://;
+    my @dirs = grep { defined && m{\A/} && -d } ($ENV{TZDIR}, @ZONEINFO_DIRS);
+    return 0 unless @dirs;
+    return !grep { -f "$_/$name" } @dirs;
 }
 
 # constants
@@ -174,6 +229,7 @@ CONFIG: {
         "ydt"  =>   -8*3600,     # Yukon Daylight
         "hdt"  =>   -9*3600,     # Hawaii Daylight
         "bst"  =>   +1*3600,     # British Summer
+        "west" =>   +1*3600,     # Western European Summer
         "cest" =>   +2*3600,     # Central European Summer (preferred)
         "mest" =>   +2*3600,     # Middle European Summer (alias, kept for compat)
         "metdst" => +2*3600,     # Middle European DST
@@ -181,9 +237,10 @@ CONFIG: {
         "fst"  =>   +2*3600,     # French Summer
         "eest" =>   +3*3600,     # Eastern European Summer
         "msd"  =>   +4*3600,     # Moscow Daylight (historical; Russia abolished DST permanently in Oct 2014)
+        "irdt" =>   +4*3600+1800,# Iran Daylight
         "wadt" =>   +8*3600,     # West Australian Daylight
         "kdt"  =>  +10*3600,     # Korean Daylight
-    #   "cadt" =>  +10*3600+1800,    # Central Australian Daylight
+        "acdt" =>  +10*3600+1800,# Australian Central Daylight
         "aedt" =>  +11*3600,     # Eastern Australian Daylight
         "eadt" =>  +11*3600,     # Eastern Australian Daylight
         "nzd"  =>  +13*3600,     # New Zealand Daylight
@@ -229,11 +286,17 @@ CONFIG: {
         "fwt"   =>  +1*3600,     # French Winter
         "eet"   =>  +2*3600,     # Eastern Europe, USSR Zone 1
         "ukr"   =>  +2*3600,     # Ukraine
+        "sast"  =>  +2*3600,     # South African Standard
         "bt"    =>  +3*3600,     # Baghdad, USSR Zone 2
+        "eat"   =>  +3*3600,     # East Africa
         "msk"   =>  +3*3600,     # Moscow (UTC+3; was UTC+4 in 2011-2014 when Russia used permanent DST, reverted Oct 2014)
-    #   "it"    =>  +3*3600+1800,# Iran
+        "trt"   =>  +3*3600,     # Turkey
+        "irst"  =>  +3*3600+1800,# Iran Standard
+        "aft"   =>  +4*3600+1800,# Afghanistan
         "zp4"   =>  +4*3600,     # USSR Zone 3
         "zp5"   =>  +5*3600,     # USSR Zone 4
+        "pkt"   =>  +5*3600,     # Pakistan Standard
+        "npt"   =>  +5*3600+2700,# Nepal (+5:45)
         "ist"   =>  +5*3600+1800,# Indian Standard
         "zp6"   =>  +6*3600,     # USSR Zone 5
     # For completeness.  NST is also Newfoundland Stanard, and SST is also Swedish Summer.
@@ -242,12 +305,13 @@ CONFIG: {
         "ict"   =>  +7*3600,     # Indochina Time
     #   "jt"    =>  +7*3600+1800,# Java (3pm in Cronusland!)
         "wst"   =>  +8*3600,     # West Australian Standard
+        "awst"  =>  +8*3600,     # Australian Western Standard
         "pht"   =>  +8*3600,     # Philippine Time
         "hkt"   =>  +8*3600,     # Hong Kong
         "cct"   =>  +8*3600,     # China Coast, USSR Zone 7
         "jst"   =>  +9*3600,     # Japan Standard, USSR Zone 8
         "kst"   =>  +9*3600,     # Korean Standard
-    #   "cast"  =>  +9*3600+1800,# Central Australian Standard
+        "acst"  =>  +9*3600+1800,# Australian Central Standard
         "aest"  => +10*3600,     # Eastern Australian Standard
         "east"  => +10*3600,     # Eastern Australian Standard
         "gst"   => +10*3600,     # Guam Standard, USSR Zone 9
@@ -269,7 +333,7 @@ sub tz_offset (;$$)
 
     return &tz_local_offset($time) unless($zone);
 
-    $time = time() unless $time;
+    $time = time() unless defined $time && length $time;
     my(@l) = localtime($time);
     my $dst = $l[8];
 
@@ -281,7 +345,7 @@ sub tz_offset (;$$)
 
     $zone = lc $zone;
 
-    if($zone =~ /^(([\-\+])\d\d?)(\d\d)$/) {
+    if($zone =~ /^(([\-\+])[0-9][0-9]?)([0-9][0-9])$/) {
         my $v = $2 . $3;
         return $1 * 3600 + $v * 60;
     } elsif (exists $dstZone{$zone} && ($dst || !exists $Zone{$zone})) {
@@ -307,10 +371,11 @@ sub tz_name (;$$)
     } elsif (exists $zoneOff{$off}) {
         return $zoneOff{$off};
     }
-    # $off is in seconds; format as +HHMM / -HHMM.
-    # Using abs() for the minutes component handles negative fractional-hour
-    # offsets correctly (e.g. -9000s = -2h30m → "-0230", not "-02-30").
-    sprintf("%+03d%02d", int($off / 3600), abs(int($off / 60)) % 60);
+    # $off is in seconds; format as +HHMM / -HHMM. Take the sign first, then
+    # format the absolute value, so -1800 gives "-0030" and -9000 "-0230".
+    my $sign = $off < 0 ? "-" : "+";
+    my $abs  = abs($off);
+    sprintf("%s%02d%02d", $sign, int($abs / 3600), int($abs % 3600 / 60));
 }
 
 1;
@@ -327,7 +392,7 @@ Time::Zone - miscellaneous timezone manipulations routines
 
 =head1 VERSION
 
-version 2.37
+version 2.38
 
 =head1 SYNOPSIS
 
@@ -355,7 +420,59 @@ only does the calculation once.
 C<tz_offset()> determines the offset from GMT in seconds of a specified
 timezone.
 
+The optional time argument of C<tz2zone()>, C<tz_local_offset()> and
+C<tz_offset()> is an epoch: an undefined or empty time means now, and 0 is
+1970-01-01T00:00:00Z.
+
 C<tz_name()> determines the name of the timezone based on its offset
+
+=head2 IANA zone names
+
+C<tz_offset()> and C<tz2zone()> also accept an IANA zone name, such as
+C<"America/Chicago"> or C<"Europe/Paris">: any zone containing a C</> is
+treated as one.  The lookup sets C<$ENV{TZ}> and calls C<POSIX::tzset()>, so
+it needs the system zoneinfo database; C<TZ> is restored afterwards.  An
+absolute path, a C<..> component or a control character is refused: both
+functions return C<undef>.
+
+=over 4
+
+=item *
+
+C<tz_offset($zone, $time)> returns the zone's offset at C<$time>
+(default: now), daylight saving time included.
+
+=item *
+
+C<tz2zone($zone, $time, $isdst)> returns the zone's abbreviation, e.g.
+C<CST> or C<CDT>.  Without C<$isdst> the choice follows the B<local> zone's
+DST flag at C<$time>, not the named zone's, so pass C<$isdst> when they differ.
+
+=item *
+
+An unknown Area/Location name such as C<"Foo/Bar"> (letters, digits, C<_>,
+C<+> and C<-> between slashes, with no file for it in C<$ENV{TZDIR}> when
+absolute, F</usr/share/zoneinfo>, F</usr/lib/zoneinfo> or
+F</usr/share/lib/zoneinfo>) makes C<tz_offset()> return C<undef>.  Check for
+it before doing arithmetic with the result.  Any other string with a C</>
+that is neither such a name nor a POSIX rule string (C<"EST5EDT,M3.2.0/2,M11.1.0/2">),
+such as C<"Foo/Bar.x"> or C<"America/Chicago/">, also gives C<undef>, and
+C<time2str()> labels it C<UTC +0000>.  On a host with none of those
+directories an Area/Location name is left to the C library, which usually
+falls back to UTC (offset 0).  For an unknown zone C<tz2zone()> returns
+whatever name the C library reports (often C<UTC>).
+
+=item *
+
+Names are case-sensitive: C<"america/chicago"> is unknown on Linux.  A
+case-insensitive file system (the macOS default) accepts the wrong case.
+
+=item *
+
+Where C<POSIX::tzset()> is not implemented (MSWin32), both functions return
+C<undef> for an IANA name.
+
+=back
 
 =head1 NAME
 

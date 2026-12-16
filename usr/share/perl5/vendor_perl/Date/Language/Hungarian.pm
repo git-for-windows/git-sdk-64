@@ -18,7 +18,7 @@ use Date::Language ();
 
 use base 'Date::Language';
 
-our $VERSION = '2.37'; # VERSION: generated
+our $VERSION = '2.38'; # VERSION: generated
 # ABSTRACT: Hungarian localization for Date::Format
 
 our @DoW = qw(Vasárnap Hétfő Kedd Szerda Csütörtök Péntek Szombat);
@@ -29,7 +29,7 @@ our @MoYs = map { substr($_,0,3) } @MoY;
 our @AMPM = qw(DE. DU.);
 
 # There is no 'th or 'nd in Hungarian, just a dot
-our @Dsuf = (".") x 31;
+our @Dsuf = (".") x 32;
 
 our ( %MoY, %DoW );
 Date::Language::_build_lookups();
@@ -66,7 +66,7 @@ Date::Language::Hungarian - Hungarian localization for Date::Format
 
 =head1 VERSION
 
-version 2.37
+version 2.38
 
 =head1 SYNOPSIS
 

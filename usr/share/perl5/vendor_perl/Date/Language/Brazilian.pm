@@ -10,7 +10,7 @@ use utf8;
 
 use Date::Language ();
 
-our $VERSION = '2.37'; # VERSION: generated
+our $VERSION = '2.38'; # VERSION: generated
 # ABSTRACT: Brazilian localization for Date::Format
 
 use base 'Date::Language';
@@ -50,7 +50,7 @@ Date::Language::Brazilian - Brazilian localization for Date::Format
 
 =head1 VERSION
 
-version 2.37
+version 2.38
 
 =head1 AUTHOR
 

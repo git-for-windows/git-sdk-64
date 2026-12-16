@@ -12,7 +12,7 @@ use utf8;
 
 use base 'Date::Language';
 
-our $VERSION = '2.37'; # VERSION: generated
+our $VERSION = '2.38'; # VERSION: generated
 # ABSTRACT: Finnish localization for Date::Format
 use Date::Language ();
 
@@ -26,7 +26,7 @@ our @MoYs = @MoY;
 our @DoWs = @DoW;
 
 # the short form of ordinals
-our @Dsuf = ('.') x 31;
+our @Dsuf = ('.') x 32;
 
 # doesn't look like this is normally used...
 our @AMPM = qw(ap ip);
@@ -42,7 +42,7 @@ sub format_b { $MoYs[$_[0]->[4]] }
 sub format_B { $MoY[$_[0]->[4]] }
 sub format_h { $MoYs[$_[0]->[4]] }
 sub format_p { $_[0]->[2] >= 12 ?  $AMPM[1] : $AMPM[0] }
-sub format_o { sprintf("%2de",$_[0]->[3]) }
+sub format_o { sprintf("%2d%s",$_[0]->[3],$Dsuf[$_[0]->[3]]) }
 
 1;
 
@@ -58,7 +58,7 @@ Date::Language::Finnish - Finnish localization for Date::Format
 
 =head1 VERSION
 
-version 2.37
+version 2.38
 
 =head1 AUTHOR
 

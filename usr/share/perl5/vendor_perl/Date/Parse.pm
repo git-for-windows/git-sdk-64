@@ -14,7 +14,7 @@ use Exporter;
 our @ISA = qw(Exporter);
 our @EXPORT = qw(&strtotime &str2time &strptime);
 
-our $VERSION = '2.37'; # VERSION: generated
+our $VERSION = '2.38'; # VERSION: generated
 # ABSTRACT: Parse date strings into time values
 
 my %month = (
@@ -76,7 +76,9 @@ sub {
 
   my($century,$year,$month,$day,$hh,$mm,$ss,$zone,$dst,$frac);
 
-  $zone = tz_offset(shift) if @_;
+  # An undef ZONE (a placeholder to reach EPOCH) means no zone, as if omitted.
+  my $tz = shift;
+  $zone = tz_offset($tz) if defined $tz;
 
   # One pass: each balanced top-level (...) becomes one space, nesting
   # included; an unmatched "(" or ")" is kept as is.
@@ -91,8 +93,8 @@ sub {
   $dtstr =~ s#(\A|\n|\Z)# #sog;
 
   # ignore day names
-  $dtstr =~ s#([\d\w\s])[\.\,]\s#$1 #sog;
-  $dtstr =~ s/(?<!\d),|,(?!\d)/ /g;
+  $dtstr =~ s#([0-9\w\s])[\.\,]\s#$1 #sog;
+  $dtstr =~ s/(?<![0-9]),|,(?![0-9])/ /g;
   # A leading (?=\S) on a name alternation (no name starts with a space)
   # turns off perl's trie start scan, quadratic on "janjan..." runs.
   $dtstr =~ s#(?=\S)($daypat)(?![a-zA-Z])(\s+(den\s)?|\s*)# #o;
@@ -104,11 +106,12 @@ sub {
   # Must be matched before ISO compact and boost patterns to prevent misparse.
   # Without this, "2025-W17-1" would be caught by the boost pattern with
   # $month{"w17"} = undef, silently producing a wrong date.
-  if ($dtstr =~ s/\s(\d{4})-?w(\d\d)-?(\d)(?:[-Tt ](\d\d?)(?:([-:]?)(\d\d?)(?:\5(\d\d?)(?:[.,](\d+))?)?)?)?(?=\D)/ /) {
+  if ($dtstr =~ s/\s([0-9]{4})-?w([0-9][0-9])-?([0-9])(?:[-Tt ]([0-9][0-9]?)(?:([-:]?)([0-9][0-9]?)(?:\5([0-9][0-9]?)(?:[.,]([0-9]+))?)?)?)?(?=[^0-9])/ /) {
     my($wk_y,$wk_n,$wk_d) = ($1,$2,$3);
     ($hh,$mm,$ss,$frac) = ($4,$6,$7,$8);
-    # Validate: week 1-53, day 1-7
-    if ($wk_n >= 1 && $wk_n <= 53 && $wk_d >= 1 && $wk_d <= 7) {
+    # Validate: year 1000 or later (Time::Local reads a year below 1000 as
+    # an offset, so it would land in another century), week 1-53, day 1-7
+    if ($wk_y >= 1000 && $wk_n >= 1 && $wk_n <= 53 && $wk_d >= 1 && $wk_d <= 7) {
       # Convert ISO week date to calendar date.
       # Jan 4 is always in ISO week 1. Find its ISO day-of-week,
       # then compute the target ordinal day and derive month/day.
@@ -117,28 +120,42 @@ sub {
       my $ordinal = 4 + ($wk_n - 1) * 7 + $wk_d - $jan4_dow;
       my @cal = gmtime($jan4_t + ($ordinal - 4) * 86400);
       ($year,$month,$day) = ($cal[5] + 1900, $cal[4], $cal[3]);
+      return if $year < 1000;  # 1000-W01-1 starts in December 999
     }
     else {
-      return;  # invalid week or day number
+      return;  # invalid year, week or day number
     }
   }
   # ISO compact: YYYYMMDD without delimiter (month and day must be exactly 2 digits)
-  elsif ($dtstr =~ s/\s(\d{4})(\d\d)(\d\d)(?:[-Tt ](\d\d?)(?:([-:]?)(\d\d?)(?:\5(\d\d?)(?:[.,](\d+))?)?)?)?(?=\D)/ /) {
+  elsif ($dtstr =~ s/\s([0-9]{4})([0-9][0-9])([0-9][0-9])(?:[-Tt ]([0-9][0-9]?)(?:([-:]?)([0-9][0-9]?)(?:\5([0-9][0-9]?)(?:[.,]([0-9]+))?)?)?)?(?=[^0-9])/ /) {
     ($year,$month,$day,$hh,$mm,$ss,$frac) = ($1,$2-1,$3,$4,$6,$7,$8);
   }
   # Date with explicit delimiter: YYYY[-:]MM[-:]DD
-  elsif ($dtstr =~ s/\s(\d{4})([-:])(\d\d?)\2(\d\d?)(?:[-Tt ](\d\d?)(?:([-:]?)(\d\d?)(?:\6(\d\d?)(?:[.,](\d+))?)?)?)?(?=\D)/ /) {
+  elsif ($dtstr =~ s/\s([0-9]{4})([-:])([0-9][0-9]?)\2([0-9][0-9]?)(?:[-Tt ]([0-9][0-9]?)(?:([-:]?)([0-9][0-9]?)(?:\6([0-9][0-9]?)(?:[.,]([0-9]+))?)?)?)?(?=[^0-9])/ /) {
     ($year,$month,$day,$hh,$mm,$ss,$frac) = ($1,$3-1,$4,$5,$7,$8,$9);
+  }
+  # ISO 8601 ordinal date: YYYY-DDD (with optional time suffix)
+  # Placed after compact and YYYY-MM-DD so a string holding a calendar date
+  # keeps that parse; neither pattern can match YYYY-DDD itself.
+  # DDD is the day-of-year (001-366). Delimiter required to avoid false positives
+  # with 7-digit numbers.
+  elsif ($dtstr =~ s/\s([0-9]{4})-([0-9]{3})(?:[-Tt ]([0-9][0-9]?)(?:([-:]?)([0-9][0-9]?)(?:\4([0-9][0-9]?)(?:[.,]([0-9]+))?)?)?)?(?=[^0-9])/ /) {
+    my($ord_y,$ord_d) = ($1,$2);
+    ($hh,$mm,$ss,$frac) = ($3,$5,$6,$7);
+    return if $ord_y < 1000;  # Time::Local reads a year below 1000 as an offset
+    my @md = _ordinal_to_md($ord_y, $ord_d)
+      or return;  # day-of-year out of range for this year
+    ($year,$month,$day) = ($ord_y, @md);
   }
 
   # default C++ boost timestamp is effectively %Y-%b-%d %H:%M:%S.%f
   # details: https://svn.boost.org/trac/boost/ticket/8839
-  if ($dtstr =~ s/\s(\d{4})([-:]?)($monpat)\2(\d\d?)(?:[-Tt ](\d\d?)(?:([-:]?)(\d\d?)(?:\6(\d\d?)(?:[.,](\d+))?)?)?)?(?=\D)/ /oi) {
+  if ($dtstr =~ s/\s([0-9]{4})([-:]?)($monpat)\2([0-9][0-9]?)(?:[-Tt ]([0-9][0-9]?)(?:([-:]?)([0-9][0-9]?)(?:\6([0-9][0-9]?)(?:[.,]([0-9]+))?)?)?)?(?=[^0-9])/ /oi) {
     ($year,$month,$day,$hh,$mm,$ss,$frac) = ($1,$month{$3},$4,$5,$7,$8,$9);
   }
 
   unless (defined $hh) {
-    if ($dtstr =~ s#[:\s](\d\d?):(\d\d?)(:(\d\d?)(?:\.(\d+))?)?(z)?\s*(?:([ap])\.?m?\.?)?\s# #o) {
+    if ($dtstr =~ s#[:\s]([0-9][0-9]?):([0-9][0-9]?)(:([0-9][0-9]?)(?:\.([0-9]+))?)?(z)?\s*(?:([ap])\.?m?\.?)?\s# #o) {
       ($hh,$mm,$ss,$frac) = ($1,$2,$4,$5);
       $zone = 0 if $6;
       $merid = $ampm{$7} if $7;
@@ -146,7 +163,7 @@ sub {
 
     # Time: 12 am
 
-    elsif ($dtstr =~ s#\s(\d\d?)\s*([ap])\.?m?\.?\s# #o) {
+    elsif ($dtstr =~ s#\s([0-9][0-9]?)\s*([ap])\.?m?\.?\s# #o) {
       ($hh,$mm,$ss) = ($1,0,0);
       $merid = $ampm{$2};
     }
@@ -160,20 +177,22 @@ sub {
   unless (defined $year) {
     # Date: 12-June-96 (using - . or /)
 
-    if ($dtstr =~ s#\s(\d\d?)([\-\./])($monpat)(\2(\d\d+))?\s# #o) {
+    if ($dtstr =~ s#\s([0-9][0-9]?)([\-\./])($monpat)(\2([0-9][0-9]+))?\s# #o) {
       ($month,$day) = ($month{$3},$1);
       $year = $5 if $5;
     }
 
     # Date: 12-12-96 (using '-', '.' or '/' )
 
-    elsif ($dtstr =~ s#\s(\d+)([\-\./])(\d\d?)(\2(\d+))?\s# #o) {
+    elsif ($dtstr =~ s#\s([0-9]+)([\-\./])([0-9][0-9]?)(\2([0-9]+))?\s# #o) {
       ($month,$day) = ($1 - 1,$3);
 
       if ($5) {
     $year = $5;
     # Possible match for 1995-01-24 or 31-12-2023
-    if ($month > 12) {
+    # $month is 0-based ($1 - 1): 0..11 is a real month, so 12-01-2025
+    # stays MM-DD (1 Dec). A first field of 13 or more cannot be a month.
+    if ($month > 11) {
       if ($1 > 31) {
         # YYYY-MM-DD (mainframe date format)
         ($year,$month,$day) = ($1, $3 - 1, $5);
@@ -186,10 +205,10 @@ sub {
     return if length($year) > 2 and $year < 1901;
       }
     }
-    elsif ($dtstr =~ s#\s(\d+)\s*(?:($sufpat)\s*)?($monpat)# #o) {
+    elsif ($dtstr =~ s#\s([0-9]+)\s*(?:($sufpat)\s*)?($monpat)# #o) {
       ($month,$day) = ($month{$3},$1);
     }
-    elsif ($dtstr =~ s#(?=\S)($monpat)\s*(\d+)\s*($sufpat)?\s# #o) {
+    elsif ($dtstr =~ s#(?=\S)($monpat)\s*([0-9]+)\s*($sufpat)?\s# #o) {
       $month = $month{$1};
       # If the number is > 31 and no four-digit year remains in the string,
       # treat it as a year (e.g. 'December 2009' or 'January 95').
@@ -197,20 +216,20 @@ sub {
       # number must be a day - leave it as-is so the range check rejects it.
       # Save $2 before the lookahead: any regex with no captures resets $2.
       my $num = $2;
-      if ($num > 31 && $dtstr !~ /\s\d{4}\s/) { $year = $num } else { $day = $num }
+      if ($num > 31 && $dtstr !~ /\s[0-9]{4}\s/) { $year = $num } else { $day = $num }
     }
-    elsif ($dtstr =~ s#(?=\S)($monpat)([\/-])(\d+)[\/-]# #o) {
+    elsif ($dtstr =~ s#(?=\S)($monpat)([\/-])([0-9]+)[\/-]# #o) {
       ($month,$day) = ($month{$1},$3);
     }
 
     # Date: 961212 (YYMMDD - only consume if month is in range 1-12)
 
-    elsif ($dtstr =~ /\s(\d\d)(\d\d)(\d\d)\s/o && $2 >= 1 && $2 <= 12) {
-      $dtstr =~ s/\s(\d\d)(\d\d)(\d\d)\s/ /;
+    elsif ($dtstr =~ /\s([0-9][0-9])([0-9][0-9])([0-9][0-9])\s/o && $2 >= 1 && $2 <= 12) {
+      $dtstr =~ s/\s([0-9][0-9])([0-9][0-9])([0-9][0-9])\s/ /;
       ($year,$month,$day) = ($1,$2-1,$3);
     }
 
-    $year = $1 if !defined($year) and $dtstr =~ s#\s(\d{2}(\d{2})?)[\s\.,]# #o;
+    $year = $1 if !defined($year) and $dtstr =~ s#\s([0-9]{2}([0-9]{2})?)[\s\.,]# #o;
 
   }
 
@@ -218,12 +237,12 @@ sub {
 
   $dst = 1 if $dtstr =~ s#\bdst\b##o;
 
-  if ($dtstr =~ s#\s"?([a-z]{3,4})(dst|\d+[a-z]*|_[a-z]+)?"?\s# #o) {
+  if ($dtstr =~ s#\s"?([a-z]{3,4})(dst|[0-9]+[a-z]*|_[a-z]+)?"?\s# #o) {
     $dst = 1 if $2 and $2 eq 'dst';
     $zone = tz_offset($1);
     return unless defined $zone;
   }
-  elsif ($dtstr =~ s#\s([a-z]{3,4})?([\-\+]?)-?(\d\d?):?(\d\d)?(00)?\s# #o) {
+  elsif ($dtstr =~ s#\s([a-z]{3,4})?([\-\+]?)-?([0-9][0-9]?):?([0-9][0-9])?(00)?\s# #o) {
     my $m = defined($4) ? "$2$4" : 0;
     my $h = "$2$3";
     $zone = defined($1) ? tz_offset($1) : 0;
@@ -236,7 +255,7 @@ sub {
     if ($dtstr =~ s/^\s*(ut?|z)\s*$//) {
       $zone = 0;
     }
-    elsif ($dtstr =~ s#\s([a-z]{3,4})?([\-\+]?)-?(\d\d?)(\d\d)?(00)?\s# #o) {
+    elsif ($dtstr =~ s#\s([a-z]{3,4})?([\-\+]?)-?([0-9][0-9]?)([0-9][0-9])?(00)?\s# #o) {
       my $m = defined($4) ? "$2$4" : 0;
       my $h = "$2$3";
       $zone = defined($1) ? tz_offset($1) : 0;
@@ -279,6 +298,22 @@ ESQ
 
 our ($day_ref, $mon_ref, $suf_ref, $obj);
 
+# Convert a day-of-year (1-366) to a 0-based month and day of month.
+# Plain arithmetic, so no Time::Local range rules or croaks apply.
+# Returns an empty list when the day does not exist in that year.
+sub _ordinal_to_md
+{
+ my ($year, $doy) = (0 + $_[0], 0 + $_[1]);  # "060" -> 60
+ my $leap = ($year % 4 == 0 && $year % 100 != 0) || $year % 400 == 0;
+ return if $doy < 1 || $doy > ($leap ? 366 : 365);
+ my @mdays = (31, ($leap ? 29 : 28), 31, 30, 31, 30, 31, 31, 30, 31, 30, 31);
+ my $mon = 0;
+ while ($doy > $mdays[$mon]) {
+   $doy -= $mdays[$mon++];
+ }
+ return ($mon, $doy);
+}
+
 sub gen_parser
 {
  local($day_ref,$mon_ref,$suf_ref,$obj) = @_;
@@ -302,12 +337,20 @@ ESQ
 sub str2time
 {
  my $now = @_ > 2 ? splice(@_, 2, 1) : time;
- my @t = strptime(@_);
+ return _strptime_to_epoch($now, strptime(@_));
+}
+
+# Shared by Date::Parse::str2time and Date::Language::str2time: turn the list
+# returned by strptime() into an epoch, filling missing fields from $now.
+# Returns undef for an empty list or an invalid date.
+sub _strptime_to_epoch
+{
+ my $now = shift;
 
  return undef
-    unless @t;
+    unless @_;
 
- my($ss,$mm,$hh,$day,$month,$year,$zone, $century) = @t;
+ my($ss,$mm,$hh,$day,$month,$year,$zone, $century) = @_;
  my @lt  = localtime($now);
 
  $hh    ||= 0;
@@ -393,7 +436,7 @@ Date::Parse - Parse date strings into time values
 
 =head1 VERSION
 
-version 2.37
+version 2.38
 
 =head1 SYNOPSIS
 
@@ -415,6 +458,11 @@ C<Date::Parse> provides two routines for parsing date strings into time values.
 C<str2time> parses C<DATE> and returns a unix time value, or undef upon failure.
 C<ZONE>, if given, specifies the timezone to assume when parsing if the
 date string does not specify a timezone.
+C<ZONE> may be an IANA name such as C<"America/Chicago"> (see
+L<Time::Zone/IANA zone names>); its offset is taken at the current time, not
+at the parsed date, so a date on the other side of a daylight saving change
+is off by the DST shift. An undef C<ZONE> (to pass C<EPOCH> alone) is the
+same as no C<ZONE>: local time at the parsed date.
 C<EPOCH>, if given, is a unix epoch value used as the reference time when
 filling in missing date components (month, day, or year).  Defaults to
 C<time()>.  Useful when the current system clock cannot be trusted or when
@@ -485,6 +533,8 @@ English, French, German and Italian.
 Below is a sample list of dates that are known to be parsable with Date::Parse
 
  1995-01-24T09:08:17.1823213           ISO-8601
+ 2025-123                              ISO-8601 ordinal date (day 123 of 2025)
+ 2025-123T10:30:00Z                    ISO-8601 ordinal date with time
  2025-W17-1                            ISO-8601 week date (Monday of week 17)
  2025-W17-1T10:30:00Z                  ISO-8601 week date with time
  Wed, 16 Jun 94 07:29:35 CST           Comma and day name are optional
@@ -496,6 +546,17 @@ Below is a sample list of dates that are known to be parsable with Date::Parse
  21/dec/93 17:05
  1999 10:02:18 "GMT"
  16 Nov 94 22:28:20 PST
+
+=head1 MISSING YEAR INFERENCE
+
+When the input date string does not contain a year, C<str2time> assumes the
+date refers to the most recent past occurrence.  If the month (and day) have
+not yet occurred in the current year, the previous year is used.  For example,
+parsing C<"25 Dec"> in June will return December 25 of the previous year, while
+parsing C<"15 Mar"> in June will return March 15 of the current year.
+
+The reference time used for this inference defaults to C<time()> but can be
+overridden with the optional C<EPOCH> parameter.
 
 =head1 BUGS
 

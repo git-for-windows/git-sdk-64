@@ -12,7 +12,7 @@ use Date::Language ();
 
 use base 'Date::Language';
 
-our $VERSION = '2.37'; # VERSION: generated
+our $VERSION = '2.38'; # VERSION: generated
 # ABSTRACT: Russian localization for Date::Format (KOI8-R)
 
 our (@DoW, @DoWs, @MoY, @MoYs, @MoY2, @DoWs2, @AMPM, @Dsuf, %MoY, %DoW);
@@ -97,7 +97,7 @@ our (@DoW, @DoWs, @MoY, @MoYs, @MoY2, @DoWs2, @AMPM, @Dsuf, %MoY, %DoW);
     "\xd0\xd0",  # пп
 );
 
-@Dsuf = ('.') x 31;
+@Dsuf = ('.') x 32;
 
 Date::Language::_build_lookups();
 
@@ -137,7 +137,7 @@ Date::Language::Russian - Russian localization for Date::Format (KOI8-R)
 
 =head1 VERSION
 
-version 2.37
+version 2.38
 
 =head1 AUTHOR
 

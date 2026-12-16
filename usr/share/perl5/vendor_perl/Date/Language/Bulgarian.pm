@@ -12,7 +12,7 @@ use base qw(Date::Language);
 
 our (@DoW, @DoWs, @MoY, @MoYs, @AMPM, @Dsuf, %MoY, %DoW);
 
-our $VERSION = '2.37'; # VERSION: generated
+our $VERSION = '2.38'; # VERSION: generated
 # ABSTRACT: Bulgarian localization for Date::Format
 
 @DoW = qw(неделя понеделник вторник сряда четвъртък петък събота);
@@ -52,7 +52,7 @@ Date::Language::Bulgarian - Bulgarian localization for Date::Format
 
 =head1 VERSION
 
-version 2.37
+version 2.38
 
 =head1 SYNOPSIS
 

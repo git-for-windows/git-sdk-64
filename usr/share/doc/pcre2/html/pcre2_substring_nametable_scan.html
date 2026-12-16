@@ -1,53 +1,23 @@
-<html>
-<head>
-<title>pcre2_substring_nametable_scan specification</title>
-</head>
-<body bgcolor="#FFFFFF" text="#00005A" link="#0066FF" alink="#3399FF" vlink="#2222BB">
-<h1>pcre2_substring_nametable_scan man page</h1>
-<p>
-Return to the <a href="index.html">PCRE2 index page</a>.
-</p>
-<p>
-This page is part of the PCRE2 HTML documentation. It was generated
-automatically from the original man page. If there is any nonsense in it,
-please consult the man page, in case the conversion went wrong.
-<br>
-<h2>
-SYNOPSIS
-</h2>
-<p>
-<b>#include &#60;pcre2.h&#62;</b>
-</p>
-<p>
-<b>int pcre2_substring_nametable_scan(const pcre2_code *<i>code</i>,</b>
-<b>  PCRE2_SPTR <i>name</i>, PCRE2_SPTR *<i>first</i>, PCRE2_SPTR *<i>last</i>);</b>
-</p>
-<h2>
-DESCRIPTION
-</h2>
-<p>
-This convenience function finds, for a compiled pattern, the first and last
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="Asciidoctor 2.0.26"><title>pcre2_substring_nametable_scan(3)</title><link rel="stylesheet" href="./css/document.css"><link rel="stylesheet" href="./css/standalone.css"><meta name="color-scheme" content="light dark"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#0085cc"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#33b8ff"></head><body class="manpage offline-manual"><header class="offline-nav"><nav><a class="offline-index" href="./index.html">Index</a><a class="offline-home" href="https://www.pcre2.org/"><span aria-hidden="true">🌐︎</span> PCRE2 homepage</a></nav></header><main class="document-page"><header class="document-title"><h1>pcre2_substring_nametable_scan(3)</h1><p class="document-meta">PCRE2 10.50 manual; updated <time datetime="2026-11-12">12 Nov 2026</time></p></header><div class="document-layout"><article class="prose" id="content"><section class="doc-section level-1"><h2 id="_synopsis">Synopsis</h2><div class="listing-block prototype"><pre class="rouge highlight"><code data-lang="c"><span class="cp">#include</span> <span class="cpf">&lt;pcre2.h&gt;</span><span class="cp">
+</span>
+<span class="kt">int</span> <span class="nf">pcre2_substring_nametable_scan</span><span class="p">(</span><span class="kt">const</span> <span class="kt">pcre2_code</span> <span class="p">*</span><span class="nv">code</span><span class="p">,</span>
+                                   <span class="kt">PCRE2_SPTR</span> <span class="nv">stringname</span><span class="p">,</span>
+                                   <span class="kt">PCRE2_SPTR</span> <span class="p">*</span><span class="nv">firstptr</span><span class="p">,</span>
+                                   <span class="kt">PCRE2_SPTR</span> <span class="p">*</span><span class="nv">lastptr</span><span class="p">);</span></code></pre></div></section>
+<section class="doc-section level-1"><h2 id="_description">Description</h2><p>This convenience function finds, for a compiled pattern, the first and last
 entries for a given name in the table that translates capture group names into
-numbers.
-<pre>
-  <i>code</i>    Compiled regular expression
-  <i>name</i>    Name whose entries required
-  <i>first</i>   Where to return a pointer to the first entry
-  <i>last</i>    Where to return a pointer to the last entry
-</pre>
-When the name is found in the table, if <i>first</i> is NULL, the function
+numbers.</p>
+<dl class="parameters compact" style="--tab-width: 6"><div class="dlist-item"><dt><span><code class="parameter pcre2-api rouge"><span class="nv">code</span></code></span></dt><dd>Compiled regular expression</dd></div><div class="dlist-item"><dt><span><code class="parameter pcre2-api rouge"><span class="nv">stringname</span></code></span></dt><dd>Name whose entries required</dd></div><div class="dlist-item"><dt><span><code class="parameter pcre2-api rouge"><span class="nv">firstptr</span></code></span></dt><dd>Where to return a pointer to the first entry</dd></div><div class="dlist-item"><dt><span><code class="parameter pcre2-api rouge"><span class="nv">lastptr</span></code></span></dt><dd>Where to return a pointer to the last entry</dd></div></dl>
+<p>When the name is found in the table, if <code class="parameter pcre2-api rouge"><span class="nv">firstptr</span></code> is <code class="constant pcre2-api rouge"><span class="kc">NULL</span></code>, the function
 returns a group number, but if there is more than one matching entry, it is not
-defined which one. Otherwise, when both pointers have been set, the yield of
+defined which one. Otherwise, when both <code class="parameter pcre2-api rouge"><span class="nv">firstptr</span></code> and <code class="parameter pcre2-api rouge"><span class="nv">lastptr</span></code> have been
+set, the yield of
 the function is the length of each entry in code units. If the name is not
-found, PCRE2_ERROR_NOSUBSTRING is returned.
-</p>
-<p>
-There is a complete description of the PCRE2 native API, including the format of
+found, <code class="constant pcre2-api rouge"><span class="no">PCRE2_ERROR_NOSUBSTRING</span></code> is returned.</p>
+<p>If <code class="parameter pcre2-api rouge"><span class="nv">firstptr</span></code> is not <code class="constant pcre2-api rouge"><span class="kc">NULL</span></code>, <code class="parameter pcre2-api rouge"><span class="nv">lastptr</span></code> must not be <code class="constant pcre2-api rouge"><span class="kc">NULL</span></code>.</p>
+<p>There is a complete description of the PCRE2 native API, including the format of
 the table entries, in the
-<a href="pcre2api.html"><b>pcre2api</b></a>
+<a href="./pcre2api.html"><code>pcre2api</code></a>
 page, and a description of the POSIX API in the
-<a href="pcre2posix.html"><b>pcre2posix</b></a>
-page.
-<p>
-Return to the <a href="index.html">PCRE2 index page</a>.
-</p>
+<a href="./pcre2posix.html"><code>pcre2posix</code></a>
+page.</p></section></article></div></main><footer class="offline-footer"></footer></body></html>

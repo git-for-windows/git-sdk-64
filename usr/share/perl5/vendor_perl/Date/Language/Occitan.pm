@@ -9,7 +9,7 @@ use warnings;
 use Date::Language ();
 use base 'Date::Language';
 
-our $VERSION = '2.37'; # VERSION: generated
+our $VERSION = '2.38'; # VERSION: generated
 # ABSTRACT: Occitan localization for Date::Format
 
 our (@DoW, @DoWs, @MoY, @MoYs, @AMPM, @Dsuf, %MoY, %DoW);
@@ -22,7 +22,7 @@ our (@DoW, @DoWs, @MoY, @MoYs, @AMPM, @Dsuf, %MoY, %DoW);
 $MoYs[6] = 'jul';
 @AMPM = qw(AM PM);
 
-@Dsuf = ((qw(er e e e e e e e e e)) x 3, 'er');
+@Dsuf = ('', 'er', ('e') x 30);
 
 Date::Language::_build_lookups();
 
@@ -49,7 +49,7 @@ Date::Language::Occitan - Occitan localization for Date::Format
 
 =head1 VERSION
 
-version 2.37
+version 2.38
 
 =head1 AUTHOR
 

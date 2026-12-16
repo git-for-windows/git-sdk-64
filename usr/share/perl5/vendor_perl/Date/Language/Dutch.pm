@@ -10,7 +10,7 @@ use warnings;
 use Date::Language ();
 use base 'Date::Language';
 
-our $VERSION = '2.37'; # VERSION: generated
+our $VERSION = '2.38'; # VERSION: generated
 # ABSTRACT: Dutch localization for Date::Format
 
 our (@DoW, @DoWs, @MoY, @MoYs, @AMPM, @Dsuf, %MoY, %DoW);
@@ -24,7 +24,7 @@ $MoYs[2] = 'mrt'; # mrt is more common (Frank Maas)
 
 # these aren't normally used...
 @AMPM = qw(VM NM);
-@Dsuf = ('e') x 31;
+@Dsuf = ('e') x 32;
 
 
 Date::Language::_build_lookups();
@@ -53,7 +53,7 @@ Date::Language::Dutch - Dutch localization for Date::Format
 
 =head1 VERSION
 
-version 2.37
+version 2.38
 
 =head1 AUTHOR
 

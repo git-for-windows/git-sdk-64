@@ -11,7 +11,7 @@ use utf8;
 use Date::Language ();
 use Date::Language::English ();
 
-our $VERSION = '2.37'; # VERSION: generated
+our $VERSION = '2.38'; # VERSION: generated
 # ABSTRACT: Austrian localization for Date::Format
 
 use base 'Date::Language';
@@ -62,7 +62,7 @@ Date::Language::Austrian - Austrian localization for Date::Format
 
 =head1 VERSION
 
-version 2.37
+version 2.38
 
 =head1 AUTHOR
 

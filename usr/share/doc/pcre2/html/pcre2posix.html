@@ -1,379 +1,211 @@
-<html>
-<head>
-<title>pcre2posix specification</title>
-</head>
-<body bgcolor="#FFFFFF" text="#00005A" link="#0066FF" alink="#3399FF" vlink="#2222BB">
-<h1>pcre2posix man page</h1>
-<p>
-Return to the <a href="index.html">PCRE2 index page</a>.
-</p>
-<p>
-This page is part of the PCRE2 HTML documentation. It was generated
-automatically from the original man page. If there is any nonsense in it,
-please consult the man page, in case the conversion went wrong.
-<br>
-<ul>
-<li><a name="TOC1" href="#SEC1">SYNOPSIS</a>
-<li><a name="TOC2" href="#SEC2">DESCRIPTION</a>
-<li><a name="TOC3" href="#SEC3">USING THE POSIX FUNCTIONS</a>
-<li><a name="TOC4" href="#SEC4">COMPILING A PATTERN</a>
-<li><a name="TOC5" href="#SEC5">MATCHING NEWLINE CHARACTERS</a>
-<li><a name="TOC6" href="#SEC6">MATCHING A PATTERN</a>
-<li><a name="TOC7" href="#SEC7">ERROR MESSAGES</a>
-<li><a name="TOC8" href="#SEC8">MEMORY USAGE</a>
-<li><a name="TOC9" href="#SEC9">AUTHOR</a>
-<li><a name="TOC10" href="#SEC10">REVISION</a>
-</ul>
-<h2><a name="SEC1" href="#TOC1">SYNOPSIS</a></h2>
-<p>
-<b>#include &#60;pcre2posix.h&#62;</b>
-</p>
-<p>
-<b>int pcre2_regcomp(regex_t *<i>preg</i>, const char *<i>pattern</i>,</b>
-<b>     int <i>cflags</i>);</b>
-<br>
-<br>
-<b>int pcre2_regexec(const regex_t *<i>preg</i>, const char *<i>string</i>,</b>
-<b>     size_t <i>nmatch</i>, regmatch_t <i>pmatch</i>[], int <i>eflags</i>);</b>
-<br>
-<br>
-<b>size_t pcre2_regerror(int <i>errcode</i>, const regex_t *<i>preg</i>,</b>
-<b>     char *<i>errbuf</i>, size_t <i>errbuf_size</i>);</b>
-<br>
-<br>
-<b>void pcre2_regfree(regex_t *<i>preg</i>);</b>
-</p>
-<h2><a name="SEC2" href="#TOC1">DESCRIPTION</a></h2>
-<p>
-This set of functions provides a POSIX-style API for the PCRE2 regular
-expression 8-bit library. There are no POSIX-style wrappers for PCRE2's 16-bit
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="Asciidoctor 2.0.26"><meta name="description" content="The POSIX API to the PCRE2 8-bit library"><title>pcre2posix(3)</title><link rel="stylesheet" href="./css/document.css"><link rel="stylesheet" href="./css/standalone.css"><meta name="color-scheme" content="light dark"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#0085cc"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#33b8ff"></head><body class="manpage toc2 toc-right offline-manual"><header class="offline-nav"><nav><a class="offline-index" href="./index.html">Index</a><a class="offline-home" href="https://www.pcre2.org/"><span aria-hidden="true">🌐︎</span> PCRE2 homepage</a></nav></header><main class="document-page"><header class="document-title"><h1>pcre2posix(3)</h1><p class="document-meta">PCRE2 10.50 manual; updated <time datetime="2026-10-03">3 Oct 2026</time></p></header><div class="document-layout"><nav id="toc" class="toc2" role="doc-toc"><h2 id="toc-title">Contents</h2><ol class="toc-list level-1"><li><a href="#_synopsis" title="Synopsis">Synopsis</a></li><li><a href="#_description" title="Description">Description</a></li><li><a href="#_using_the_posix_functions" title="Using the POSIX functions">Using the POSIX functions</a></li><li><a href="#_compiling_a_pattern" title="Compiling a pattern">Compiling a pattern</a></li><li><a href="#matching-newline-characters" title="Matching newline characters">Matching newline characters</a></li><li><a href="#_matching_a_pattern" title="Matching a pattern">Matching a pattern</a></li><li><a href="#_error_messages" title="Error messages">Error messages</a></li><li><a href="#_memory_usage" title="Memory usage">Memory usage</a></li></ol></nav><article class="prose" id="content"><section class="doc-section level-1"><h2 id="_synopsis">Synopsis</h2><div class="listing-block prototype"><pre class="rouge highlight"><code data-lang="c"><span class="cp">#include</span> <span class="cpf">&lt;pcre2posix.h&gt;</span><span class="cp">
+</span>
+<span class="kt">int</span> <span class="nf">pcre2_regcomp</span><span class="p">(</span><span class="kt">regex_t</span> <span class="p">*</span><span class="nv">preg</span><span class="p">,</span> <span class="kt">const</span> <span class="kt">char</span> <span class="p">*</span><span class="nv">pattern</span><span class="p">,</span>
+     <span class="kt">int</span> <span class="nv">cflags</span><span class="p">);</span>
+
+<span class="kt">int</span> <span class="nf">pcre2_regexec</span><span class="p">(</span><span class="kt">const</span> <span class="kt">regex_t</span> <span class="p">*</span><span class="nv">preg</span><span class="p">,</span> <span class="kt">const</span> <span class="kt">char</span> <span class="p">*</span><span class="nv">string</span><span class="p">,</span>
+     <span class="kt">size_t</span> <span class="nv">nmatch</span><span class="p">,</span> <span class="kt">regmatch_t</span> <span class="nv">pmatch</span><span class="p">[],</span> <span class="kt">int</span> <span class="nv">eflags</span><span class="p">);</span>
+
+<span class="kt">size_t</span> <span class="nf">pcre2_regerror</span><span class="p">(</span><span class="kt">int</span> <span class="nv">errcode</span><span class="p">,</span> <span class="kt">const</span> <span class="kt">regex_t</span> <span class="p">*</span><span class="nv">preg</span><span class="p">,</span>
+     <span class="kt">char</span> <span class="p">*</span><span class="nv">errbuf</span><span class="p">,</span> <span class="kt">size_t</span> <span class="nv">errbuf_size</span><span class="p">);</span>
+
+<span class="kt">void</span> <span class="nf">pcre2_regfree</span><span class="p">(</span><span class="kt">regex_t</span> <span class="p">*</span><span class="nv">preg</span><span class="p">);</span></code></pre></div></section>
+<section class="doc-section level-1"><h2 id="_description">Description</h2><p>This set of functions provides a POSIX-style API for the PCRE2 regular
+expression 8-bit library. There are no POSIX-style wrappers for PCRE2’s 16-bit
 and 32-bit libraries. See the
-<a href="pcre2api.html"><b>pcre2api</b></a>
-documentation for a description of PCRE2's native API, which contains much
-additional functionality.
-</p>
-<p>
-<b>IMPORTANT NOTE</b>: The functions described here are NOT thread-safe, and
+<a href="./pcre2api.html"><code>pcre2api</code></a>
+documentation for a description of PCRE2’s native API, which contains much
+additional functionality.</p>
+<section class="admonition-block important" role="doc-notice"><h6 class="block-title label-only"><span class="title-label">Important: </span></h6><p>The functions described here are NOT thread-safe, and
 should not be used in multi-threaded applications. They are also limited to
-processing subjects that are not bigger than 2GB. Use the native API instead.
-</p>
-<p>
-These functions are wrapper functions that ultimately call the PCRE2 native
-API. Their prototypes are defined in the <b>pcre2posix.h</b> header file, and
-they all have unique names starting with <b>pcre2_</b>. However, the
-<b>pcre2posix.h</b> header also contains macro definitions that convert the
-standard POSIX names such <b>regcomp()</b> into <b>pcre2_regcomp()</b> etc. This
+processing subjects that are not bigger than 2GB. Use the native API instead.</p></section>
+<p>These functions are wrapper functions that ultimately call the PCRE2 native
+API. Their prototypes are defined in the <code>pcre2posix.h</code> header file, and
+they all have unique names starting with <code class="c rouge" data-lang="c"><span class="kt">pcre2_</span></code>. However, the
+<code>pcre2posix.h</code> header also contains macro definitions that convert the
+standard POSIX names such as <code class="c rouge" data-lang="c"><span class="nf">regcomp</span><span class="p">()</span></code> into <code class="function pcre2-api rouge"><span class="nf">pcre2_regcomp()</span></code> etc. This
 means that a program can use the usual POSIX names without running the risk of
-accidentally linking with POSIX functions from a different library.
-</p>
-<p>
-On Unix-like systems the PCRE2 POSIX library is called <b>libpcre2-posix</b>, so
-can be accessed by adding <b>-lpcre2-posix</b> to the command for linking an
+accidentally linking with POSIX functions from a different library.</p>
+<p>On Unix-like systems the PCRE2 POSIX library is called <code>libpcre2-posix</code>, so
+can be accessed by adding <code>-lpcre2-posix</code> to the command for linking an
 application. Because the POSIX functions call the native ones, it is also
-necessary to add <b>-lpcre2-8</b>.
-</p>
-<p>
-On Windows systems, if you are linking to a DLL version of the library, it is
-recommended that <b>PCRE2POSIX_SHARED</b> is defined before including the
-<b>pcre2posix.h</b> header, as it will allow for a more efficient way to
-invoke the functions by adding the <b>__declspec(dllimport)</b> decorator.
-</p>
-<p>
-Although they were not defined as prototypes in <b>pcre2posix.h</b>, releases
+necessary to add <code>-lpcre2-8</code>.</p>
+<p>On Windows systems, if you are linking to a DLL version of the library, it is
+recommended that <code class="constant pcre2-api rouge"><span class="no">PCRE2POSIX_SHARED</span></code> is defined before including the
+<code>pcre2posix.h</code> header, as it will allow for a more efficient way to
+invoke the functions by adding the <code class="c rouge" data-lang="c"><span class="kr">__declspec</span><span class="p">(</span><span class="nv">dllimport</span><span class="p">)</span></code> decorator.</p>
+<p>Although they were not defined as prototypes in <code>pcre2posix.h</code>, releases
 10.33 to 10.36 of the library contained functions with the POSIX names
-<b>regcomp()</b> etc. These simply passed their arguments to the PCRE2
+<code class="c rouge" data-lang="c"><span class="nf">regcomp</span><span class="p">()</span></code> etc. These simply passed their arguments to the PCRE2
 functions. These functions were provided for backwards compatibility with
 earlier versions of PCRE2, which had only POSIX names. However, this has proved
 troublesome in situations where a program links with several libraries, some of
-which use PCRE2's POSIX interface while others use the real POSIX functions.
-For this reason, the POSIX names have been removed since release 10.37.
-</p>
-<p>
-Calling the header file <b>pcre2posix.h</b> avoids any conflict with other POSIX
-libraries. It can, of course, be renamed or aliased as <b>regex.h</b>, which is
+which use PCRE2’s POSIX interface while others use the real POSIX functions.
+For this reason, the POSIX names have been removed since release 10.37.</p>
+<p>Calling the header file <code>pcre2posix.h</code> avoids any conflict with other POSIX
+libraries. It can, of course, be renamed or aliased as <code>regex.h</code>, which is
 the "correct" name, if there is no clash. It provides two structure types,
-<i>regex_t</i> for compiled internal forms, and <i>regmatch_t</i> for returning
+<code class="type pcre2-api rouge"><span class="kt">regex_t</span></code> for compiled internal forms, and <code class="type pcre2-api rouge"><span class="kt">regmatch_t</span></code> for returning
 captured substrings. It also defines some constants whose names start with
-"REG_"; these are used for setting options and identifying error codes.
-</p>
-<h2><a name="SEC3" href="#TOC1">USING THE POSIX FUNCTIONS</a></h2>
-<p>
-Note that these functions are just POSIX-style wrappers for PCRE2's native API.
+<code class="c rouge" data-lang="c"><span class="no">REG_</span></code>; these are used for setting options and identifying error codes.</p></section>
+<section class="doc-section level-1"><h2 id="_using_the_posix_functions">Using the POSIX functions</h2><p>Note that these functions are just POSIX-style wrappers for PCRE2’s native API.
 They do not give POSIX regular expression behaviour, and they are not
-thread-safe or even POSIX compatible.
-</p>
-<p>
-Those POSIX option bits that can reasonably be mapped to PCRE2 native options
-have been implemented. In addition, the option REG_EXTENDED is defined with the
+thread-safe or even POSIX compatible.</p>
+<p>Those POSIX option bits that can reasonably be mapped to PCRE2 native options
+have been implemented. In addition, the option <code class="constant pcre2-api rouge"><span class="no">REG_EXTENDED</span></code> is defined with the
 value zero. This has no effect, but since programs that are written to the
 POSIX interface often use it, this makes it easier to slot in PCRE2 as a
-replacement library. Other POSIX options are not even defined.
-</p>
-<p>
-There are also some options that are not defined by POSIX. These have been
+replacement library. Other POSIX options are not even defined.</p>
+<p>There are also some options that are not defined by POSIX. These have been
 added at the request of users who want to make use of certain PCRE2-specific
-features via the POSIX calling interface or to add BSD or GNU functionality.
-</p>
-<p>
-When PCRE2 is called via these functions, it is only the API that is POSIX-like
+features via the POSIX calling interface or to add BSD or GNU functionality.</p>
+<p>When PCRE2 is called via these functions, it is only the API that is POSIX-like
 in style. The syntax and semantics of the regular expressions themselves are
 still those of Perl, subject to the setting of various PCRE2 options, as
 described below. "POSIX-like in style" means that the API approximates to the
 POSIX definition; it is not fully POSIX-compatible, and in multi-unit encoding
-domains it is probably even less compatible.
-</p>
-<p>
-The descriptions below use the actual names of the functions, but, as described
-above, the standard POSIX names (without the <b>pcre2_</b> prefix) may also be
-used.
-</p>
-<h2><a name="SEC4" href="#TOC1">COMPILING A PATTERN</a></h2>
-<p>
-The function <b>pcre2_regcomp()</b> is called to compile a pattern into an
+domains it is probably even less compatible.</p>
+<p>The descriptions below use the actual names of the functions, but, as described
+above, the standard POSIX names (without the <code class="c rouge" data-lang="c"><span class="kt">pcre2_</span></code> prefix) may also be
+used.</p></section>
+<section class="doc-section level-1"><h2 id="_compiling_a_pattern">Compiling a pattern</h2><p>The function <code class="function pcre2-api rouge"><span class="nf">pcre2_regcomp()</span></code> is called to compile a pattern into an
 internal form. By default, the pattern is a C string terminated by a binary
-zero (but see REG_PEND below). The <i>preg</i> argument is a pointer to a
-<b>regex_t</b> structure that is used as a base for storing information about
-the compiled regular expression. It is also used for input when REG_PEND is
-set. The <b>regex_t</b> structure used by <b>pcre2_regcomp()</b> is defined in
-<b>pcre2posix.h</b> and is not the same as the structure used by other libraries
-that provide POSIX-style matching.
-</p>
-<p>
-The argument <i>cflags</i> is either zero, or contains one or more of the bits
-defined by the following macros:
-<pre>
-  REG_DOTALL
-</pre>
-The PCRE2_DOTALL option is set when the regular expression is passed for
-compilation to the native function. Note that REG_DOTALL is not part of the
-POSIX standard.
-<pre>
-  REG_ICASE
-</pre>
-The PCRE2_CASELESS option is set when the regular expression is passed for
-compilation to the native function.
-<pre>
-  REG_NEWLINE
-</pre>
-The PCRE2_MULTILINE option is set when the regular expression is passed for
-compilation to the native function. Note that this does <i>not</i> mimic the
-defined POSIX behaviour for REG_NEWLINE (see the following section).
-<pre>
-  REG_NOSPEC
-</pre>
-The PCRE2_LITERAL option is set when the regular expression is passed for
+zero (but see <code class="constant pcre2-api rouge"><span class="no">REG_PEND</span></code> below). The <code class="parameter pcre2-api rouge"><span class="nv">preg</span></code> argument is a pointer to a
+<code class="type pcre2-api rouge"><span class="kt">regex_t</span></code> structure that is used as a base for storing information about
+the compiled regular expression. It is also used for input when <code class="constant pcre2-api rouge"><span class="no">REG_PEND</span></code> is
+set. The <code class="type pcre2-api rouge"><span class="kt">regex_t</span></code> structure used by <code class="function pcre2-api rouge"><span class="nf">pcre2_regcomp()</span></code> is defined in
+<code>pcre2posix.h</code> and is not the same as the structure used by other libraries
+that provide POSIX-style matching.</p>
+<p>The argument <code class="parameter pcre2-api rouge"><span class="nv">cflags</span></code> is either zero, or contains one or more of the bits
+defined by the following macros. Any other option bits cause
+<code class="constant pcre2-api rouge"><span class="no">REG_INVARG</span></code> to be returned.</p>
+<dl class="options compact" style="--tab-width: 8"><div class="dlist-item"><dt><span><code class="constant pcre2-api rouge"><span class="no">REG_DOTALL</span></code></span></dt><dd>The <code class="constant pcre2-api rouge"><span class="no">PCRE2_DOTALL</span></code> option is set when the regular expression is passed for
+compilation to the native function. Note that <code class="constant pcre2-api rouge"><span class="no">REG_DOTALL</span></code> is not part of the
+POSIX standard.</dd></div><div class="dlist-item"><dt><span><code class="constant pcre2-api rouge"><span class="no">REG_ICASE</span></code></span></dt><dd>The <code class="constant pcre2-api rouge"><span class="no">PCRE2_CASELESS</span></code> option is set when the regular expression is passed for
+compilation to the native function.</dd></div><div class="dlist-item"><dt><span><code class="constant pcre2-api rouge"><span class="no">REG_NEWLINE</span></code></span></dt><dd>The <code class="constant pcre2-api rouge"><span class="no">PCRE2_MULTILINE</span></code> option is set when the regular expression is passed for
+compilation to the native function. Note that this does <em>not</em> mimic the
+defined POSIX behaviour for <code class="constant pcre2-api rouge"><span class="no">REG_NEWLINE</span></code> (see the section
+<a href="#matching-newline-characters">Matching newline characters</a>).</dd></div><div class="dlist-item"><dt><span><code class="constant pcre2-api rouge"><span class="no">REG_NOSPEC</span></code></span></dt><dd>The <code class="constant pcre2-api rouge"><span class="no">PCRE2_LITERAL</span></code> option is set when the regular expression is passed for
 compilation to the native function. This disables all meta characters in the
 pattern, causing it to be treated as a literal string. The only other options
-that are allowed with REG_NOSPEC are REG_ICASE, REG_NOSUB, REG_PEND, and
-REG_UTF. Note that REG_NOSPEC is not part of the POSIX standard.
-<pre>
-  REG_NOSUB
-</pre>
-When a pattern that is compiled with this flag is passed to
-<b>pcre2_regexec()</b> for matching, the <i>nmatch</i> and <i>pmatch</i> arguments
+that are allowed with <code class="constant pcre2-api rouge"><span class="no">REG_NOSPEC</span></code> are <code class="constant pcre2-api rouge"><span class="no">REG_ICASE</span></code>, <code class="constant pcre2-api rouge"><span class="no">REG_NOSUB</span></code>, <code class="constant pcre2-api rouge"><span class="no">REG_PEND</span></code>, and
+<code class="constant pcre2-api rouge"><span class="no">REG_UTF</span></code>. Note that <code class="constant pcre2-api rouge"><span class="no">REG_NOSPEC</span></code> is not part of the POSIX standard.</dd></div><div class="dlist-item"><dt><span><code class="constant pcre2-api rouge"><span class="no">REG_NOSUB</span></code></span></dt><dd>When a pattern that is compiled with this flag is passed to
+<code class="function pcre2-api rouge"><span class="nf">pcre2_regexec()</span></code> for matching, the <code class="parameter pcre2-api rouge"><span class="nv">nmatch</span></code> and <code class="parameter pcre2-api rouge"><span class="nv">pmatch</span></code> arguments
 are ignored, and no captured strings are returned. Versions of the PCRE2 library
-prior to 10.22 used to set the PCRE2_NO_AUTO_CAPTURE compile option, but this
-no longer happens because it disables the use of backreferences.
-<pre>
-  REG_PEND
-</pre>
-If this option is set, the <b>reg_endp</b> field in the <i>preg</i> structure
-(which has the type const char *) must be set to point to the character beyond
-the end of the pattern before calling <b>pcre2_regcomp()</b>. The pattern itself
+prior to 10.22 used to set the <code class="constant pcre2-api rouge"><span class="no">PCRE2_NO_AUTO_CAPTURE</span></code> compile option, but this
+no longer happens because it disables the use of backreferences.</dd></div><div class="dlist-item"><dt><span><code class="constant pcre2-api rouge"><span class="no">REG_PEND</span></code></span></dt><dd>If this option is set, the <code class="parameter pcre2-api rouge"><span class="nv">reg_endp</span></code> field in the <code class="parameter pcre2-api rouge"><span class="nv">preg</span></code> structure
+(which has the type <code class="c rouge" data-lang="c"><span class="kt">const</span> <span class="kt">char</span> <span class="p">*</span></code>) must be set to point to the character beyond
+the end of the pattern before calling <code class="function pcre2-api rouge"><span class="nf">pcre2_regcomp()</span></code>. The pattern itself
 may now contain binary zeros, which are treated as data characters. Without
-REG_PEND, a binary zero terminates the pattern and the <b>re_endp</b> field is
+<code class="constant pcre2-api rouge"><span class="no">REG_PEND</span></code>, a binary zero terminates the pattern and the <code class="parameter pcre2-api rouge"><span class="nv">re_endp</span></code> field is
 ignored. This is a GNU extension to the POSIX standard and should be used with
-caution in software intended to be portable to other systems.
-<pre>
-  REG_UCP
-</pre>
-The PCRE2_UCP option is set when the regular expression is passed for
+caution in software intended to be portable to other systems.</dd></div><div class="dlist-item"><dt><span><code class="constant pcre2-api rouge"><span class="no">REG_UCP</span></code></span></dt><dd>The <code class="constant pcre2-api rouge"><span class="no">PCRE2_UCP</span></code> option is set when the regular expression is passed for
 compilation to the native function. This causes PCRE2 to use Unicode properties
-when matching \d, \w, etc., instead of just recognizing ASCII values. Note
-that REG_UCP is not part of the POSIX standard.
-<pre>
-  REG_UNGREEDY
-</pre>
-The PCRE2_UNGREEDY option is set when the regular expression is passed for
-compilation to the native function. Note that REG_UNGREEDY is not part of the
-POSIX standard.
-<pre>
-  REG_UTF
-</pre>
-The PCRE2_UTF option is set when the regular expression is passed for
+when matching <code class="regex rouge"><span class="pcre2-semantic">\d</span></code>, <code class="regex rouge"><span class="pcre2-semantic">\w</span></code>, etc., instead of just recognizing ASCII values. Note
+that <code class="constant pcre2-api rouge"><span class="no">REG_UCP</span></code> is not part of the POSIX standard.</dd></div><div class="dlist-item"><dt><span><code class="constant pcre2-api rouge"><span class="no">REG_UNGREEDY</span></code></span></dt><dd>The <code class="constant pcre2-api rouge"><span class="no">PCRE2_UNGREEDY</span></code> option is set when the regular expression is passed for
+compilation to the native function. Note that <code class="constant pcre2-api rouge"><span class="no">REG_UNGREEDY</span></code> is not part of the
+POSIX standard.</dd></div><div class="dlist-item"><dt><span><code class="constant pcre2-api rouge"><span class="no">REG_UTF</span></code></span></dt><dd>The <code class="constant pcre2-api rouge"><span class="no">PCRE2_UTF</span></code> option is set when the regular expression is passed for
 compilation to the native function. This causes the pattern itself and all data
-strings used for matching it to be treated as UTF-8 strings. Note that REG_UTF
-is not part of the POSIX standard.
-</p>
-<p>
-In the absence of these flags, no options are passed to the native function.
+strings used for matching it to be treated as UTF-8 strings. Note that <code class="constant pcre2-api rouge"><span class="no">REG_UTF</span></code>
+is not part of the POSIX standard.</dd></div></dl>
+<p>In the absence of these flags, no options are passed to the native function.
 This means that the regex is compiled with PCRE2 default semantics. In
 particular, the way it handles newline characters in the subject string is the
-Perl way, not the POSIX way. Note that setting PCRE2_MULTILINE has only
-<i>some</i> of the effects specified for REG_NEWLINE. It does not affect the way
+Perl way, not the POSIX way. Note that setting <code class="constant pcre2-api rouge"><span class="no">PCRE2_MULTILINE</span></code> has only
+<em>some</em> of the effects specified for <code class="constant pcre2-api rouge"><span class="no">REG_NEWLINE</span></code>. It does not affect the way
 newlines are matched by the dot metacharacter (they are not) or by a negative
-class such as [^a] (they are).
-</p>
-<p>
-The yield of <b>pcre2_regcomp()</b> is zero on success, and non-zero otherwise.
-The <i>preg</i> structure is filled in on success, and one other member of the
-structure (as well as <i>re_endp</i>) is public: <i>re_nsub</i> contains the
+class such as <code class="regex rouge"><span class="pcre2-semantic">[^a]</span></code> (they are).</p>
+<p>The yield of <code class="function pcre2-api rouge"><span class="nf">pcre2_regcomp()</span></code> is zero on success, and non-zero otherwise.
+The <code class="parameter pcre2-api rouge"><span class="nv">preg</span></code> structure is filled in on success, and one other member of the
+structure (as well as <code class="parameter pcre2-api rouge"><span class="nv">re_endp</span></code>) is public: <code class="parameter pcre2-api rouge"><span class="nv">re_nsub</span></code> contains the
 number of capturing subpatterns in the regular expression. Various error codes
-are defined in the header file.
-</p>
-<p>
-NOTE: If the yield of <b>pcre2_regcomp()</b> is non-zero, you must not attempt
-to use the contents of the <i>preg</i> structure. If, for example, you pass it
-to <b>pcre2_regexec()</b>, the result is undefined and your program is likely to
-crash.
-</p>
-<h2><a name="SEC5" href="#TOC1">MATCHING NEWLINE CHARACTERS</a></h2>
-<p>
-This area is not simple, because POSIX and Perl take different views of things.
+are defined in the header file.</p>
+<aside class="admonition-block note" role="note"><h6 class="block-title label-only"><span class="title-label">Note: </span></h6><p>If the yield of <code class="function pcre2-api rouge"><span class="nf">pcre2_regcomp()</span></code> is non-zero, you must not attempt
+to use the contents of the <code class="parameter pcre2-api rouge"><span class="nv">preg</span></code> structure. If, for example, you pass it
+to <code class="function pcre2-api rouge"><span class="nf">pcre2_regexec()</span></code>, the result is undefined and your program is likely to
+crash.</p>
+<p>The <code class="parameter pcre2-api rouge"><span class="nv">preg</span></code> structure can still be passed to <code class="function pcre2-api rouge"><span class="nf">pcre2_regerror()</span></code> after a
+compilation error.</p></aside></section>
+<section class="doc-section level-1"><h2 id="matching-newline-characters">Matching newline characters</h2><p>This area is not simple, because POSIX and Perl take different views of things.
 It is not possible to get PCRE2 to obey POSIX semantics, but then PCRE2 was
 never intended to be a POSIX engine. The following table lists the different
-possibilities for matching newline characters in Perl and PCRE2:
-<pre>
-                          Default   Change with
-
-  . matches newline          no     PCRE2_DOTALL
-  newline matches [^a]       yes    not changeable
-  $ matches \n at end        yes    PCRE2_DOLLAR_ENDONLY
-  $ matches \n in middle     no     PCRE2_MULTILINE
-  ^ matches \n in middle     no     PCRE2_MULTILINE
-</pre>
-This is the equivalent table for a POSIX-compatible pattern matcher:
-<pre>
-                          Default   Change with
-
-  . matches newline          yes    REG_NEWLINE
-  newline matches [^a]       yes    REG_NEWLINE
-  $ matches \n at end        no     REG_NEWLINE
-  $ matches \n in middle     no     REG_NEWLINE
-  ^ matches \n in middle     no     REG_NEWLINE
-</pre>
-This behaviour is not what happens when PCRE2 is called via its POSIX
-API. By default, PCRE2's behaviour is the same as Perl's, except that there is
-no equivalent for PCRE2_DOLLAR_ENDONLY in Perl. In both PCRE2 and Perl, there
-is no way to stop newline from matching [^a].
-</p>
-<p>
-Default POSIX newline handling can be obtained by setting PCRE2_DOTALL and
-PCRE2_DOLLAR_ENDONLY when calling <b>pcre2_compile()</b> directly, but there is
-no way to make PCRE2 behave exactly as for the REG_NEWLINE action. When using
-the POSIX API, passing REG_NEWLINE to PCRE2's <b>pcre2_regcomp()</b> function
-causes PCRE2_MULTILINE to be passed to <b>pcre2_compile()</b>, and REG_DOTALL
-passes PCRE2_DOTALL. There is no way to pass PCRE2_DOLLAR_ENDONLY.
-</p>
-<h2><a name="SEC6" href="#TOC1">MATCHING A PATTERN</a></h2>
-<p>
-The function <b>pcre2_regexec()</b> is called to match a compiled pattern
-<i>preg</i> against a given <i>string</i>, which is by default terminated by a
-zero byte (but see REG_STARTEND below), subject to the options in <i>eflags</i>.
-These can be:
-<pre>
-  REG_NOTBOL
-</pre>
-The PCRE2_NOTBOL option is set when calling the underlying PCRE2 matching
-function.
-<pre>
-  REG_NOTEMPTY
-</pre>
-The PCRE2_NOTEMPTY option is set when calling the underlying PCRE2 matching
-function. Note that REG_NOTEMPTY is not part of the POSIX standard. However,
-setting this option can give more POSIX-like behaviour in some situations.
-<pre>
-  REG_NOTEOL
-</pre>
-The PCRE2_NOTEOL option is set when calling the underlying PCRE2 matching
-function.
-<pre>
-  REG_STARTEND
-</pre>
-When this option is set, the subject string starts at <i>string</i> +
-<i>pmatch[0].rm_so</i> and ends at <i>string</i> + <i>pmatch[0].rm_eo</i>, which
+possibilities for matching newline characters in Perl and PCRE2:</p>
+<div class="table-block"><table class="frame-all grid-all stretch"><colgroup><col style="width: 40%;"><col style="width: 20%;"><col style="width: 40%;"></colgroup><thead><tr><th class="halign-left valign-top"></th><th class="halign-left valign-top">Default</th><th class="halign-left valign-top">Change with</th></tr></thead><tbody><tr><td class="halign-left valign-top"><code class="regex rouge"><span class="pcre2-semantic">.</span></code> matches newline</td><td class="halign-left valign-top">no</td><td class="halign-left valign-top"><code class="constant pcre2-api rouge"><span class="no">PCRE2_DOTALL</span></code></td></tr><tr><td class="halign-left valign-top"><code class="regex rouge"><span class="pcre2-semantic">[^a]</span></code> matches newline</td><td class="halign-left valign-top">yes</td><td class="halign-left valign-top">not changeable</td></tr><tr><td class="halign-left valign-top"><code class="regex rouge"><span class="pcre2-semantic">$</span></code> matches newline at end</td><td class="halign-left valign-top">yes</td><td class="halign-left valign-top"><code class="constant pcre2-api rouge"><span class="no">PCRE2_DOLLAR_ENDONLY</span></code></td></tr><tr><td class="halign-left valign-top"><code class="regex rouge"><span class="pcre2-semantic">$</span></code> matches newline in middle</td><td class="halign-left valign-top">no</td><td class="halign-left valign-top"><code class="constant pcre2-api rouge"><span class="no">PCRE2_MULTILINE</span></code></td></tr><tr><td class="halign-left valign-top"><code class="regex rouge"><span class="pcre2-semantic">^</span></code> matches newline in middle</td><td class="halign-left valign-top">no</td><td class="halign-left valign-top"><code class="constant pcre2-api rouge"><span class="no">PCRE2_MULTILINE</span></code></td></tr></tbody></table></div>
+<p>This is the equivalent table for a POSIX-compatible pattern matcher:</p>
+<div class="table-block"><table class="frame-all grid-all stretch"><colgroup><col style="width: 40%;"><col style="width: 20%;"><col style="width: 40%;"></colgroup><thead><tr><th class="halign-left valign-top"></th><th class="halign-left valign-top">Default</th><th class="halign-left valign-top">Change with</th></tr></thead><tbody><tr><td class="halign-left valign-top"><code class="regex rouge"><span class="pcre2-semantic">.</span></code> matches newline</td><td class="halign-left valign-top">yes</td><td class="halign-left valign-top"><code class="constant pcre2-api rouge"><span class="no">REG_NEWLINE</span></code></td></tr><tr><td class="halign-left valign-top"><code class="regex rouge"><span class="pcre2-semantic">[^a]</span></code> matches newline</td><td class="halign-left valign-top">yes</td><td class="halign-left valign-top"><code class="constant pcre2-api rouge"><span class="no">REG_NEWLINE</span></code></td></tr><tr><td class="halign-left valign-top"><code class="regex rouge"><span class="pcre2-semantic">$</span></code> matches newline at end</td><td class="halign-left valign-top">no</td><td class="halign-left valign-top"><code class="constant pcre2-api rouge"><span class="no">REG_NEWLINE</span></code></td></tr><tr><td class="halign-left valign-top"><code class="regex rouge"><span class="pcre2-semantic">$</span></code> matches newline in middle</td><td class="halign-left valign-top">no</td><td class="halign-left valign-top"><code class="constant pcre2-api rouge"><span class="no">REG_NEWLINE</span></code></td></tr><tr><td class="halign-left valign-top"><code class="regex rouge"><span class="pcre2-semantic">^</span></code> matches newline in middle</td><td class="halign-left valign-top">no</td><td class="halign-left valign-top"><code class="constant pcre2-api rouge"><span class="no">REG_NEWLINE</span></code></td></tr></tbody></table></div>
+<p>This behaviour is not what happens when PCRE2 is called via its POSIX
+API. By default, PCRE2’s behaviour is the same as Perl’s, except that there is
+no equivalent for <code class="constant pcre2-api rouge"><span class="no">PCRE2_DOLLAR_ENDONLY</span></code> in Perl. In both PCRE2 and Perl, there
+is no way to stop newline from matching <code class="regex rouge"><span class="pcre2-semantic">[^a]</span></code>.</p>
+<p>Default POSIX newline handling can be obtained by setting <code class="constant pcre2-api rouge"><span class="no">PCRE2_DOTALL</span></code> and
+<code class="constant pcre2-api rouge"><span class="no">PCRE2_DOLLAR_ENDONLY</span></code> when calling <code class="function pcre2-api rouge"><span class="nf">pcre2_compile()</span></code> directly, but there is
+no way to make PCRE2 behave exactly as for the <code class="constant pcre2-api rouge"><span class="no">REG_NEWLINE</span></code> action. When using
+the POSIX API, passing <code class="constant pcre2-api rouge"><span class="no">REG_NEWLINE</span></code> to PCRE2’s <code class="function pcre2-api rouge"><span class="nf">pcre2_regcomp()</span></code> function
+causes <code class="constant pcre2-api rouge"><span class="no">PCRE2_MULTILINE</span></code> to be passed to <code class="function pcre2-api rouge"><span class="nf">pcre2_compile()</span></code>, and <code class="constant pcre2-api rouge"><span class="no">REG_DOTALL</span></code>
+passes <code class="constant pcre2-api rouge"><span class="no">PCRE2_DOTALL</span></code>. There is no way to pass <code class="constant pcre2-api rouge"><span class="no">PCRE2_DOLLAR_ENDONLY</span></code>.</p></section>
+<section class="doc-section level-1"><h2 id="_matching_a_pattern">Matching a pattern</h2><p>The function <code class="function pcre2-api rouge"><span class="nf">pcre2_regexec()</span></code> is called to match a compiled pattern
+<code class="parameter pcre2-api rouge"><span class="nv">preg</span></code> against a given <code class="parameter pcre2-api rouge"><span class="nv">string</span></code>, which is by default terminated by a
+zero byte (but see <code class="constant pcre2-api rouge"><span class="no">REG_STARTEND</span></code> below), subject to the options in <code class="parameter pcre2-api rouge"><span class="nv">eflags</span></code>.
+Any option bits other than those listed below cause <code class="constant pcre2-api rouge"><span class="no">REG_INVARG</span></code> to be
+returned.</p>
+<dl class="options spaced" style="--tab-width: 8"><div class="dlist-item"><dt><span><code class="constant pcre2-api rouge"><span class="no">REG_NOTBOL</span></code></span></dt><dd>The <code class="constant pcre2-api rouge"><span class="no">PCRE2_NOTBOL</span></code> option is set when calling the underlying PCRE2 matching
+function.</dd></div><div class="dlist-item"><dt><span><code class="constant pcre2-api rouge"><span class="no">REG_NOTEMPTY</span></code></span></dt><dd>The <code class="constant pcre2-api rouge"><span class="no">PCRE2_NOTEMPTY</span></code> option is set when calling the underlying PCRE2 matching
+function. Note that <code class="constant pcre2-api rouge"><span class="no">REG_NOTEMPTY</span></code> is not part of the POSIX standard. However,
+setting this option can give more POSIX-like behaviour in some situations.</dd></div><div class="dlist-item"><dt><span><code class="constant pcre2-api rouge"><span class="no">REG_NOTEOL</span></code></span></dt><dd>The <code class="constant pcre2-api rouge"><span class="no">PCRE2_NOTEOL</span></code> option is set when calling the underlying PCRE2 matching
+function.</dd></div><div class="dlist-item"><dt><span><code class="constant pcre2-api rouge"><span class="no">REG_STARTEND</span></code></span></dt><dd><p>When this option is set, the subject string starts at <code class="c rouge" data-lang="c"><span class="nv">string</span> <span class="o">+</span> <span class="nv">pmatch</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="nv">rm_so</span></code>
+and ends at <code class="c rouge" data-lang="c"><span class="nv">string</span> <span class="o">+</span> <span class="nv">pmatch</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="nv">rm_eo</span></code>, which
 should point to the first character beyond the string. There may be binary
-zeros within the subject string, and indeed, using REG_STARTEND is the only
-way to pass a subject string that contains a binary zero.
-</p>
-<p>
-Whatever the value of <i>pmatch[0].rm_so</i>, the offsets of the matched string
+zeros within the subject string, and indeed, using <code class="constant pcre2-api rouge"><span class="no">REG_STARTEND</span></code> is the only
+way to pass a subject string that contains a binary zero.</p><p>Whatever the value of <code class="c rouge" data-lang="c"><span class="nv">pmatch</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="nv">rm_so</span></code>, the offsets of the matched string
 and any captured substrings are still given relative to the start of
-<i>string</i> itself. (Before PCRE2 release 10.30 these were given relative to
-<i>string</i> + <i>pmatch[0].rm_so</i>, but this differs from other
-implementations.)
-</p>
-<p>
-This is a BSD extension, compatible with but not specified by IEEE Standard
+<code class="parameter pcre2-api rouge"><span class="nv">string</span></code> itself. (Before PCRE2 release 10.30 these were given relative to
+<code class="c rouge" data-lang="c"><span class="nv">string</span> <span class="o">+</span> <span class="nv">pmatch</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="nv">rm_so</span></code>, but this differs from other
+implementations.)</p>
+<p>This is a BSD extension, compatible with but not specified by IEEE Standard
 1003.2 (POSIX.2), and should be used with caution in software intended to be
-portable to other systems. Note that a non-zero <i>rm_so</i> does not imply
-REG_NOTBOL; REG_STARTEND affects only the location and length of the string,
-not how it is matched. Setting REG_STARTEND and passing <i>pmatch</i> as NULL
-are mutually exclusive; the error REG_INVARG is returned.
-</p>
-<p>
-If the pattern was compiled with the REG_NOSUB flag, no data about any matched
-strings is returned. The <i>nmatch</i> and <i>pmatch</i> arguments of
-<b>pcre2_regexec()</b> are ignored (except possibly as input for REG_STARTEND).
-</p>
-<p>
-The value of <i>nmatch</i> may be zero, and the value <i>pmatch</i> may be NULL
-(unless REG_STARTEND is set); in both these cases no data about any matched
-strings is returned.
-</p>
-<p>
-Otherwise, the portion of the string that was matched, and also any captured
-substrings, are returned via the <i>pmatch</i> argument, which points to an
-array of <i>nmatch</i> structures of type <i>regmatch_t</i>, containing the
-members <i>rm_so</i> and <i>rm_eo</i>. These contain the byte offset to the first
+portable to other systems. Note that a non-zero <code class="parameter pcre2-api rouge"><span class="nv">rm_so</span></code> does not imply
+<code class="constant pcre2-api rouge"><span class="no">REG_NOTBOL</span></code>; <code class="constant pcre2-api rouge"><span class="no">REG_STARTEND</span></code> affects only the location and length of the string,
+not how it is matched. Setting <code class="constant pcre2-api rouge"><span class="no">REG_STARTEND</span></code> and passing <code class="parameter pcre2-api rouge"><span class="nv">pmatch</span></code> as <code class="constant pcre2-api rouge"><span class="kc">NULL</span></code>
+are mutually exclusive; the error <code class="constant pcre2-api rouge"><span class="no">REG_INVARG</span></code> is returned.</p></dd></div></dl>
+<p>If the pattern was compiled with the <code class="constant pcre2-api rouge"><span class="no">REG_NOSUB</span></code> flag, no data about any matched
+strings is returned. The <code class="parameter pcre2-api rouge"><span class="nv">nmatch</span></code> and <code class="parameter pcre2-api rouge"><span class="nv">pmatch</span></code> arguments of
+<code class="function pcre2-api rouge"><span class="nf">pcre2_regexec()</span></code> are ignored (except possibly as input for <code class="constant pcre2-api rouge"><span class="no">REG_STARTEND</span></code>).</p>
+<p>The value of <code class="parameter pcre2-api rouge"><span class="nv">nmatch</span></code> may be zero, and the value <code class="parameter pcre2-api rouge"><span class="nv">pmatch</span></code> may be <code class="constant pcre2-api rouge"><span class="kc">NULL</span></code>
+(unless <code class="constant pcre2-api rouge"><span class="no">REG_STARTEND</span></code> is set); in both these cases no data about any matched
+strings is returned.</p>
+<p>Otherwise, the portion of the string that was matched, and also any captured
+substrings, are returned via the <code class="parameter pcre2-api rouge"><span class="nv">pmatch</span></code> argument, which points to an
+array of <code class="parameter pcre2-api rouge"><span class="nv">nmatch</span></code> structures of type <code class="type pcre2-api rouge"><span class="kt">regmatch_t</span></code>, containing the
+members <code class="parameter pcre2-api rouge"><span class="nv">rm_so</span></code> and <code class="parameter pcre2-api rouge"><span class="nv">rm_eo</span></code>. These contain the byte offset to the first
 character of each substring and the offset to the first character after the end
 of each substring, respectively. The 0th element of the vector relates to the
-entire portion of <i>string</i> that was matched; subsequent elements relate to
+entire portion of <code class="parameter pcre2-api rouge"><span class="nv">string</span></code> that was matched; subsequent elements relate to
 the capturing subpatterns of the regular expression. Unused entries in the
-array have both structure members set to -1.
-</p>
-<p>
-<i>regmatch_t</i> as well as the <i>regoff_t</i> typedef it uses are defined in
-<b>pcre2posix.h</b> and are not warranted to have the same size or layout as other
-similarly named types from other libraries that provide POSIX-style matching.
-</p>
-<p>
-A successful match yields a zero return; various error codes are defined in the
-header file, of which REG_NOMATCH is the "expected" failure code.
-</p>
-<h2><a name="SEC7" href="#TOC1">ERROR MESSAGES</a></h2>
-<p>
-The <b>pcre2_regerror()</b> function maps a non-zero errorcode from either
-<b>pcre2_regcomp()</b> or <b>pcre2_regexec()</b> to a printable message. If
-<i>preg</i> is not NULL, the error should have arisen from the use of that
-structure. A message terminated by a binary zero is placed in <i>errbuf</i>. If
-the buffer is too short, only the first <i>errbuf_size</i> - 1 characters of the
+array have both structure members set to -1.</p>
+<p><code class="type pcre2-api rouge"><span class="kt">regmatch_t</span></code> as well as the <code class="type pcre2-api rouge"><span class="kt">regoff_t</span></code> typedef it uses are defined in
+<code>pcre2posix.h</code> and are not warranted to have the same size or layout as other
+similarly named types from other libraries that provide POSIX-style matching.</p>
+<p>A successful match yields a zero return; various error codes are defined in the
+header file, of which <code class="constant pcre2-api rouge"><span class="no">REG_NOMATCH</span></code> is the "expected" failure code.
+Memory allocation failures and heap, match, or depth limit exhaustion return
+<code class="constant pcre2-api rouge"><span class="no">REG_ESPACE</span></code>. Pattern errors detected during matching, such as recursion
+loops or invalid uses of <code class="regex rouge"><span class="pcre2-semantic">\K</span></code>, return <code class="constant pcre2-api rouge"><span class="no">REG_BADPAT</span></code>.</p></section>
+<section class="doc-section level-1"><h2 id="_error_messages">Error messages</h2><p>The <code class="function pcre2-api rouge"><span class="nf">pcre2_regerror()</span></code> function maps a non-zero errorcode from either
+<code class="function pcre2-api rouge"><span class="nf">pcre2_regcomp()</span></code> or <code class="function pcre2-api rouge"><span class="nf">pcre2_regexec()</span></code> to a printable message. If
+<code class="parameter pcre2-api rouge"><span class="nv">preg</span></code> is not <code class="constant pcre2-api rouge"><span class="kc">NULL</span></code>, the error should have arisen from the use of that
+structure. A message terminated by a binary zero is placed in <code class="parameter pcre2-api rouge"><span class="nv">errbuf</span></code>. If
+the buffer is too short, only the first <code class="parameter pcre2-api rouge"><span class="nv">errbuf_size</span></code> - 1 characters of the
 error message are used. The yield of the function is the size of buffer needed
 to hold the whole message, including the terminating zero. This value is
-greater than <i>errbuf_size</i> if the message was truncated.
-</p>
-<h2><a name="SEC8" href="#TOC1">MEMORY USAGE</a></h2>
-<p>
-Compiling a regular expression causes memory to be allocated and associated
-with the <i>preg</i> structure. The function <b>pcre2_regfree()</b> frees all
-such memory, after which <i>preg</i> may no longer be used as a compiled
-expression.
-</p>
-<h2><a name="SEC9" href="#TOC1">AUTHOR</a></h2>
-<p>
-Philip Hazel
-<br>
-Retired from University Computing Service
-<br>
-Cambridge, England.
-<br>
-</p>
-<h2><a name="SEC10" href="#TOC1">REVISION</a></h2>
-<p>
-Last updated: 27 November 2024
-<br>
-Copyright &copy; 1997-2024 University of Cambridge.
-<br>
-<p>
-Return to the <a href="index.html">PCRE2 index page</a>.
-</p>
+greater than <code class="parameter pcre2-api rouge"><span class="nv">errbuf_size</span></code> if the message was truncated.</p></section>
+<section class="doc-section level-1"><h2 id="_memory_usage">Memory usage</h2><p>Compiling a regular expression causes memory to be allocated and associated
+with the <code class="parameter pcre2-api rouge"><span class="nv">preg</span></code> structure. The function <code class="function pcre2-api rouge"><span class="nf">pcre2_regfree()</span></code> frees all
+such memory, after which <code class="parameter pcre2-api rouge"><span class="nv">preg</span></code> may no longer be used as a compiled
+expression.</p>
+<h2 id="_author" class="discrete">Author</h2>
+<p>Philip Hazel<br>
+Retired from University Computing Service<br>
+Cambridge, England.</p>
+<h2 id="_revision" class="discrete">Revision</h2>
+<p>Last updated: 03 October 2026<br>
+Copyright © 1997-2024 University of Cambridge.</p></section></article></div></main><footer class="offline-footer"></footer></body></html>

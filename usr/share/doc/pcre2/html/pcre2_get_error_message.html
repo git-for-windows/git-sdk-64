@@ -1,51 +1,22 @@
-<html>
-<head>
-<title>pcre2_get_error_message specification</title>
-</head>
-<body bgcolor="#FFFFFF" text="#00005A" link="#0066FF" alink="#3399FF" vlink="#2222BB">
-<h1>pcre2_get_error_message man page</h1>
-<p>
-Return to the <a href="index.html">PCRE2 index page</a>.
-</p>
-<p>
-This page is part of the PCRE2 HTML documentation. It was generated
-automatically from the original man page. If there is any nonsense in it,
-please consult the man page, in case the conversion went wrong.
-<br>
-<h2>
-SYNOPSIS
-</h2>
-<p>
-<b>#include &#60;pcre2.h&#62;</b>
-</p>
-<p>
-<b>int pcre2_get_error_message(int <i>errorcode</i>, PCRE2_UCHAR *<i>buffer</i>,</b>
-<b>  PCRE2_SIZE <i>bufflen</i>);</b>
-</p>
-<h2>
-DESCRIPTION
-</h2>
-<p>
-This function provides a textual error message for each PCRE2 error code.
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="Asciidoctor 2.0.26"><title>pcre2_get_error_message(3)</title><link rel="stylesheet" href="./css/document.css"><link rel="stylesheet" href="./css/standalone.css"><meta name="color-scheme" content="light dark"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#0085cc"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#33b8ff"></head><body class="manpage offline-manual"><header class="offline-nav"><nav><a class="offline-index" href="./index.html">Index</a><a class="offline-home" href="https://www.pcre2.org/"><span aria-hidden="true">🌐︎</span> PCRE2 homepage</a></nav></header><main class="document-page"><header class="document-title"><h1>pcre2_get_error_message(3)</h1><p class="document-meta">PCRE2 10.50 manual; updated <time datetime="2026-10-04">4 Oct 2026</time></p></header><div class="document-layout"><article class="prose" id="content"><section class="doc-section level-1"><h2 id="_synopsis">Synopsis</h2><div class="listing-block prototype"><pre class="rouge highlight"><code data-lang="c"><span class="cp">#include</span> <span class="cpf">&lt;pcre2.h&gt;</span><span class="cp">
+</span>
+<span class="kt">int</span> <span class="nf">pcre2_get_error_message</span><span class="p">(</span><span class="kt">int</span> <span class="nv">errorcode</span><span class="p">,</span> <span class="kt">PCRE2_UCHAR</span> <span class="p">*</span><span class="nv">buffer</span><span class="p">,</span>
+                            <span class="kt">PCRE2_SIZE</span> <span class="nv">bufflen</span><span class="p">);</span></code></pre></div></section>
+<section class="doc-section level-1"><h2 id="_description">Description</h2><p>This function provides a textual error message for each PCRE2 error code.
 Compilation errors are positive numbers; UTF formatting errors and matching
-errors are negative numbers. The arguments are:
-<pre>
-  <i>errorcode</i>   an error code (positive or negative)
-  <i>buffer</i>      where to put the message
-  <i>bufflen</i>     the length of the buffer (code units)
-</pre>
-The function returns the length of the message in code units, excluding the
-trailing zero, or the negative error code PCRE2_ERROR_NOMEMORY if the buffer is
+errors are negative numbers. The arguments are:</p>
+<dl class="parameters compact" style="--tab-width: 6"><div class="dlist-item"><dt><span><code class="parameter pcre2-api rouge"><span class="nv">errorcode</span></code></span></dt><dd>an error code (positive or negative), or zero for no error</dd></div><div class="dlist-item"><dt><span><code class="parameter pcre2-api rouge"><span class="nv">buffer</span></code></span></dt><dd>where to put the message; may be <code class="constant pcre2-api rouge"><span class="kc">NULL</span></code> only when <code class="parameter pcre2-api rouge"><span class="nv">bufflen</span></code> is zero</dd></div><div class="dlist-item"><dt><span><code class="parameter pcre2-api rouge"><span class="nv">bufflen</span></code></span></dt><dd>the length of the buffer (code units)</dd></div></dl>
+<p>The function returns the length of the message in code units, excluding the
+trailing zero, or the negative error code <code class="constant pcre2-api rouge"><span class="no">PCRE2_ERROR_NOMEMORY</span></code> if the buffer is
 too small. In this case, the returned message is truncated (but still with a
-trailing zero). If <i>errorcode</i> does not contain a recognized error code
-number, the negative value PCRE2_ERROR_BADDATA is returned.
-</p>
-<p>
-There is a complete description of the PCRE2 native API in the
-<a href="pcre2api.html"><b>pcre2api</b></a>
+trailing zero, assuming <code class="parameter pcre2-api rouge"><span class="nv">bufflen</span></code> is not zero).
+With a recognized code and zero capacity, no output is written and
+<code class="constant pcre2-api rouge"><span class="no">PCRE2_ERROR_NOMEMORY</span></code> is returned.</p>
+<p>If <code class="parameter pcre2-api rouge"><span class="nv">errorcode</span></code> is neither zero nor a recognized error code
+number, the negative value <code class="constant pcre2-api rouge"><span class="no">PCRE2_ERROR_BADDATA</span></code> is returned without changing
+the buffer, even when <code class="parameter pcre2-api rouge"><span class="nv">bufflen</span></code> is zero.</p>
+<p>There is a complete description of the PCRE2 native API in the
+<a href="./pcre2api.html"><code>pcre2api</code></a>
 page and a description of the POSIX API in the
-<a href="pcre2posix.html"><b>pcre2posix</b></a>
-page.
-<p>
-Return to the <a href="index.html">PCRE2 index page</a>.
-</p>
+<a href="./pcre2posix.html"><code>pcre2posix</code></a>
+page.</p></section></article></div></main><footer class="offline-footer"></footer></body></html>

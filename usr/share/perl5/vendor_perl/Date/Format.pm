@@ -7,7 +7,7 @@ package Date::Format;
 use     strict;
 require Exporter;
 
-our $VERSION = '2.37'; # VERSION: generated
+our $VERSION = '2.38'; # VERSION: generated
 # ABSTRACT: Date formatting subroutines
 
 use Date::Format::Generic;
@@ -55,7 +55,7 @@ Date::Format - Date formatting subroutines
 
 =head1 VERSION
 
-version 2.37
+version 2.38
 
 =head1 SYNOPSIS
 
@@ -92,6 +92,13 @@ specification given in C<TEMPLATE>. C<ZONE> if given specifies the zone
 which the output is required to be in, C<ZONE> defaults to your current zone.
 C<LANGUAGE> if given specifies the language for day and month names
 (e.g. C<'German'>, C<'French'>); defaults to C<'English'>.
+
+C<ZONE> may be an IANA name such as C<"America/Chicago"> (see
+L<Time::Zone/IANA zone names>).  The time is shifted by the zone's offset at
+C<TIME>, so daylight saving time is applied for that date, and C<%Z> prints
+the name as given.  An unknown Area/Location zone (one for which
+C<tz_offset()> returns C<undef>) formats the time in UTC and C<%Z> prints
+C<UTC>.  The same applies to C<strftime>.
 
 =item strftime(TEMPLATE, TIME [, ZONE])
 
@@ -146,6 +153,7 @@ category of the program's locale.
 	%e 	like %d, but a leading zero is replaced by a space (eg  1..31)
 	%D 	MM/DD/YY
 	%F	ISO 8601 date format: YYYY-MM-DD
+	%g	ISO 8601 week-based year (2 digits)
 	%G	GPS week number (weeks since January 6, 1980)
 	%h 	month abbr
 	%H 	hour, 24 hour clock, leading 0's)
@@ -185,8 +193,9 @@ with C<O>, e.g. C<%OY> will output the year as roman numerals.
 
 =head1 LIMITATION
 
-The functions in this module are limited to the time range that can be
-represented by the time_t data type, i.e. 1901-12-13 20:45:53 GMT to
+On Perl 5.12 and later, dates outside 1901-2038 are supported on all
+platforms.  On older Perls the range is limited by the system C<time_t>;
+with a 32-bit C<time_t> that is 1901-12-13 20:45:53 GMT to
 2038-01-19 03:14:07 GMT.
 
 =head1 AUTHOR

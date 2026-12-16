@@ -17,7 +17,7 @@ use warnings;
 use utf8;
 use base 'Date::Language';
 
-our $VERSION = '2.37'; # VERSION: generated
+our $VERSION = '2.38'; # VERSION: generated
 # ABSTRACT: Turkish localization for Date::Format
 
 our @DoW = qw(Pazar Pazartesi Salı Çarşamba Perşembe Cuma Cumartesi);
@@ -41,7 +41,7 @@ our %DsufMAP = (
       31 => 'inci',
 );
 
-our @Dsuf       = map{ $DsufMAP{$_} } sort {$a <=> $b} keys %DsufMAP;
+our @Dsuf       = ((map{ $DsufMAP{$_} } sort {$a <=> $b} keys %DsufMAP), '');
 
 our ( %MoY, %DoW );
 Date::Language::_build_lookups();
@@ -71,7 +71,7 @@ Date::Language::Turkish - Turkish localization for Date::Format
 
 =head1 VERSION
 
-version 2.37
+version 2.38
 
 =head1 AUTHOR
 
