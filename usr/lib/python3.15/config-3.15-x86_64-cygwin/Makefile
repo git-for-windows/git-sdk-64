@@ -411,7 +411,7 @@ EXEMODE=	755
 FILEMODE=	644
 
 # configure script arguments
-CONFIG_ARGS=	 '--prefix=/usr' '--build=x86_64-pc-cygwin' '--host=x86_64-pc-cygwin' '--enable-shared' '--enable-ipv6' '--with-dbmliborder=gdbm' '--with-system-expat' '--with-system-libmpdec' '--enable-loadable-sqlite-extensions' '--without-ensurepip' 'build_alias=x86_64-pc-cygwin' 'host_alias=x86_64-pc-cygwin' 'PKG_CONFIG_PATH=/usr/lib/pkgconfig:/usr/share/pkgconfig' 'CC=gcc' 'CFLAGS=-march=nocona -msahf -mtune=generic -O2 -pipe -fno-ident' 'LDFLAGS=' 'CPPFLAGS='
+CONFIG_ARGS=	 '--prefix=/usr' '--enable-shared' '--enable-ipv6' '--with-dbmliborder=gdbm' '--with-system-expat' '--with-system-libmpdec' '--enable-loadable-sqlite-extensions' '--without-ensurepip' 'PKG_CONFIG_PATH=/usr/lib/pkgconfig:/usr/share/pkgconfig' 'CC=gcc' 'CFLAGS=-march=nocona -msahf -mtune=generic -O2 -pipe -fno-ident' 'LDFLAGS=' 'CPPFLAGS='
 
 
 # Subdirectories with code
@@ -1277,10 +1277,6 @@ $(DLLLIBRARY) libpython$(LDVERSION).dll.a: $(LIBRARY_OBJS)
 	if test -n "$(DLLLIBRARY)"; then \
 		$(LDSHARED) -Wl,--out-implib=$@ -o $(DLLLIBRARY) $^ \
 			$(LIBS) $(MODLIBS) $(SYSLIBS); \
-		if [[ `uname -m` == i?86 ]]; then \
-			rebase -sO $(DLLLIBRARY); \
-		else true; \
-		fi; \
 	else true; \
 	fi
 
@@ -1802,7 +1798,6 @@ sharedmods: $(SHAREDMODS) pybuilddir.txt
 			$(LN) -sf ../../$$mod $$target/`basename $$mod`; \
 		fi; \
 	done
-	[[ `uname -m` == i?86 ]] && find . -name \*.dll | rebase -sOT - || true
 
 # dependency on BUILDPYTHON ensures that the target is run last
 .PHONY: checksharedmods

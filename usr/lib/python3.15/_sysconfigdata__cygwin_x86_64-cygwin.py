@@ -45,7 +45,7 @@ build_time_vars = {
     'CONFIGURE_LDFLAGS': '',
     'CONFIGURE_LDFLAGS_NODIST': '',
     'CONFIGURE_LDFLAGS_NOLTO': '',
-    'CONFIG_ARGS': "'--prefix=/usr' '--build=x86_64-pc-cygwin' '--host=x86_64-pc-cygwin' '--enable-shared' '--enable-ipv6' '--with-dbmliborder=gdbm' '--with-system-expat' '--with-system-libmpdec' '--enable-loadable-sqlite-extensions' '--without-ensurepip' 'build_alias=x86_64-pc-cygwin' 'host_alias=x86_64-pc-cygwin' 'PKG_CONFIG_PATH=/usr/lib/pkgconfig:/usr/share/pkgconfig' 'CC=gcc' 'CFLAGS=-march=nocona -msahf -mtune=generic -O2 -pipe -fno-ident' 'LDFLAGS=' 'CPPFLAGS='",
+    'CONFIG_ARGS': "'--prefix=/usr' '--enable-shared' '--enable-ipv6' '--with-dbmliborder=gdbm' '--with-system-expat' '--with-system-libmpdec' '--enable-loadable-sqlite-extensions' '--without-ensurepip' 'PKG_CONFIG_PATH=/usr/lib/pkgconfig:/usr/share/pkgconfig' 'CC=gcc' 'CFLAGS=-march=nocona -msahf -mtune=generic -O2 -pipe -fno-ident' 'LDFLAGS=' 'CPPFLAGS='",
     'CONFINCLUDEDIR': '/usr/include',
     'CONFINCLUDEPY': '/usr/include/python3.15',
     'COREPYTHONPATH': '',

@@ -11,6 +11,7 @@
 #include <isl/ctx.h>
 #include <isl/options.h>
 
+#include <exception>
 #include <functional>
 #include <memory>
 #include <ostream>

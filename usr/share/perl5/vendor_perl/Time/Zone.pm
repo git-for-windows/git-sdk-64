@@ -8,8 +8,9 @@ require Exporter;
 use Carp;
 use strict;
 use POSIX qw(tzset tzname);
+use Config ();
 
-our $VERSION = '2.38'; # VERSION: generated
+our $VERSION = '2.40'; # VERSION: generated
 # ABSTRACT: miscellaneous timezone manipulations routines
 our @ISA = qw(Exporter);
 our @EXPORT = qw(tz2zone tz_local_offset tz_offset tz_name);
@@ -191,7 +192,31 @@ sub _is_posix_tz {
     return $tz =~ m{\A:?$POSIX_NAME$POSIX_TIME(?:$POSIX_NAME(?:$POSIX_TIME)?(?:,$POSIX_DATE,$POSIX_DATE)?)?\z} ? 1 : 0;
 }
 
-my @ZONEINFO_DIRS = ('/usr/share/zoneinfo', '/usr/lib/zoneinfo', '/usr/share/lib/zoneinfo');
+# Zone file directories: the usual Unix ones, perl's own prefix (Termux keeps
+# tzdata under $PREFIX/share/zoneinfo) and, on Haiku, the system data
+# directory.  Detection only: _iana_unknown() marks a name unknown when no
+# zone file exists in these directories, but the offset itself comes from the
+# C library, whose own search path may not include the extra entries -- a
+# name whose file exists only there can still resolve as the libc UTC
+# fallback (offset 0) instead of failing.
+our @ZONEINFO_DIRS = _zoneinfo_candidates($^O, $Config::Config{prefix});
+
+# The zone file directories to search on $osname with perl installed under
+# $prefix: the usual Unix ones, $prefix/share/zoneinfo, and Haiku's data dir.
+sub _zoneinfo_candidates {
+    my ($osname, $prefix) = @_;
+    my %seen;
+    return grep { !$seen{$_}++ } (
+        '/usr/share/zoneinfo', '/usr/lib/zoneinfo', '/usr/share/lib/zoneinfo',
+        (defined $prefix && length $prefix ? "$prefix/share/zoneinfo" : ()),
+        ($osname eq 'haiku' ? '/boot/system/data/zoneinfo' : ()),
+    );
+}
+
+# The existing zoneinfo directories, $ENV{TZDIR} first when absolute.
+sub _zoneinfo_dirs {
+    return grep { defined && m{\A/} && -d } ($ENV{TZDIR}, @ZONEINFO_DIRS);
+}
 
 # True when $tz has the IANA Area/Location shape ("America/Chicago",
 # ":Etc/GMT+5"); POSIX rule strings ("EST5EDT,M3.2.0/2,M11.1.0") do not.
@@ -207,7 +232,7 @@ sub _iana_unknown {
     my ($tz) = @_;
     return 0 unless _is_iana_name($tz);
     (my $name = $tz) =~ s/\A://;
-    my @dirs = grep { defined && m{\A/} && -d } ($ENV{TZDIR}, @ZONEINFO_DIRS);
+    my @dirs = _zoneinfo_dirs();
     return 0 unless @dirs;
     return !grep { -f "$_/$name" } @dirs;
 }
@@ -392,7 +417,7 @@ Time::Zone - miscellaneous timezone manipulations routines
 
 =head1 VERSION
 
-version 2.38
+version 2.40
 
 =head1 SYNOPSIS
 
@@ -452,9 +477,14 @@ DST flag at C<$time>, not the named zone's, so pass C<$isdst> when they differ.
 
 An unknown Area/Location name such as C<"Foo/Bar"> (letters, digits, C<_>,
 C<+> and C<-> between slashes, with no file for it in C<$ENV{TZDIR}> when
-absolute, F</usr/share/zoneinfo>, F</usr/lib/zoneinfo> or
-F</usr/share/lib/zoneinfo>) makes C<tz_offset()> return C<undef>.  Check for
-it before doing arithmetic with the result.  Any other string with a C</>
+absolute, F</usr/share/zoneinfo>, F</usr/lib/zoneinfo>,
+F</usr/share/lib/zoneinfo>, F<share/zoneinfo> below perl's install prefix
+(C<$Config{prefix}>, Termux) or F</boot/system/data/zoneinfo> (Haiku)) makes
+C<tz_offset()> return C<undef>.  Check for it before doing arithmetic with the
+result.  These directories only detect an unknown name: the offset itself is
+read by the C library, which may not search them all, so a name whose file
+exists only in the extra ones can come back as offset 0, the C library's UTC
+fallback, rather than C<undef>.  Any other string with a C</>
 that is neither such a name nor a POSIX rule string (C<"EST5EDT,M3.2.0/2,M11.1.0/2">),
 such as C<"Foo/Bar.x"> or C<"America/Chicago/">, also gives C<undef>, and
 C<time2str()> labels it C<UTC +0000>.  On a host with none of those

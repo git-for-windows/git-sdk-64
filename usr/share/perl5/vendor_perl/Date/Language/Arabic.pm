@@ -6,7 +6,7 @@ use utf8;
 use Date::Language ();
 use base 'Date::Language';
 
-our $VERSION = '2.38'; # VERSION: generated
+our $VERSION = '2.40'; # VERSION: generated
 # ABSTRACT: Arabic localization for Date::Format
 
 our (@DoW, @DoWs, @MoY, @MoYs, @AMPM, @Dsuf, %MoY, %DoW);
@@ -45,7 +45,7 @@ Date::Language::Arabic - Arabic localization for Date::Format
 
 =head1 VERSION
 
-version 2.38
+version 2.40
 
 =head1 AUTHOR
 

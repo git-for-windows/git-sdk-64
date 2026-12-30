@@ -11,7 +11,7 @@ our ($epoch, $tzname);
 use Time::Zone;
 use Time::Local;
 
-our $VERSION = '2.38'; # VERSION: generated
+our $VERSION = '2.40'; # VERSION: generated
 # ABSTRACT: Date formatting subroutines
 
 sub ctime
@@ -297,7 +297,7 @@ Date::Format::Generic - Date formatting subroutines
 
 =head1 VERSION
 
-version 2.38
+version 2.40
 
 =head1 AUTHOR
 

@@ -324,6 +324,18 @@
 
 #define __MINGW_SELECTANY  __attribute__((__selectany__))
 
+#ifdef __has_attribute
+#  define __MINGW_HAS_ATTRIBUTE(x) __has_attribute(x)
+#else
+#  define __MINGW_HAS_ATTRIBUTE(x) 0
+#endif
+
+#if __MINGW_HAS_ATTRIBUTE(__musttail__)
+#define __MINGW_MUSTTAIL __attribute__((__musttail__))
+#else
+#define __MINGW_MUSTTAIL
+#endif
+
 #ifdef __has_builtin
 #  define __MINGW_HAS_BUILTIN(x) __has_builtin(x)
 #else
